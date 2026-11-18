@@ -1,0 +1,6 @@
+@SafeDrive.API_HostAddress = http://localhost:5095
+
+GET {{SafeDrive.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
