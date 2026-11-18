@@ -1,0 +1,21 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# .NET build files
+bin/
+obj/
+
+# Angular
+node_modules/
+.angular/
+dist/
+coverage/
+
+# Environment and secrets
+.env
+.env.*
+secrets.json
+appsettings.Development.json
+appsettings.Local.json
