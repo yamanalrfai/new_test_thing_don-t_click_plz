@@ -1,4 +1,35 @@
+using FluentValidation;
+using SafeDrive.Core.Repository;
+using SafeDrive.Core.Service;
+using SafeDrive.Core.Validators;
+using SafeDrive.Infra.Repository;
+using SafeDrive.Infra.Service;
+using SafeDrive.Infra.Data;
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddValidatorsFromAssemblyContaining<
+    ScheduleCoachingDtoValidator>();
+// Repositories
+builder.Services.AddScoped<
+    ICoachingSessionRepository,
+    CoachingSessionRepository>();
+
+builder.Services.AddScoped<
+    INotificationRepository,
+    NotificationRepository>();
+
+// Services
+builder.Services.AddScoped<
+    ICoachingService,
+    CoachingService>();
+
+builder.Services.AddScoped<
+    INotificationService,
+    NotificationService>();
+
+builder.Services.AddScoped<
+    IReportService,
+    ReportService>();
 
 // Add services to the container.
 

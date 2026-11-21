@@ -2,12 +2,11 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace SafeDrive.Core.Enums
+namespace SafeDrive.Core.Enums;
+
+public enum CoachingStatus
 {
-    public enum CoachingStatus
-    {
-        Scheduled,
-        Completed,
-        Missed
-    }
+    Scheduled = 1,
+    Completed = 2,
+    Missed = 3
 }
