@@ -27,6 +27,8 @@ namespace SafeDrive.Core.Mappings
                 );
         }
 
+        
+
         public static User ToEntity(this CreateUserRequestDto dto)
         {
             return new User
@@ -51,7 +53,22 @@ namespace SafeDrive.Core.Mappings
             };
         }
 
+        public static User ToEntity(this ChangeUserRoleDto dto)
+        {
+            return new User
+            {
+                Id = dto.userId,
+                Role = (UserRole)dto.roleId
+            };
+        }
 
-
+        public static User ToEntity(this ChangeUserStatusDto dto)
+        {
+            return new User
+            {
+                Id = dto.userId,
+                Status = (UserStatus)dto.statusId
+            };
+        }
     }
 }

@@ -9,6 +9,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddValidatorsFromAssemblyContaining<
     ScheduleCoachingDtoValidator>();
+
 // Repositories
 builder.Services.AddScoped<
     ICoachingSessionRepository,
@@ -17,6 +18,9 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     INotificationRepository,
     NotificationRepository>();
+
+builder.Services.AddScoped<
+    IUserService, UserService>();
 
 // Services
 builder.Services.AddScoped<
@@ -30,6 +34,10 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IReportService,
     ReportService>();
+
+builder.Services.AddScoped<
+    IUserRepository, UserRepository>();
+
 
 // Add services to the container.
 
