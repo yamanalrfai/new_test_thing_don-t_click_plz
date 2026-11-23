@@ -1,9 +1,7 @@
-﻿    namespace SafeDrive.Core.DTOs.Scoring
-{
-    public class TripScoreResponseDto
-    {
-        public int TripId { get; set; }
-        public decimal Score { get; set; }
-        public int TotalPenalties { get; set; }
-    }
-}
+﻿namespace SafeDrive.Core.DTOs.Scoring;
+
+public record TripScoreResponseDto(
+    int TripId,
+    decimal Score,
+    int TotalPenalties
+);
