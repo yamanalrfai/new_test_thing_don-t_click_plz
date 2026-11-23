@@ -1,4 +1,4 @@
-﻿using SafeDrive.Core.Entities;
+﻿using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Repository;
 using System;
 using System.Collections.Generic;

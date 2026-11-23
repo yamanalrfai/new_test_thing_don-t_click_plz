@@ -1,5 +1,5 @@
 ﻿using SafeDrive.Core.DTOs.User;
-using SafeDrive.Core.Entities;
+using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Enums.User;
 using System;
 using System.Collections.Generic;
@@ -36,7 +36,7 @@ namespace SafeDrive.Core.Mappings
                 FullName = dto.fullName,
                 Email = dto.email,
                 PhoneNumber = dto.phoneNumber,
-                Role = Enum.Parse<UserRole>(dto.role,true),
+                Role = dto.role,
                 JoinedAt = dto.joinedAt,
                 LicenceNumber = dto.licenceNumber,
             };
@@ -58,7 +58,7 @@ namespace SafeDrive.Core.Mappings
             return new User
             {
                 Id = dto.userId,
-                Role = (UserRole)dto.roleId
+                Role = dto.role
             };
         }
 

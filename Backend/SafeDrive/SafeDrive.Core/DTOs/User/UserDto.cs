@@ -57,7 +57,7 @@ namespace SafeDrive.Core.DTOs.User
     public record ChangeUserRoleDto
         (
         int userId,
-        int roleId
+        string role
         );
 
 }

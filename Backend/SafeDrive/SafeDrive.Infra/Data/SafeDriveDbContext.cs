@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SafeDrive.Core.Entities;
+using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Enums;
 using SafeDrive.Infra.Data.Configurations;
 using System;

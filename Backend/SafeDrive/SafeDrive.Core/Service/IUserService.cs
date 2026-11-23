@@ -1,5 +1,5 @@
 ﻿using SafeDrive.Core.DTOs.User;
-using SafeDrive.Core.Entities;
+using SafeDrive.Core.Entities.User;
 using System;
 using System.Collections.Generic;
 using System.Text;

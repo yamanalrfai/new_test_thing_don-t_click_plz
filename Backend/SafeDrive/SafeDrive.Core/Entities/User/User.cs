@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace SafeDrive.Core.Entities
+namespace SafeDrive.Core.Entities.User
 {
     public class User
     {
@@ -18,10 +18,10 @@ namespace SafeDrive.Core.Entities
         public DateTime? JoinedAt { get; set; } = DateTime.UtcNow;
 
         public PasswordStatus PasswordStatus { get; set; } = PasswordStatus.NeedChanging;
-        public UserRole Role { get; set; } = UserRole.Driver; 
+        public string Role { get; set; } = UserRoles.Driver; 
         public UserStatus Status { get; set; } = UserStatus.Deactive;
         
-
-
     }
+
+   
 }

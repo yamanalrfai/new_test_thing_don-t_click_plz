@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using SafeDrive.Core.Entities;
+using SafeDrive.Core.Entities.User;
 using System;
 using System.Collections.Generic;
 using System.Text;
