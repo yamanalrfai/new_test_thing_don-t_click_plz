@@ -1,0 +1,14 @@
+using SafeDrive.Core.DTOs.Common;
+using SafeDrive.Core.DTOs.Vehicles;
+
+namespace SafeDrive.Core.Service;
+
+public interface IVehicleService
+{
+    Task<PagedResultDto<VehicleResponseDto>> GetVehiclesAsync(VehicleFilterDto filter);
+    Task<VehicleResponseDto> GetVehicleByIdAsync(int id);
+    Task<VehicleResponseDto> CreateVehicleAsync(CreateVehicleDto dto);
+    Task UpdateVehicleAsync(int id, UpdateVehicleDto dto);
+    Task UpdateVehiclePhotoAsync(int id, string photoUrl);
+    Task DeleteVehicleAsync(int id);
+}
