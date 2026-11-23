@@ -1,10 +1,53 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using SafeDrive.Core.Entities.User;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace SafeDrive.Infra.Data.Configurations
 {
-    internal class UserConfiguration
+    public class UserConfiguration : IEntityTypeConfiguration<User>
     {
+        public void Configure(EntityTypeBuilder<User> builder)
+        {
+
+            builder.Property(u => u.FullName)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            builder.Property(u => u.Email)
+                .IsRequired();
+
+
+            builder.HasIndex(u => u.Email)
+                .IsUnique();
+
+            builder.Property(u => u.PhoneNumber)
+                .IsRequired()
+                .HasMaxLength(20);
+
+            builder.Property(u => u.PasswordStatus)
+                .IsRequired();
+                
+            builder.Property(u=>u.Status)
+                .IsRequired ();
+
+
+            builder.Property(u => u.Role)
+                .IsRequired();
+
+            builder.Property(u=>u.ImageURL)
+                .HasMaxLength(200);
+
+
+            builder.Property(u => u.LicenceNumber)
+            .HasMaxLength(50);
+
+            builder.HasIndex(u => u.LicenceNumber)
+                .IsUnique()
+                .HasFilter("\"LicenceNumber\" IS NOT NULL");
+
+        }
     }
 }

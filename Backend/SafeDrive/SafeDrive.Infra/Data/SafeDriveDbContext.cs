@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SafeDrive.Core.Entities;
+using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Enums;
 using SafeDrive.Infra.Data.Configurations;
 using System;
@@ -14,7 +15,7 @@ namespace SafeDrive.Infra.Data
         public AppDbContext(
             DbContextOptions<AppDbContext> options)
             : base(options)
-        {
+        { 
         }
         public DbSet<CoachingSession> CoachingSessions
             => Set<CoachingSession>();
@@ -22,11 +23,15 @@ namespace SafeDrive.Infra.Data
         public DbSet<Notification> Notifications
             => Set<Notification>();
 
-        public DbSet<DriverScoreHistory> DriverScoreHistories
-           => Set<DriverScoreHistory>();
 
-        public DbSet<CoachingSessionEvent> CoachingSessionEvents
-            => Set<CoachingSessionEvent>();
+public DbSet<User> Users
+    => Set<User>();
+
+public DbSet<DriverScoreHistory> DriverScoreHistories
+    => Set<DriverScoreHistory>();
+
+public DbSet<CoachingSessionEvent> CoachingSessionEvents
+    => Set<CoachingSessionEvent>();
 
 
         protected override void OnModelCreating(
