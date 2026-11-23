@@ -26,7 +26,12 @@ builder.Services.AddScoped<
     NotificationRepository>();
 
 builder.Services.AddScoped<
-    IUserService, UserService>();
+    IUserService,
+    UserService>();
+
+builder.Services.AddScoped<
+    IScoreHistoryRepository,
+    ScoreHistoryRepository>();
 
 // Services
 builder.Services.AddScoped<
@@ -42,41 +47,47 @@ builder.Services.AddScoped<
     ReportService>();
 
 builder.Services.AddScoped<
-    IUserRepository, UserRepository>();
+IUserRepository,
+    UserRepository>();
 
-
-
-
-// Authentication 
-
-builder.Services.AddScoped<IAuthService,AuthService>();
+// Authentication
+builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
 builder.Services.AddSingleton<ITokenService, JwtTokenService>();
 
 var JWT = builder.Configuration.GetSection("jwt").Get<JWTsetting>();
-builder.Services.Configure<JWTsetting>(builder.Configuration.GetSection("jwt"));
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(option =>
+builder.Services.Configure<JWTsetting>(
+    builder.Configuration.GetSection("jwt"));
 
-    option.TokenValidationParameters = new TokenValidationParameters
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(option =>
     {
-
-        ValidateIssuer = true,
-        ValidateAudience = true,
-        ValidateLifetime = true,
-        ValidateIssuerSigningKey = true,
-
-        ValidIssuer = JWT.Issuer,
-        ValidAudience = JWT.Audience,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(JWT.Key)),
-        ClockSkew = TimeSpan.FromMinutes(1)
-    }
-
-    );
+        option.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = JWT!.Issuer,
+            ValidAudience = JWT.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(JWT.Key)),
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+    });
 
 builder.Services.AddAuthorization();
 
+// Scoring and Dashboard
+builder.Services.AddScoped<
+    IScoringService,
+    ScoringService>();
 
+builder.Services.AddScoped<
+    IDashboardService,
+    DashboardService>();
 
 // Add services to the container.
 
