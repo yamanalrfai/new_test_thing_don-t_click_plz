@@ -1,10 +1,27 @@
-﻿using System;
+﻿using SafeDrive.Core.Enums.User;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace SafeDrive.Core.Entities
 {
-    internal class User
+    public class User
     {
+        public int Id { get; set; }
+        public string FullName { get; set; }
+        public string Email { get; set; }
+        public string PhoneNumber { get; set; }
+        public string Password { get; set; }
+
+        public string? LicenceNumber { get; set; }
+        public string? ImageURL { get; set; }
+        public DateTime? JoinedAt { get; set; } = DateTime.UtcNow;
+
+        public PasswordStatus PasswordStatus { get; set; } = PasswordStatus.NeedChanging;
+        public UserRole Role { get; set; } = UserRole.Driver;
+        public UserStatus Status { get; set; } = UserStatus.Deactive;
+        
+
+
     }
 }
