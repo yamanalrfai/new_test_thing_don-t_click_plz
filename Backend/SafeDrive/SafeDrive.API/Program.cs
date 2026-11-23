@@ -18,6 +18,10 @@ builder.Services.AddScoped<
     INotificationRepository,
     NotificationRepository>();
 
+builder.Services.AddScoped<
+    IScoreHistoryRepository,
+    ScoreHistoryRepository>();
+
 // Services
 builder.Services.AddScoped<
     ICoachingService,
@@ -30,6 +34,14 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IReportService,
     ReportService>();
+
+builder.Services.AddScoped<
+    IScoringService,
+    ScoringService>();
+
+builder.Services.AddScoped<
+    IDashboardService,
+    DashboardService>();
 
 // Add services to the container.
 
