@@ -14,7 +14,7 @@ namespace SafeDrive.Infra.Data
         public AppDbContext(
             DbContextOptions<AppDbContext> options)
             : base(options)
-        {
+        { 
         }
         public DbSet<CoachingSession> CoachingSessions
             => Set<CoachingSession>();
