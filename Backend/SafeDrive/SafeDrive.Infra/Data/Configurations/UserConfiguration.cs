@@ -12,12 +12,15 @@ namespace SafeDrive.Infra.Data.Configurations
         public void Configure(EntityTypeBuilder<User> builder)
         {
 
+            builder.HasKey(u => u.Id);
+
             builder.Property(u => u.FullName)
                 .IsRequired()
                 .HasMaxLength(100);
 
             builder.Property(u => u.Email)
-                .IsRequired();
+                .IsRequired()
+                 .HasMaxLength(255);
 
 
             builder.HasIndex(u => u.Email)
@@ -27,18 +30,27 @@ namespace SafeDrive.Infra.Data.Configurations
                 .IsRequired()
                 .HasMaxLength(20);
 
+            builder.Property(u => u.PasswordHash)
+           .IsRequired();
+
             builder.Property(u => u.PasswordStatus)
                 .IsRequired();
                 
             builder.Property(u=>u.Status)
                 .IsRequired ();
 
+            builder.Property(u=>u.ImageURL)
+                .HasMaxLength(500);
+            builder.Property(u => u.CurrentScore)
+                .HasPrecision(5, 2);
 
-            builder.Property(u => u.Role)
+            builder.Property(u => u.RiskLevel)
+                .HasConversion<string>()
+                .HasMaxLength(20)
                 .IsRequired();
 
-            builder.Property(u=>u.ImageURL)
-                .HasMaxLength(200);
+            builder.Property(u => u.IsActive)
+                .IsRequired();
 
 
             builder.Property(u => u.LicenceNumber)

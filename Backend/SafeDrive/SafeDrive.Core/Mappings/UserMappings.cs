@@ -20,7 +20,7 @@ namespace SafeDrive.Core.Mappings
                    user.Email,
                    user.PhoneNumber,
                    user?.ImageURL,
-                   user.Role.ToString(),
+                   user.Role.Name,
                    user.Status.ToString(),
                    user?.LicenceNumber ,
                    user?.JoinedAt
@@ -29,46 +29,70 @@ namespace SafeDrive.Core.Mappings
 
         
 
-        public static User ToEntity(this CreateUserRequestDto dto)
+        public static User ToEntity(this CreateUserRequestDto dto, int roleId,
+        string passwordHash)
         {
             return new User
             {
                 FullName = dto.fullName,
                 Email = dto.email,
                 PhoneNumber = dto.phoneNumber,
-                Role = dto.role,
+                PasswordHash = passwordHash,
+                RoleId = roleId,
                 JoinedAt = dto.joinedAt,
                 LicenceNumber = dto.licenceNumber,
+                IsActive = true,
+                Status = UserStatus.Active,
+                PasswordStatus = PasswordStatus.NeedChanging,
+                RiskLevel = SafeDrive.Core.Enums.RiskLevel.NoData
             };
         }
 
-        public static User ToEntity(this EditUserRequestDto dto)
+        public static User ToEntity(this EditUserRequestDto dto, User user)
         {
-            return new User
-            {
-                FullName = dto.fullName,
-                Email = dto.email,
-                PhoneNumber = dto.phoneNumber,
-              
-            };
+            user.FullName = dto.fullName;
+            user.Email = dto.email;
+            user.PhoneNumber = dto.phoneNumber;
+
+            return user;
         }
 
-        public static User ToEntity(this ChangeUserRoleDto dto)
+        public static User ToEntity(this ChangeUserRoleDto dto, User user,
+    Role role)
         {
-            return new User
+            if (user.Id != dto.userId)
             {
-                Id = dto.userId,
-                Role = dto.role
-            };
+                throw new ArgumentException(
+                    "User ID mismatch.");
+            }
+
+            user.RoleId = role.Id;
+            user.Role = role;
+
+            return user;
         }
 
-        public static User ToEntity(this ChangeUserStatusDto dto)
+        public static User ToEntity(this ChangeUserStatusDto dto ,User user)
         {
-            return new User
+            if (user.Id != dto.userId)
             {
-                Id = dto.userId,
-                Status = (UserStatus)dto.statusId
-            };
+                throw new ArgumentException(
+                    "User ID mismatch.");
+            }
+
+            if (!Enum.IsDefined(
+                typeof(UserStatus),
+                dto.statusId))
+            {
+                throw new ArgumentException(
+                    "Invalid user status.");
+            }
+
+            user.Status = (UserStatus)dto.statusId;
+            user.IsActive =
+                user.Status == UserStatus.Active;
+
+            return user;
         }
     }
 }

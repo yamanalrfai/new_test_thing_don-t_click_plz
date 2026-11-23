@@ -33,6 +33,7 @@ public DbSet<DriverScoreHistory> DriverScoreHistories
 public DbSet<CoachingSessionEvent> CoachingSessionEvents
     => Set<CoachingSessionEvent>();
 
+        public DbSet<Role> Roles => Set<Role>();
 
         protected override void OnModelCreating(
             ModelBuilder modelBuilder)

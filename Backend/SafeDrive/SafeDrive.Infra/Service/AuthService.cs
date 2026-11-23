@@ -19,7 +19,7 @@ namespace SafeDrive.Infra.Service
         {
             var user = await userReop.GetUserByEmailAsync(dto.email);
 
-            if (user == null || !passwordHasher.Verify(dto.password, user.Password))
+            if (user == null || !passwordHasher.Verify(dto.password, user.PasswordHash))
             {
                 throw new UnauthorizedAccessException("not valid email or password");
             }
