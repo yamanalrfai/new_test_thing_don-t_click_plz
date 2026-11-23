@@ -6,6 +6,6 @@ namespace SafeDrive.Core.Entities.User
 {
     public static class UserRoles
     {
-        public const string Admin = "Admin", SafetyManger = "Instructor", Driver = "Driver";
+        public const string Admin = "Admin", SafetyManger = "SafetyManager", Driver = "Driver";
     }
 }
