@@ -8,7 +8,7 @@ namespace SafeDrive.Core.DTOs.Scoring
         public string DriverName { get; set; } = string.Empty;
 
         // Null when the driver has no trips in the last 30 days (RiskLevel = NoData).
-        public double? Score { get; set; }
+        public decimal? Score { get; set; }
         public RiskLevel RiskLevel { get; set; }
 
         public int TripsCount { get; set; }

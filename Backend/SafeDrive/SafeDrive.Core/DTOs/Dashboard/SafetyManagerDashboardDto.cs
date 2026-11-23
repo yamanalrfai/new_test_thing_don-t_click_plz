@@ -4,7 +4,7 @@
     {
         // 4 KPI cards (FR-25)
         public int ActiveDrivers { get; set; }
-        public double FleetAverageScore { get; set; }
+        public decimal FleetAverageScore { get; set; }
         public int HighRiskDrivers { get; set; }
         public int EventsThisWeek { get; set; }
 
