@@ -1,0 +1,33 @@
+﻿using SafeDrive.Core.DTOs.User;
+using SafeDrive.Core.Entities;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace SafeDrive.Core.Service
+{
+    public interface IUserService
+    {
+        Task<bool> EditProfileAsync(EditUserRequestDto editUserRequestDto); //for all useres
+
+        Task<User> AddUserAsync(CreateUserRequestDto createUserRequestDto); //for admin
+
+        
+        
+
+        Task<List<UserResponseDto>> GetAllUsersAsync(string? search, int? roleId, bool? isActive, string? sortBy,
+                                            bool descending, int pageNmber, int pageSize);
+
+        Task<UserResponseDto?> GetUserByIdAsync(int userId);
+
+        Task<UserResponseDto?> GetUserByEmailAsync(string email);
+
+        Task<List<UserResponseDto>> GetUsersByRoleAsync(string role);
+
+        Task<UserResponseDto> ChangUserRole(int id, int role);
+        Task<UserResponseDto> ChangeUserStatus(int userId , int statusId);
+        
+
+
+    }
+}

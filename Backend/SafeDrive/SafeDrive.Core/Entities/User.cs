@@ -18,7 +18,7 @@ namespace SafeDrive.Core.Entities
         public DateTime? JoinedAt { get; set; } = DateTime.UtcNow;
 
         public PasswordStatus PasswordStatus { get; set; } = PasswordStatus.NeedChanging;
-        public UserRole Role { get; set; } = UserRole.Driver;
+        public UserRole Role { get; set; } = UserRole.Driver; 
         public UserStatus Status { get; set; } = UserStatus.Deactive;
         
 
