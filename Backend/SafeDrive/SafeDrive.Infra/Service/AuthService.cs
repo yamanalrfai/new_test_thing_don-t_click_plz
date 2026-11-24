@@ -1,4 +1,4 @@
-﻿using SafeDrive.Core.DTOs.Auth;
+using SafeDrive.Core.DTOs.Auth;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
 using SafeDrive.Core.Service;

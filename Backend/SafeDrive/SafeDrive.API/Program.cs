@@ -18,6 +18,14 @@ builder.Services.AddValidatorsFromAssemblyContaining<
 
 // Repositories
 builder.Services.AddScoped<
+    IVehicleRepository,
+    VehicleRepository>();
+
+builder.Services.AddScoped<
+    ITripRepository,
+    TripRepository>();
+
+builder.Services.AddScoped<
     ICoachingSessionRepository,
     CoachingSessionRepository>();
 
@@ -34,6 +42,14 @@ builder.Services.AddScoped<
     ScoreHistoryRepository>();
 
 // Services
+builder.Services.AddScoped<
+    IVehicleService,
+    VehicleService>();
+
+builder.Services.AddScoped<
+    ITripService,
+    TripService>();
+
 builder.Services.AddScoped<
     ICoachingService,
     CoachingService>();

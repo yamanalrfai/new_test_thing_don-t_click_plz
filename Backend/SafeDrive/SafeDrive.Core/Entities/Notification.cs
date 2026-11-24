@@ -1,6 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Text;
+using User = SafeDrive.Core.Entities.User.User;
 namespace SafeDrive.Core.Entities;
 
 public class Notification
@@ -8,7 +9,7 @@ public class Notification
     public int Id { get; set; }
 
     public int UserId { get; set; }
-    public User User { get; set; } = null!;
+    public User.User User { get; set; } = null!;
 
     public string Title { get; set; } = string.Empty;
 

@@ -1,49 +1,55 @@
-﻿using Microsoft.EntityFrameworkCore;
+
+using Microsoft.EntityFrameworkCore;
 using SafeDrive.Core.Entities;
-using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Enums;
 using SafeDrive.Infra.Data.Configurations;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Text;
+using UserEntity = SafeDrive.Core.Entities.User.User;
+using RoleEntity = SafeDrive.Core.Entities.User.Role;
 
-namespace SafeDrive.Infra.Data
+namespace SafeDrive.Infra.Data;
+
+public class AppDbContext : DbContext
 {
-    public class AppDbContext : DbContext
+    public AppDbContext(
+        DbContextOptions<AppDbContext> options)
+        : base(options)
     {
-        public AppDbContext(
-            DbContextOptions<AppDbContext> options)
-            : base(options)
-        { 
-        }
-        public DbSet<CoachingSession> CoachingSessions
-            => Set<CoachingSession>();
+    }
 
-        public DbSet<Notification> Notifications
-            => Set<Notification>();
+    // User & Role
+    public DbSet<UserEntity> Users
+        => Set<UserEntity>();
 
+    public DbSet<RoleEntity> Roles
+        => Set<RoleEntity>();
 
-public DbSet<User> Users
-    => Set<User>();
+    // Vehicle & Trip
+    public DbSet<Vehicle> Vehicles
+        => Set<Vehicle>();
 
-public DbSet<DriverScoreHistory> DriverScoreHistories
-    => Set<DriverScoreHistory>();
+    public DbSet<Trip> Trips
+        => Set<Trip>();
 
-public DbSet<CoachingSessionEvent> CoachingSessionEvents
-    => Set<CoachingSessionEvent>();
+    // Coaching & Notifications
+    public DbSet<CoachingSession> CoachingSessions
+        => Set<CoachingSession>();
 
-        public DbSet<Role> Roles => Set<Role>();
+    public DbSet<Notification> Notifications
+        => Set<Notification>();
 
-        protected override void OnModelCreating(
-            ModelBuilder modelBuilder)
-        {
-            base.OnModelCreating(modelBuilder);
+    // Scoring & Coaching Events
+    public DbSet<DriverScoreHistory> DriverScoreHistories
+        => Set<DriverScoreHistory>();
 
-            modelBuilder.ApplyConfigurationsFromAssembly(
-                typeof(AppDbContext).Assembly);
-        }
+    public DbSet<CoachingSessionEvent> CoachingSessionEvents
+        => Set<CoachingSessionEvent>();
 
+    protected override void OnModelCreating(
+        ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
 
+        modelBuilder.ApplyConfigurationsFromAssembly(
+            typeof(AppDbContext).Assembly);
     }
 }

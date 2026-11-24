@@ -1,4 +1,4 @@
-﻿using SafeDrive.Core.Entities;
+using SafeDrive.Core.Entities;
 using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
 using System;
@@ -38,11 +38,6 @@ public class CoachingSessionRepository (AppDbContext db): ICoachingSessionReposi
     public Task<List<DrivingEvent>> GetDriverEventsAsync(
         int driverId,
         List<int> eventIds)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<List<DrivingEvent>> GetDriverEventsAsync(int driverId, List<int> eventIds)
     {
         throw new NotImplementedException();
     }
