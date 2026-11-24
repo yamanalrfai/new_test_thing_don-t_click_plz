@@ -2,9 +2,12 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace SafeDrive.Core.Enums
+
+namespace SafeDrive.Core.Enums;
+
+public enum VehicleType
 {
-    internal interface VehicleType
-    {
-    }
+    Car = 1,
+    Truck = 2,
+    Van = 3
 }
