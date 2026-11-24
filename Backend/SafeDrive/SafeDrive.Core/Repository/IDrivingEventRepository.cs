@@ -1,6 +1,8 @@
 using SafeDrive.Core.DTOs.DrivingEvents;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
+
+namespace SafeDrive.Core.Repository;
 public interface IDrivingEventRepository
 { Task<DrivingEvent?> GetByIdAsync(int id);
     Task<DrivingEvent?> GetWithTripAsync(int id);
