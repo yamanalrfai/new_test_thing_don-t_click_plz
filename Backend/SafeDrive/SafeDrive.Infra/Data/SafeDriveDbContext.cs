@@ -1,23 +1,51 @@
+
 using Microsoft.EntityFrameworkCore;
 using SafeDrive.Core.Entities;
-using SafeDrive.Core.Entities.User;
+using SafeDrive.Core.Enums;
+using SafeDrive.Infra.Data.Configurations;
+using UserEntity = SafeDrive.Core.Entities.User.User;
+using RoleEntity = SafeDrive.Core.Entities.User.Role;
 
 namespace SafeDrive.Infra.Data;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public class AppDbContext : DbContext
 {
-    // Member 2 (Vehicle & Trip)
-    public DbSet<Vehicle> Vehicles => Set<Vehicle>();
-    public DbSet<Trip> Trips => Set<Trip>();
+    public AppDbContext(
+        DbContextOptions<AppDbContext> options)
+        : base(options)
+    {
+    }
 
-    // Teammates' entities
-    public DbSet<CoachingSession> CoachingSessions => Set<CoachingSession>();
-    public DbSet<Notification> Notifications => Set<Notification>();
-    public DbSet<User> Users => Set<User>();
-    public DbSet<DriverScoreHistory> DriverScoreHistories => Set<DriverScoreHistory>();
-    public DbSet<CoachingSessionEvent> CoachingSessionEvents => Set<CoachingSessionEvent>();
+    // User & Role
+    public DbSet<UserEntity> Users
+        => Set<UserEntity>();
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    public DbSet<RoleEntity> Roles
+        => Set<RoleEntity>();
+
+    // Vehicle & Trip
+    public DbSet<Vehicle> Vehicles
+        => Set<Vehicle>();
+
+    public DbSet<Trip> Trips
+        => Set<Trip>();
+
+    // Coaching & Notifications
+    public DbSet<CoachingSession> CoachingSessions
+        => Set<CoachingSession>();
+
+    public DbSet<Notification> Notifications
+        => Set<Notification>();
+
+    // Scoring & Coaching Events
+    public DbSet<DriverScoreHistory> DriverScoreHistories
+        => Set<DriverScoreHistory>();
+
+    public DbSet<CoachingSessionEvent> CoachingSessionEvents
+        => Set<CoachingSessionEvent>();
+
+    protected override void OnModelCreating(
+        ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 

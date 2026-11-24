@@ -1,8 +1,9 @@
+
 namespace SafeDrive.Core.Enums;
 
 public enum VehicleType
 {
-    Car,
-    Truck,
-    Van
+    Car = 1,
+    Truck = 2,
+    Van = 3
 }
