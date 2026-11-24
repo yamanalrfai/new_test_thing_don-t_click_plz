@@ -1,7 +1,8 @@
-using SafeDrive.Core.Enums;
-using SafeDrive.Core.Entities;
-
 namespace SafeDrive.Core.Entities;
+
+using SafeDrive.Core.Enums;
+using UserEntity = SafeDrive.Core.Entities.User.User;
+
 public class Trip
 {
     public int Id { get; set; }
@@ -14,6 +15,6 @@ public class Trip
     public TripStatus Status { get; set; } = TripStatus.InProgress;
 
     public Vehicle? Vehicle { get; set; }
-    public User? Driver { get; set; }
+    public UserEntity? Driver { get; set; }
     public List<DrivingEvent> DrivingEvents { get; set; } = new();
 }

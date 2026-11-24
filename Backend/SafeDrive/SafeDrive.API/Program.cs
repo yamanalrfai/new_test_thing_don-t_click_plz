@@ -1,4 +1,109 @@
+using FluentValidation;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.IdentityModel.Tokens;
+using SafeDrive.Core.Repository;
+using SafeDrive.Core.Security;
+using SafeDrive.Core.Service;
+using SafeDrive.Core.Validators;
+using SafeDrive.Infra.Data;
+using SafeDrive.Infra.Repository;
+using SafeDrive.Infra.Security;
+using SafeDrive.Infra.Service;
+using System.Text;
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddValidatorsFromAssemblyContaining<
+    ScheduleCoachingDtoValidator>();
+
+// Repositories
+builder.Services.AddScoped<
+    IVehicleRepository,
+    VehicleRepository>();
+
+builder.Services.AddScoped<
+    ITripRepository,
+    TripRepository>();
+
+builder.Services.AddScoped<
+    ICoachingSessionRepository,
+    CoachingSessionRepository>();
+
+builder.Services.AddScoped<
+    INotificationRepository,
+    NotificationRepository>();
+
+builder.Services.AddScoped<
+    IUserService,
+    UserService>();
+
+builder.Services.AddScoped<
+    IScoreHistoryRepository,
+    ScoreHistoryRepository>();
+
+// Services
+builder.Services.AddScoped<
+    IVehicleService,
+    VehicleService>();
+
+builder.Services.AddScoped<
+    ITripService,
+    TripService>();
+
+builder.Services.AddScoped<
+    ICoachingService,
+    CoachingService>();
+
+builder.Services.AddScoped<
+    INotificationService,
+    NotificationService>();
+
+builder.Services.AddScoped<
+    IReportService,
+    ReportService>();
+
+builder.Services.AddScoped<
+IUserRepository,
+    UserRepository>();
+
+// Authentication
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
+builder.Services.AddSingleton<ITokenService, JwtTokenService>();
+
+var JWT = builder.Configuration.GetSection("jwt").Get<JWTsetting>();
+
+builder.Services.Configure<JWTsetting>(
+    builder.Configuration.GetSection("jwt"));
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(option =>
+    {
+        option.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = JWT!.Issuer,
+            ValidAudience = JWT.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(JWT.Key)),
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+    });
+
+builder.Services.AddAuthorization();
+
+// Scoring and Dashboard
+builder.Services.AddScoped<
+    IScoringService,
+    ScoringService>();
+
+builder.Services.AddScoped<
+    IDashboardService,
+    DashboardService>();
 
 // Add services to the container.
 
@@ -15,6 +120,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 

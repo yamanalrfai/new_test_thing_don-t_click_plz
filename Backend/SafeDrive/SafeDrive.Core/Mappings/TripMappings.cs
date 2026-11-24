@@ -1,6 +1,7 @@
 using SafeDrive.Core.DTOs.Trips;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
+using User = SafeDrive.Core.Entities.User.User;
 
 namespace SafeDrive.Core.Mappings;
 

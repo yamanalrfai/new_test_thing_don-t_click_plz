@@ -7,7 +7,7 @@ using SafeDrive.Infra.Data;
 
 namespace SafeDrive.Infra.Repository;
 
-public class VehicleRepository(SafeDriveDbContext db) : IVehicleRepository
+public class VehicleRepository(AppDbContext db) : IVehicleRepository
 {
     public async Task<PagedResultDto<VehicleResponseDto>> GetPagedAsync(VehicleFilterDto filter)
     {

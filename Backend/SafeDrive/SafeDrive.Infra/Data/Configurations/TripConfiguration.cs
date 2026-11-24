@@ -17,7 +17,7 @@ public class TripConfiguration : IEntityTypeConfiguration<Trip>
                .IsRequired();
 
         builder.HasOne(t => t.Driver)
-               .WithMany(u => u.Trips)
+               .WithMany()
                .HasForeignKey(t => t.DriverId)
                .OnDelete(DeleteBehavior.Restrict);
 

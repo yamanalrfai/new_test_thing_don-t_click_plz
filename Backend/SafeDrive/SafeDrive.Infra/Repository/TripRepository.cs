@@ -8,7 +8,7 @@ using SafeDrive.Infra.Data;
 
 namespace SafeDrive.Infra.Repository;
 
-public class TripRepository(SafeDriveDbContext db) : ITripRepository
+public class TripRepository(AppDbContext db) : ITripRepository
 {
     public async Task<PagedResultDto<TripResponseDto>> GetPagedAsync(TripFilterDto filter)
     {
@@ -51,10 +51,10 @@ public class TripRepository(SafeDriveDbContext db) : ITripRepository
             .Select(t => new TripResponseDto(
                 t.Id,
                 t.DriverId,
-                t.Driver!.FullName,
+                t.Driver != null ? t.Driver.FullName : string.Empty,
                 t.VehicleId,
-                t.Vehicle!.PlateNumber,
-                t.Vehicle!.Model,
+                t.Vehicle != null ? t.Vehicle.PlateNumber : string.Empty,
+                t.Vehicle != null ? t.Vehicle.Model : string.Empty,
                 t.StartedAt,
                 t.EndedAt,
                 t.DistanceKm,
@@ -77,10 +77,14 @@ public class TripRepository(SafeDriveDbContext db) : ITripRepository
         db.Trips.FirstOrDefaultAsync(t => t.DriverId == driverId && t.Status == TripStatus.InProgress);
 
     public Task<Dictionary<EventType, decimal>> GetActivePenaltyMapAsync() =>
-        db.ScoreRules
-            .AsNoTracking()
-            .Where(r => r.IsActive)
-            .ToDictionaryAsync(r => r.EventType, r => r.PenaltyPoints);
+        Task.FromResult(new Dictionary<EventType, decimal>
+        {
+            [EventType.Speeding] = 5m,
+            [EventType.HarshBraking] = 4m,
+            [EventType.HarshAcceleration] = 3m,
+            [EventType.SharpTurn] = 3m,
+            [EventType.PhoneUse] = 10m
+        });
 
     public async Task<Trip> AddAsync(Trip trip)
     {
