@@ -43,7 +43,7 @@ namespace SafeDrive.Core.Mappings
                 LicenceNumber = dto.licenceNumber,
                 IsActive = true,
                 Status = UserStatus.Active,
-                PasswordStatus = PasswordStatus.NeedChanging,
+                MustChangePassword = true,
                 RiskLevel = SafeDrive.Core.Enums.RiskLevel.NoData
             };
         }

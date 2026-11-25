@@ -30,6 +30,12 @@ public class AppDbContext : DbContext
     public DbSet<Trip> Trips
         => Set<Trip>();
 
+    public DbSet<DrivingEvent> DrivingEvents
+    => Set<DrivingEvent>();
+
+    public DbSet<ScoreRule> ScoreRules
+        => Set<ScoreRule>();
+
     // Coaching & Notifications
     public DbSet<CoachingSession> CoachingSessions
         => Set<CoachingSession>();
@@ -43,6 +49,7 @@ public class AppDbContext : DbContext
 
     public DbSet<CoachingSessionEvent> CoachingSessionEvents
         => Set<CoachingSessionEvent>();
+
 
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)

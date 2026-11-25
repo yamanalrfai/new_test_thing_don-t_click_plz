@@ -38,7 +38,7 @@ public record TripEventItemDto(
     int Id,
     EventType Type,
     SeverityLevel Severity,
-    decimal SpeedKmh,
+    double SpeedKmh,
     double Latitude,
     double Longitude,
     DateTime OccurredAt,

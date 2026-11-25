@@ -14,7 +14,11 @@ namespace SafeDrive.Infra.Service
     public class AuthService(IUserRepository userReop, IPasswordHasher passwordHasher, ITokenService tokenService)
             : IAuthService
     {
-     
+        public Task ChangePasswordAsync(int userId, ChangePasswordDto dto)
+        {
+            throw new NotImplementedException();
+        }
+
         public async Task<LoginResponseDto> loginAsync(LogonRequestDto dto)
         {
             var user = await userReop.GetUserByEmailAsync(dto.email);

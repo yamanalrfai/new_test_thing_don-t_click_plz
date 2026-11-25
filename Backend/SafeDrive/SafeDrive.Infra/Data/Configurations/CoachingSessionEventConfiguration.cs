@@ -14,10 +14,6 @@ namespace SafeDrive.Infra.Data.Configurations
         {
             builder.HasKey(x => new { x.CoachingSessionId, x.DrivingEventId });
 
-            builder.HasOne(x => x.DrivingEvent)
-                .WithMany()
-                .HasForeignKey(x => x.DrivingEventId)
-                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

@@ -1,5 +1,4 @@
 using SafeDrive.Core.Enums;
-using User = SafeDrive.Core.Entities.User.User;
 
 namespace SafeDrive.Core.Entities
 {
@@ -11,6 +10,7 @@ namespace SafeDrive.Core.Entities
         public DateTime Date { get; set; }
         public decimal Score { get; set; }
         public RiskLevel RiskLevel { get; set; }
-        public User.User Driver { get; set; } = null!;
+        public global::SafeDrive.Core.Entities.User.User Driver
+        { get; set; } = null!;
     }
 }

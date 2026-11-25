@@ -2,7 +2,8 @@ using SafeDrive.Core.DTOs.DrivingEvents;
 using SafeDrive.Core.Enums;
 public interface IDrivingEventService
 {
-Task<DrivingEventResponseDto> CreateAsync(int driverId, CreateDrivingEventDto dto);
+    Task<DrivingEventResponseDto> CreateAsync(int driverId, CreateDrivingEventDto dto);
+    Task<DrivingEventResponseDto> CreateAsync(int tripId, int driverId,CreateDrivingEventDto dto);
     Task<DrivingEventResponseDto> GetByIdAsync(int eventId, int currentUserId, bool canViewAll);
     Task<List<DrivingEventResponseDto>> GetByTripIdAsync(int tripId, int currentUserId, bool canViewAll);
     Task<DrivingEventResponseDto> DisputeAsync(int eventId, int driverId, DisputeEventDto dto);

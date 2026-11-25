@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
@@ -12,6 +13,12 @@ using SafeDrive.Infra.Security;
 using SafeDrive.Infra.Service;
 using System.Text;
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString(
+            "DefaultConnection")));
+
 
 builder.Services.AddValidatorsFromAssemblyContaining<
     ScheduleCoachingDtoValidator>();
