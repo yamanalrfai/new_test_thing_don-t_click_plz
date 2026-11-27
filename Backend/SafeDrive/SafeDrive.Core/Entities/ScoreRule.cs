@@ -5,7 +5,7 @@ namespace SafeDrive.Core.Entities
     public class ScoreRule
     {
           public int Id { get; set; }
-            public DrivingEventType EventType { get; set; }
+            public EventType EventType { get; set; }
             public int PenaltyPoints { get; set; }
             public bool IsActive { get; set; } = true;
         

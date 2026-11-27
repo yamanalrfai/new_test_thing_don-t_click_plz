@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SafeDrive.Core.DTOs.Auth;
+using System;
 using System.Collections.Generic;
 using System.Text;
 using static SafeDrive.Core.DTOs.Auth.LoginDto;
@@ -7,7 +8,8 @@ namespace SafeDrive.Core.Service
 {
     public interface IAuthService
     {
-       public Task<LoginResponseDto> loginAsync(LogonRequestDto dto);
-        
+      Task<LoginResponseDto> loginAsync(LogonRequestDto dto);
+      Task ChangePasswordAsync( int userId,ChangePasswordDto dto);
+
     }
 }

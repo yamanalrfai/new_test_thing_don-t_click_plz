@@ -22,7 +22,7 @@ namespace SafeDrive.Core.Entities.User
         public decimal? CurrentScore { get; set; }
         public RiskLevel RiskLevel { get; set; } = RiskLevel.NoData;
         public bool IsActive { get; set; } = true;
-        public PasswordStatus PasswordStatus { get; set; } = PasswordStatus.NeedChanging;
+        public bool MustChangePassword { get; set; } = true;
         public UserStatus Status { get; set; } = UserStatus.Active;
         
     }

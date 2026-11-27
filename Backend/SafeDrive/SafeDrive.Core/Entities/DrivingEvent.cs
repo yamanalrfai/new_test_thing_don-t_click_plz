@@ -1,6 +1,7 @@
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
 using SafeDrive.Core.DTOs;
+using UserEntity = SafeDrive.Core.Entities.User.User;
 namespace SafeDrive.Core.Entities
 {
     public class DrivingEvent
@@ -8,9 +9,9 @@ namespace SafeDrive.Core.Entities
          public int Id { get; set; }
 
     public int TripId { get; set; }
-    // public Trip Trip { get; set; } = null!;
+    public Trip Trip { get; set; } = null!;
 
-    public DrivingEventType Type { get; set; }
+    public EventType Type { get; set; }
     public SeverityLevel Severity { get; set; }
     public double SpeedKmh { get; set; }
     public double Latitude { get; set; }
@@ -21,9 +22,9 @@ namespace SafeDrive.Core.Entities
     public string? DisputeReason { get; set; }        
     public string? ReviewNote { get; set; }          
     public int? ReviewedById { get; set; }             
-    //   public User? ReviewedBy { get; set; }
-
-    // public ICollection<CoachingSessionEvent> CoachingSessionEvents { get; set; }
-    //     = new List<CoachingSessionEvent>();
+    public UserEntity? ReviewedBy { get; set; }
+    public DateTime? ReviewedAt { get; set; }
+    public ICollection<CoachingSessionEvent> CoachingSessionEvents { get; set; }
+            = new List<CoachingSessionEvent>();
     }
 }

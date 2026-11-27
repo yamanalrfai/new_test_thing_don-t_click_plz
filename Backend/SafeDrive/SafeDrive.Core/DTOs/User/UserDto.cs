@@ -42,8 +42,7 @@ namespace SafeDrive.Core.DTOs.User
         string fullName,
         string email,
         string phoneNumber,
-        Stream? imageURL,
-        string password
+        Stream? imageURL
         );
 
 

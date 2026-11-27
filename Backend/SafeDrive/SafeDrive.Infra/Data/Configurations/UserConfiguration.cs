@@ -31,11 +31,11 @@ namespace SafeDrive.Infra.Data.Configurations
                 .HasMaxLength(20);
 
             builder.Property(u => u.PasswordHash)
-           .IsRequired();
-
-            builder.Property(u => u.PasswordStatus)
                 .IsRequired();
-                
+
+            builder.Property(u => u.MustChangePassword)
+                .IsRequired();
+
             builder.Property(u=>u.Status)
                 .IsRequired ();
 

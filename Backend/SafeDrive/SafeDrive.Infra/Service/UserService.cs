@@ -1,4 +1,5 @@
-﻿using SafeDrive.Core.DTOs.User;
+﻿using SafeDrive.Core.DTOs.Auth;
+using SafeDrive.Core.DTOs.User;
 using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
@@ -49,6 +50,11 @@ namespace SafeDrive.Infra.Service
         }
 
         public Task<List<UserResponseDto>> GetUsersByRoleAsync(string role)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task ChangePasswordAsync(int userId,ChangePasswordDto dto)
         {
             throw new NotImplementedException();
         }
