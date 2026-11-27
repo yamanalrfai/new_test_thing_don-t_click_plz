@@ -11,7 +11,7 @@ namespace SafeDrive.Core.Repository
     {
         Task<bool> EditProfileAsync(User user); //for all useres
 
-        Task<User> AddUserAsync(User user); //for admin
+        Task<int> AddUserAsync(User user); //for admin
 
         Task<bool> DeleteUserByIdAsync(int userId);
 
@@ -26,7 +26,7 @@ namespace SafeDrive.Core.Repository
         Task<bool> ChangUserRole(int id, int roleId);
 
         Task<bool> ChangeUserStatus(int UserID , bool newStatus);
-        Task<bool> IsEmailExist(string email);
+        Task<bool> IsEmailExist(string email ,int? excludeId = null);
         
     }
 }
