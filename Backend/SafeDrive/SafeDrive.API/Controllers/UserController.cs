@@ -1,62 +1,98 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
+﻿using System.Security.Claims;
+using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SafeDrive.Core.DTOs.User;
 using SafeDrive.Core.Enums.User;
+using SafeDrive.Core.Service;
 
-namespace SafeDrive.API.Controllers
+namespace SafeDrive.API.Controllers;
+
+[ApiController]
+[Route("api/users")]
+[Authorize]
+public class UserController(
+    IUserService userService,
+    IValidator<CreateUserRequestDto> createUserValidator) : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class UserController : ControllerBase
+    
+    [HttpPost]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult<UserResponseDto>> CreateUser([FromBody] CreateUserRequestDto dto)
     {
-        [HttpGet]
-        [Authorize(Roles ="Admin")]
-        public async Task<IActionResult> GetAllUsers()
-            =>throw new NotImplementedException();
+        var validation = await createUserValidator.ValidateAsync(dto);
+        if (!validation.IsValid)
+            return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
 
+        var created = await userService.AddUserAsync(dto);
 
-        [HttpGet("{id}")]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> GetUserById(int id)
-            => throw new NotImplementedException();
+        var response = await userService.GetUserByIdAsync(created.Id);
+        return CreatedAtAction(nameof(GetUserById), new { id = created.Id }, response);
+    }
 
+   
+    [HttpGet]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult<List<UserResponseDto>>> GetUsers(
+        [FromQuery] string? search,
+        [FromQuery] int? roleId,
+        [FromQuery] bool? isActive,
+        [FromQuery] string? sortBy,
+        [FromQuery] bool descending = false,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10)
+    {
+        page = Math.Max(page, 1);
+        pageSize = Math.Clamp(pageSize, 1, 100);
 
-        [HttpPost]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> AddUser()
-            => throw new NotImplementedException();
+        var users = await userService.GetAllUsersAsync(
+            search, roleId, isActive, sortBy, descending, page, pageSize);
 
+        return Ok(users);
+    }
 
-        [HttpPatch("{id}/status")]
-        [Authorize(Roles = "Admin")]
-        public async Task<ActionResult> ChangeUserStatus(int id,[FromBody] ChangeUserStatusDto request)
-            =>throw new NotImplementedException();
-        
+  
+    [HttpGet("{id:int}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult<UserResponseDto>> GetUserById(int id)
+    {
+        var user = await userService.GetUserByIdAsync(id);
+        if (user is null)
+            return NotFound();
 
-        [HttpPatch("{id}/role")]
-        [Authorize(Roles = "Admin")]
-        public async Task<ActionResult> ChangeUserRole(int id,[FromBody] ChangeUserRoleDto request)
-        =>    throw new NotImplementedException();
-        
+        return Ok(user);
+    }
 
+    
+    [HttpGet("drivers")]
+    [Authorize(Roles = "Admin,SafetyManager")]
+    public async Task<ActionResult<List<UserResponseDto>>> GetDrivers()
+    {
+        var drivers = await userService.GetUsersByRoleAsync("Driver");
+        return Ok(drivers);
+    }
 
+   
+    [HttpPatch("{id:int}/deactivate")]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult<UserResponseDto>> DeactivateUser(int id)
+    {
+        if (id == GetCurrentUserId())
+            return BadRequest(new { message = "You cannot deactivate your own account." });
 
+        var result = await userService.ChangeUserStatus(id, (int)UserStatus.Deactive);
+        return Ok(result);
+    }
 
+    private int GetCurrentUserId()
+    {
+        var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                    ?? User.FindFirst("sub")?.Value
+                    ?? User.FindFirst("id")?.Value;
 
-        [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> DeleteUser(int id) 
-            => throw new NotImplementedException();
+        if (int.TryParse(claim, out var id))
+            return id;
 
-
-
-        [HttpPut("profile")]
-        [Authorize]
-        public async Task<IActionResult> EditProfile()
-            => throw new NotImplementedException();
-
-
-
+        throw new UnauthorizedAccessException("User identifier is missing or invalid in token.");
     }
 }
