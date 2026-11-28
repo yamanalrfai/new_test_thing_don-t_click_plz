@@ -29,7 +29,7 @@ namespace SafeDrive.Core.Repository
         Task<bool> IsEmailExist(string email ,int? excludeId = null);
         Task<User> GetUsersByRoleAsync (int roleId);
         Task<User> GetUsersByRoleAsync (string roleName);
-        Task<bool> ChangePasswordAsync (int UserID , string password);
+        Task<bool> ChangePasswordAsync (int UserID , string passwordHash);
 
 
     }
