@@ -58,8 +58,78 @@ public class AuthService(
         return new LoginResponseDto(token, expireAt);
     }
 
-    public Task ChangePasswordAsync(int userId, ChangePasswordDto dto)
+
+    public async Task ChangePasswordAsync(
+        int userId,
+        ChangePasswordDto dto)
     {
-        throw new NotImplementedException();
+        if (userId <= 0)
+        {
+            throw new ArgumentException("Invalid user ID.");
+        }
+
+        if (dto is null)
+        {
+            throw new ArgumentException(
+                "Password change data is required.");
+        }
+
+        var user = await userRepo.GetUserByIdAsync(userId);
+
+        if (user is null)
+        {
+            throw new UnauthorizedAccessException(
+                "User not found.");
+        }
+
+        if (!user.IsActive || user.Status != UserStatus.Active)
+        {
+            throw new UnauthorizedAccessException(
+                "Account is deactivated.");
+        }
+
+        if (string.IsNullOrWhiteSpace(dto.CurrentPassword) ||
+            !passwordHasher.Verify(
+                dto.CurrentPassword,
+                user.PasswordHash))
+        {
+            throw new UnauthorizedAccessException(
+                "Current password is incorrect.");
+        }
+
+        if (string.IsNullOrWhiteSpace(dto.NewPassword))
+        {
+            throw new ArgumentException(
+                "New password is required.");
+        }
+
+        if (dto.NewPassword != dto.ConfirmPassword)
+        {
+            throw new ArgumentException(
+                "New password and confirmation do not match.");
+        }
+
+        if (passwordHasher.Verify(
+            dto.NewPassword,
+            user.PasswordHash))
+        {
+            throw new ArgumentException(
+                "New password must be different from the current password.");
+        }
+
+        var newPasswordHash = passwordHasher.Hash(dto.NewPassword);
+
+        var updated = await userRepo.ChangePasswordAsync(
+            userId,
+            newPasswordHash);
+
+        if (!updated)
+        {
+            throw new InvalidOperationException(
+                "Failed to change password.");
+        }
+
     }
+
+
 }
