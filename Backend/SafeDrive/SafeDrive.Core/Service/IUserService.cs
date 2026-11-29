@@ -10,7 +10,7 @@ namespace SafeDrive.Core.Service
     {
         Task<bool> EditProfileAsync(EditUserRequestDto editUserRequestDto); //for all useres
 
-        Task<User> AddUserAsync(CreateUserRequestDto createUserRequestDto); //for admin
+        Task<UserResponseDto> AddUserAsync(CreateUserRequestDto createUserRequestDto); //for admin
 
         
         
