@@ -1,4 +1,5 @@
-﻿using SafeDrive.Core.DTOs.Auth;
+﻿using FluentValidation;
+using SafeDrive.Core.DTOs.Auth;
 using SafeDrive.Core.DTOs.User;
 using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Enums;
@@ -13,151 +14,211 @@ using System.Text;
 
 namespace SafeDrive.Infra.Service
 {
-    public class UserService(IUserRepository userRepo, IRoleRepository roleRepo,
-    IPasswordHasher passwordHasher) : IUserService
+    public class UserService(
+     IUserRepository userRepo,
+     IRoleRepository roleRepo,
+     IPasswordHasher passwordHasher,
+     IValidator<CreateUserRequestDto> createValidator,
+     IValidator<EditUserRequestDto> profileValidator,
+      IValidator<ChangeUserRoleDto> roleValidator,
+    IValidator<ChangeUserStatusDto> statusValidator
+ ) : IUserService
     {
-        public async Task<UserResponseDto> AddUserAsync(CreateUserRequestDto createUserRequestDto)
+        // FR-01: Create User
+        public async Task<UserResponseDto> AddUserAsync(
+            CreateUserRequestDto dto)
         {
-            // 1. Normalize email
-            var email = createUserRequestDto.email.Trim();
+            ArgumentNullException.ThrowIfNull(dto);
 
-            // 2. Check email uniqueness
-            var emailExists = await userRepo.IsEmailExist(email);
+            await createValidator.ValidateAndThrowAsync(dto);
 
-            if (emailExists)
+            var email = dto.email.Trim().ToLowerInvariant();
+
+            if (await userRepo.IsEmailExist(email))
             {
                 throw new InvalidOperationException(
-                    "Email is already registered.");
+                    "This email is already registered.");
             }
 
-            // 3. Find the requested role
-            var roleName = createUserRequestDto.role.Trim();
+            var role = await roleRepo.GetByNameAsync(
+                dto.role.Trim())
+                ?? throw new KeyNotFoundException(
+                    "Role not found.");
 
-            var role = await roleRepo.GetByNameAsync(roleName);
+            var passwordHash = passwordHasher.Hash(dto.passwordHash);
 
-            if (role is null)
-            {
-                throw new ArgumentException(
-                    "The selected role does not exist.");
-            }
+            var user = dto.ToEntity(role.Id, passwordHash);
 
-            // 4. Hash the temporary password
-            var passwordHash = passwordHasher.Hash(
-                createUserRequestDto.passwordHash);
+            user.FullName = dto.fullName.Trim();
+            user.Email = email;
+            user.PhoneNumber = dto.phoneNumber.Trim();
+            user.Role = role;
+            user.MustChangePassword = true;
 
-            // 5. Create the User entity
-            var user = new User
-            {
-                FullName = createUserRequestDto.fullName,
-                Email = email,
-                PhoneNumber = createUserRequestDto.phoneNumber,
-                PasswordHash = passwordHash,
-                RoleId = role.Id,
-                Role = role,
-                LicenceNumber = createUserRequestDto.licenceNumber,
-                JoinedAt = createUserRequestDto.joinedAt,
-                IsActive = true,
-                Status = UserStatus.Active,
-                MustChangePassword = true,
-                RiskLevel = RiskLevel.NoData
-            };
-
-            // 6. Save to database
             user.Id = await userRepo.AddUserAsync(user);
 
-            // 7. Return safe response
             return user.ToDto();
         }
 
-        public  async Task<UserResponseDto> ChangeUserStatus(int userId, int statusId)
+        // FR-05: Edit Profile
+        public async Task<bool> EditProfileAsync(
+            int userId,
+            EditUserRequestDto dto)
         {
-            throw new NotImplementedException();
-        }
+            ArgumentNullException.ThrowIfNull(dto);
 
-        public async Task<UserResponseDto> ChangUserRole(int id, int role)
-        {
-            throw new NotImplementedException();
-        }
+            await profileValidator.ValidateAndThrowAsync(dto);
 
-        public async Task<bool> EditProfileAsync(EditUserRequestDto editUserRequestDto)
-        {
-            throw new NotImplementedException();
-        }
+            var user = await userRepo.GetUserByIdAsync(userId)
+                ?? throw new KeyNotFoundException(
+                    "User not found.");
 
-
-        ///////////// Filtering, Sorting, and Pagination will be added to this method /////////////////////
-        //public async Task<List<UserResponseDto>> GetAllUsersAsync(string? search, int? roleId, bool? isActive, string? sortBy
-        //                                                        , bool descending, int pageNmber, int pageSize)
-        //{
-        //    var users = await userRepo.GetAllUsersAsync(
-        // search,
-        // roleId,
-        // isActive,
-        // sortBy,
-        // descending,
-        // pageNmber,
-        // pageSize);
-
-        //    return users.Select(user => user.ToDto()).ToList();
-        //}
-
-
-        public async Task<UserResponseDto?> GetUserByEmailAsync(string email)
-        {
-            if (string.IsNullOrWhiteSpace(email))
+            if (!user.IsActive ||
+                user.Status != UserStatus.Active)
             {
-                throw new ArgumentException("Email is required.");
+                throw new UnauthorizedAccessException(
+                    "Account is deactivated.");
             }
 
-            var user = await userRepo.GetUserByEmailAsync(email.Trim());
+            var email = dto.email.Trim().ToLowerInvariant();
 
-            if (user is null)
+            if (await userRepo.IsEmailExist(email, userId))
             {
-                return null;
+                throw new InvalidOperationException(
+                    "This email is already registered.");
             }
 
-            return user.ToDto();
+            user.FullName = dto.fullName.Trim();
+            user.Email = email;
+            user.PhoneNumber = dto.phoneNumber.Trim();
+
+
+            return await userRepo.EditProfileAsync(user);
         }
 
+        // FR-06: Get All Users
+        public async Task<List<UserResponseDto>> GetAllUsersAsync(
+            string? search,
+            int? roleId,
+            bool? isActive,
+            string? sortBy,
+            bool descending,
+            int pageNmber,
+            int pageSize)
+        {
+            var users = await userRepo.GetAllUsersAsync(
+                search,
+                roleId,
+                isActive,
+                sortBy,
+                descending,
+                pageNmber,
+                pageSize);
 
-        public async Task<UserResponseDto?> GetUserByIdAsync(int userId)
+            return users.Select(u => u.ToDto()).ToList();
+        }
+
+        // Get User by ID
+        public async Task<UserResponseDto?> GetUserByIdAsync(
+            int userId)
         {
             if (userId <= 0)
             {
-                throw new ArgumentException("Invalid user ID.");
+                throw new ArgumentException(
+                    "Invalid user ID.");
             }
 
             var user = await userRepo.GetUserByIdAsync(userId);
 
-            if (user is null)
+            return user?.ToDto();
+        }
+
+        // Get User by Email
+        public async Task<UserResponseDto?> GetUserByEmailAsync(
+            string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
             {
-                return null;
+                throw new ArgumentException(
+                    "Email is required.");
             }
+
+            var normalizedEmail =
+                email.Trim().ToLowerInvariant();
+
+            var user = await userRepo.GetUserByEmailAsync(
+                normalizedEmail);
+
+            return user?.ToDto();
+        }
+
+        // Get Users by Role
+        public async Task<List<UserResponseDto>> GetUsersByRoleAsync(
+            string role)
+        {
+            if (string.IsNullOrWhiteSpace(role))
+            {
+                throw new ArgumentException(
+                    "Role is required.");
+            }
+
+            var users = await userRepo.GetUsersByRoleAsync(
+                role.Trim());
+
+            return users.Select(u => u.ToDto()).ToList();
+        }
+
+        // FR-06: Change User Role
+        public async Task<UserResponseDto> ChangUserRole( int id, string role)
+        {
+            var dto = new ChangeUserRoleDto(id, role);
+
+            await roleValidator.ValidateAndThrowAsync(dto);
+
+            var user = await userRepo.GetUserByIdAsync(dto.userId)
+                ?? throw new KeyNotFoundException("User not found.");
+
+            var selectedRole = await roleRepo.GetByNameAsync(dto.role.Trim())
+                ?? throw new KeyNotFoundException("Role not found.");
+
+            var updated = await userRepo.ChangUserRole(
+                dto.userId, selectedRole.Id);
+
+            if (!updated)
+                throw new InvalidOperationException(
+                    "Failed to update user role.");
+
+            user.RoleId = selectedRole.Id;
+            user.Role = selectedRole;
 
             return user.ToDto();
         }
 
-        public async Task<List<UserResponseDto>> GetUsersByRoleAsync(string role)
+        // FR-06: Activate / Deactivate User
+        public async Task<UserResponseDto> ChangeUserStatus(
+       int userId, int statusId)
         {
-            if (string.IsNullOrWhiteSpace(role))
-            {
-                throw new ArgumentException("Role is required.");
-            }
+            var dto = new ChangeUserStatusDto(userId, statusId);
 
-            var users = await userRepo.GetUsersByRoleAsync(role.Trim());
+            await statusValidator.ValidateAndThrowAsync(dto);
 
-            return users.Select(user => user.ToDto())
-                        .ToList();
-        }
+            var user = await userRepo.GetUserByIdAsync(dto.userId)
+                ?? throw new KeyNotFoundException("User not found.");
 
-        public async Task ChangePasswordAsync(int userId,ChangePasswordDto dto)
-        {
-            throw new NotImplementedException();
-        }
+            var newStatus = (UserStatus)dto.statusId;
+            var isActive = newStatus == UserStatus.Active;
 
-        public Task<List<UserResponseDto>> GetAllUsersAsync(string? search, int? roleId, bool? isActive, string? sortBy, bool descending, int pageNmber, int pageSize)
-        {
-            throw new NotImplementedException();
+            var updated = await userRepo.ChangeUserStatus(
+                dto.userId, isActive);
+
+            if (!updated)
+                throw new InvalidOperationException(
+                    "Failed to update user status.");
+
+            user.Status = newStatus;
+            user.IsActive = isActive;
+
+            return user.ToDto();
         }
     }
 }

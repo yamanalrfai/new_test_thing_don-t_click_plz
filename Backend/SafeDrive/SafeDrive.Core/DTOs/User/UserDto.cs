@@ -26,7 +26,7 @@ namespace SafeDrive.Core.DTOs.User
         (
         string fullName,
         string email,
-        string password,
+        string passwordHash,
         Stream? imageURL,
         string role,
         string? licenceNumber,

@@ -1,11 +1,14 @@
+using FluentValidation;
 using SafeDrive.Core.DTOs.Auth;
 using SafeDrive.Core.Enums.User;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
 using SafeDrive.Core.Service;
+using SafeDrive.Core.Validators;
 using SafeDrive.Infra.Repository;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 using static SafeDrive.Core.DTOs.Auth.LoginDto;
 using static SafeDrive.Core.Service.IAuthService;
@@ -15,7 +18,7 @@ namespace SafeDrive.Infra.Service;
 public class AuthService(
     IUserRepository userRepo,
     IPasswordHasher passwordHasher,
-    ITokenService tokenService) : IAuthService
+    ITokenService tokenService, IValidator<ChangePasswordDto> validator) : IAuthService
 {
 
     public async Task<LoginResponseDto> loginAsync(LogonRequestDto dto)
@@ -63,32 +66,22 @@ public class AuthService(
         int userId,
         ChangePasswordDto dto)
     {
-        if (userId <= 0)
-        {
-            throw new ArgumentException("Invalid user ID.");
-        }
+        ArgumentNullException.ThrowIfNull(dto);
 
-        if (dto is null)
-        {
-            throw new ArgumentException(
-                "Password change data is required.");
-        }
+        await validator.ValidateAndThrowAsync(dto);
 
-        var user = await userRepo.GetUserByIdAsync(userId);
-
-        if (user is null)
-        {
-            throw new UnauthorizedAccessException(
+        var user = await userRepo.GetUserByIdAsync(userId)
+            ?? throw new KeyNotFoundException(
                 "User not found.");
-        }
 
-        if (!user.IsActive || user.Status != UserStatus.Active)
+        if (!user.IsActive ||
+            user.Status != UserStatus.Active)
         {
             throw new UnauthorizedAccessException(
                 "Account is deactivated.");
         }
 
-        if (string.IsNullOrWhiteSpace(dto.CurrentPassword) ||
+        if (string.IsNullOrEmpty(user.PasswordHash) ||
             !passwordHasher.Verify(
                 dto.CurrentPassword,
                 user.PasswordHash))
@@ -97,38 +90,24 @@ public class AuthService(
                 "Current password is incorrect.");
         }
 
-        if (string.IsNullOrWhiteSpace(dto.NewPassword))
-        {
-            throw new ArgumentException(
-                "New password is required.");
-        }
-
-        if (dto.NewPassword != dto.ConfirmPassword)
-        {
-            throw new ArgumentException(
-                "New password and confirmation do not match.");
-        }
-
         if (passwordHasher.Verify(
             dto.NewPassword,
             user.PasswordHash))
         {
-            throw new ArgumentException(
-                "New password must be different from the current password.");
+            throw new FluentValidation.ValidationException(
+                     "New password must differ from the current password.");
         }
 
-        var newPasswordHash = passwordHasher.Hash(dto.NewPassword);
+        var newHash = passwordHasher.Hash(dto.NewPassword);
 
         var updated = await userRepo.ChangePasswordAsync(
-            userId,
-            newPasswordHash);
+            userId, newHash);
 
         if (!updated)
         {
             throw new InvalidOperationException(
                 "Failed to change password.");
         }
-
     }
 
 
