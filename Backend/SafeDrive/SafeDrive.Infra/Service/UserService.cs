@@ -4,6 +4,7 @@ using SafeDrive.Core.DTOs.User;
 using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Enums;
 using SafeDrive.Core.Enums.User;
+using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
@@ -21,7 +22,8 @@ namespace SafeDrive.Infra.Service
      IValidator<CreateUserRequestDto> createValidator,
      IValidator<EditUserRequestDto> profileValidator,
       IValidator<ChangeUserRoleDto> roleValidator,
-    IValidator<ChangeUserStatusDto> statusValidator
+    IValidator<ChangeUserStatusDto> statusValidator,
+        IProfilePhotoStorage profilePhotoStorage
  ) : IUserService
     {
         // FR-01: Create User
@@ -65,33 +67,32 @@ namespace SafeDrive.Infra.Service
             int userId,
             EditUserRequestDto dto)
         {
-            ArgumentNullException.ThrowIfNull(dto);
-
             await profileValidator.ValidateAndThrowAsync(dto);
 
             var user = await userRepo.GetUserByIdAsync(userId)
-                ?? throw new KeyNotFoundException(
-                    "User not found.");
+                ?? throw new KeyNotFoundException("User not found.");
 
-            if (!user.IsActive ||
-                user.Status != UserStatus.Active)
-            {
+            if (!user.IsActive || user.Status != UserStatus.Active)
                 throw new UnauthorizedAccessException(
                     "Account is deactivated.");
-            }
 
             var email = dto.email.Trim().ToLowerInvariant();
 
             if (await userRepo.IsEmailExist(email, userId))
-            {
-                throw new InvalidOperationException(
+                throw new ConflictException(
                     "This email is already registered.");
-            }
 
             user.FullName = dto.fullName.Trim();
             user.Email = email;
             user.PhoneNumber = dto.phoneNumber.Trim();
 
+            // Update the profile photo only if a new one is provided.
+            if (dto.imageURL is not null)
+            {
+                user.ImageURL = await profilePhotoStorage.SaveAsync(
+                    dto.imageURL,
+                    userId);
+            }
 
             return await userRepo.EditProfileAsync(user);
         }
