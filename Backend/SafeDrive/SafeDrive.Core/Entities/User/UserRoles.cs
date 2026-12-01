@@ -8,4 +8,5 @@ namespace SafeDrive.Core.Entities.User
     {
         public const string Admin = "Admin", SafetyManger = "SafetyManager", Driver = "Driver";
     }
+
 }

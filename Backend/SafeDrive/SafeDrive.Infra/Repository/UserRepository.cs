@@ -1,58 +1,192 @@
-﻿using SafeDrive.Core.Entities.User;
+﻿using Microsoft.EntityFrameworkCore;
+using SafeDrive.Core.Entities.User;
+using SafeDrive.Core.Enums.User;
 using SafeDrive.Core.Repository;
+using SafeDrive.Infra.Data;
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using System.Text;
 
 namespace SafeDrive.Infra.Repository
 {
-    public class UserRepository() : IUserRepository
+    public class UserRepository(AppDbContext db ) : IUserRepository
     {
-        public Task<User> AddUserAsync(User user)
+        public async Task<int> AddUserAsync(User user)
         {
-            throw new NotImplementedException();
+          
+
+            if (await IsEmailExist(user.Email))
+                throw new Exception("Email Allready exist");
+
+            if ((user.Role.Name == UserRoles.Driver) &&  await IsDrivingLicenceValid(user.LicenceNumber))
+                throw new Exception("Driver Licence Number allready exist");
+
+            var newUser = user;
+            db.Users.Add(newUser);
+            db.SaveChanges();
+
+            return newUser.Id;
         }
 
-        
-        public Task<User> ChangeUserStatus(User user)
+        public async Task<bool> ChangeUserStatus(int userId, bool newStatus)
         {
-            throw new NotImplementedException();
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user == null)
+                throw new Exception("User ID not found");
+
+            user.IsActive = newStatus;
+            
+            if (newStatus)
+            user.Status = UserStatus.Active;
+            
+            else
+            user.Status = UserStatus.Deactive;
+
+            await db.SaveChangesAsync();
+
+            return true;
         }
 
-        public Task<User> ChangUserRole(int id, int role)
+        public async Task<bool> ChangUserRole(int id, int roleId)
         {
-            throw new NotImplementedException();
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Id == id);
+
+            if (user == null)
+                throw new Exception("User ID not found");
+
+            var role = await db.Roles.FirstOrDefaultAsync(r => r.Id == roleId);
+            if (role == null)
+                throw new Exception("Role ID not found");
+
+            user.RoleId = roleId;
+            db.SaveChanges();
+            return true;
+
         }
 
-        public Task<bool> DeleteUserByIdAsync(int userId)
+        public async Task<bool> DeleteUserByIdAsync(int userId)
         {
-            throw new NotImplementedException();
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user == null)
+                throw new Exception("User ID not found");
+
+            db.Users.Remove(user);
+            db.SaveChanges();
+
+            return true;
+
         }
 
-        public Task<bool> EditProfileAsync(User user)
+
+        public async Task<bool> EditProfileAsync(User user)
         {
-            throw new NotImplementedException();
+            var targetUser = await db.Users.FirstOrDefaultAsync(u => u.Id == user.Id);
+
+            if (targetUser == null)
+                throw new Exception("User ID not found");
+
+            
+            bool emailExists = await db.Users.AnyAsync(u =>u.Email == user.Email && u.Id != user.Id);
+
+            if (emailExists)
+                throw new Exception("Email already exists");
+
+            
+            
+            targetUser.FullName = user.FullName;
+            targetUser.Email = user.Email;
+            targetUser.PhoneNumber = user.PhoneNumber;
+            targetUser.ImageURL = user.ImageURL;
+
+            await db.SaveChangesAsync();
+
+            return true;
         }
 
-        public Task<List<User>> GetAllUsersAsync(string? search, int? roleId, bool? isActive, string? sortBy, 
-                                                    bool descending, int pageNmber, int pageSize)
+
+        public async Task<List<User>> GetAllUsersAsync(string? search, int? roleId, bool? isActive, string? sortBy, bool descending, int pageNumber, int pageSize)
         {
-            throw new NotImplementedException();
+            var query = db.Users.AsQueryable();
+
+            
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                query = query.Where(u =>u.FullName.Contains(search) ||u.Email.Contains(search));
+            }
+
+            
+            if (roleId.HasValue)
+            {
+                query = query.Where(u => u.RoleId == roleId.Value);
+            }
+
+            if (isActive.HasValue)
+            {
+                query = query.Where(u => u.IsActive == isActive.Value);
+            }
+
+            
+            query = sortBy?.ToLower() 
+            switch
+            {
+                "Fullname" => descending
+                    ? query.OrderByDescending(u => u.FullName)
+                    : query.OrderBy(u => u.FullName),
+
+                "Email" => descending
+                    ? query.OrderByDescending(u => u.Email)
+                    : query.OrderBy(u => u.Email),
+
+                "Joinedat" => descending
+                    ? query.OrderByDescending(u => u.JoinedAt)
+                    : query.OrderBy(u => u.JoinedAt),
+
+                "Currentscore" => descending
+                    ? query.OrderByDescending(u => u.CurrentScore)
+                    : query.OrderBy(u => u.CurrentScore),
+
+                _ => query.OrderBy(u => u.Id)
+            };
+
+           
+            pageNumber = Math.Max(1, pageNumber);
+            pageSize = Math.Clamp(pageSize, 1, 100);
+
+            query = query
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize);
+
+            return await query.ToListAsync();
         }
 
-        public Task<User?> GetUserByEmailAsync(string email)
+        public async Task<User?> GetUserByEmailAsync(string email)
         {
-            throw new NotImplementedException();
+            return await db.Users.FirstOrDefaultAsync(u => u.Email == email);
         }
 
-        public Task<User?> GetUserByIdAsync(int userId)
+        public async Task<User?> GetUserByIdAsync(int userId)
         {
-            throw new NotImplementedException();
+            return await db.Users.FirstOrDefaultAsync(u => u.Id == userId);
         }
 
-        public Task<bool> IsEmailExist(string email)
+        public async Task<bool> IsEmailExist(string email, int? excludeId = null)
         {
-            throw new NotImplementedException();
+            return (await db.Users.FirstOrDefaultAsync(u => u.Email == email) != null);
         }
+
+        private async Task<bool> IsDrivingLicenceValid(string? drivingLicence)
+        {
+            if (string.IsNullOrWhiteSpace(drivingLicence))
+                return false;
+
+            return !await db.Users.AnyAsync(u => u.LicenceNumber == drivingLicence);
+        }
+
+
+
+
     }
 }
