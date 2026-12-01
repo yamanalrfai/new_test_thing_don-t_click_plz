@@ -29,6 +29,21 @@ namespace SafeDrive.Infra.Repository
             return newUser.Id;
         }
 
+        public async Task<bool> ChangePasswordAsync(int UserID, string passwordHash)
+        {
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Id == UserID);
+            if (user == null)
+                throw new KeyNotFoundException("User not found.");
+
+
+            user.PasswordHash = passwordHash;
+            user.MustChangePassword = false;
+
+            
+            await db.SaveChangesAsync();
+            return true;
+        }
+
         public async Task<bool> ChangeUserStatus(int userId, bool newStatus)
         {
             var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId);
@@ -170,6 +185,17 @@ namespace SafeDrive.Infra.Repository
         public async Task<User?> GetUserByIdAsync(int userId)
         {
             return await db.Users.FirstOrDefaultAsync(u => u.Id == userId);
+        }
+
+        public async Task<List<User>> GetUsersByRoleAsync(int roleId)
+        {
+            var users = db.Users.AsNoTracking().Where(u => u.RoleId == roleId);
+            return await users.ToListAsync();
+        }
+
+        public async Task<List<User>> GetUsersByRoleAsync(string roleName)
+        {
+            return (await db.Users.AsNoTracking().Where(u => u.Role.Name.ToLower() == roleName.ToLower()).ToListAsync());
         }
 
         public async Task<bool> IsEmailExist(string email, int? excludeId = null)

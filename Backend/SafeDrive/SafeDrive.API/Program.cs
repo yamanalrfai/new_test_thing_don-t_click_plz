@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using SafeDrive.Core.DTOs.User;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
 using SafeDrive.Core.Service;
@@ -11,6 +12,7 @@ using SafeDrive.Infra.Data;
 using SafeDrive.Infra.Repository;
 using SafeDrive.Infra.Security;
 using SafeDrive.Infra.Service;
+using SafeDrive.Core.DTOs.Auth;
 using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,12 +43,13 @@ builder.Services.AddScoped<
     NotificationRepository>();
 
 builder.Services.AddScoped<
-    IUserService,
-    UserService>();
-
-builder.Services.AddScoped<
     IScoreHistoryRepository,
     ScoreHistoryRepository>();
+
+builder.Services.AddScoped<
+IUserRepository,
+    UserRepository>();
+
 
 // Services
 builder.Services.AddScoped<
@@ -70,8 +73,23 @@ builder.Services.AddScoped<
     ReportService>();
 
 builder.Services.AddScoped<
-IUserRepository,
-    UserRepository>();
+    IUserService,
+    UserService>();
+
+builder.Services.AddScoped<
+    IAuthService,
+    AuthService>();
+
+//Validators
+builder.Services.AddScoped<
+    IValidator<ChangeUserRoleDto>,
+    ChangeUserRoleDtoValidator>();
+
+builder.Services.AddScoped<
+    IValidator<ChangeUserStatusDto>,
+    ChangeUserStatusDtoValidator>();
+
+
 
 // Authentication
 builder.Services.AddScoped<IAuthService, AuthService>();
