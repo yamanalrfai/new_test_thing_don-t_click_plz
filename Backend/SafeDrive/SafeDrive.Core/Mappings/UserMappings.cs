@@ -39,6 +39,7 @@ namespace SafeDrive.Core.Mappings
                 PhoneNumber = dto.phoneNumber,
                 PasswordHash = passwordHash,
                 RoleId = roleId,
+                ImageURL = dto.imageURL,
                 JoinedAt = dto.joinedAt,
                 LicenceNumber = dto.licenceNumber,
                 IsActive = true,
@@ -53,7 +54,8 @@ namespace SafeDrive.Core.Mappings
             user.FullName = dto.fullName;
             user.Email = dto.email;
             user.PhoneNumber = dto.phoneNumber;
-
+            if (dto.imageURL is not null)
+                user.ImageURL = dto.imageURL;
             return user;
         }
 

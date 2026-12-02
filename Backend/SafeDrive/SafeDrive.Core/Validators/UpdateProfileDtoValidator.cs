@@ -24,7 +24,9 @@ namespace SafeDrive.Core.Validators
                 .Matches(@"^\+?[0-9]{8,15}$")
                 .WithMessage("Phone number must contain 8 to 15 digits and may start with +.");
 
-            
+            RuleFor(x => x.imageURL)
+                .Must(UserImageUrlRules.IsAllowed)
+                .WithMessage("Invalid profile image URL.");
         }
     }
 }

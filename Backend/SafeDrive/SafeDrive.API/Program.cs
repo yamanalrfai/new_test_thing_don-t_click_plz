@@ -3,16 +3,18 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using SafeDrive.Core.DTOs.Auth;
 using SafeDrive.Core.DTOs.User;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
 using SafeDrive.Core.Service;
+using SafeDrive.Core.Storage;
 using SafeDrive.Core.Validators;
 using SafeDrive.Infra.Data;
 using SafeDrive.Infra.Repository;
 using SafeDrive.Infra.Security;
 using SafeDrive.Infra.Service;
-using SafeDrive.Core.DTOs.Auth;
+using SafeDrive.Infra.Storage;
 using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
@@ -80,6 +82,10 @@ builder.Services.AddScoped<
     IAuthService,
     AuthService>();
 
+builder.Services.AddSingleton<
+    IImageService,
+    ProfileImageStorage>();
+
 //Validators
 builder.Services.AddScoped<
     IValidator<ChangeUserRoleDto>,
@@ -145,6 +151,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 
 app.UseAuthentication();
 

@@ -26,8 +26,8 @@ namespace SafeDrive.Core.DTOs.User
         (
         string fullName,
         string email,
-        string passwordHash,
-        Stream? imageURL,
+        string password,
+        string? imageURL,
         string role,
         string? licenceNumber,
         DateTime?joinedAt,
@@ -35,14 +35,12 @@ namespace SafeDrive.Core.DTOs.User
         );
 
 
-
-
     public record EditUserRequestDto
         (
         string fullName,
         string email,
         string phoneNumber,
-        Stream? imageURL
+        string? imageURL
         );
 
 
