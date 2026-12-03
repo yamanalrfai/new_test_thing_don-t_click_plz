@@ -147,19 +147,19 @@ namespace SafeDrive.Infra.Repository
             query = sortBy?.ToLower() 
             switch
             {
-                "Fullname" => descending
+                "fullname" => descending
                     ? query.OrderByDescending(u => u.FullName)
                     : query.OrderBy(u => u.FullName),
 
-                "Email" => descending
+                "email" => descending
                     ? query.OrderByDescending(u => u.Email)
                     : query.OrderBy(u => u.Email),
 
-                "Joinedat" => descending
+                "joinedat" => descending
                     ? query.OrderByDescending(u => u.JoinedAt)
                     : query.OrderBy(u => u.JoinedAt),
 
-                "Currentscore" => descending
+                "currentscore" => descending
                     ? query.OrderByDescending(u => u.CurrentScore)
                     : query.OrderBy(u => u.CurrentScore),
 
@@ -200,7 +200,9 @@ namespace SafeDrive.Infra.Repository
 
         public async Task<bool> IsEmailExist(string email, int? excludeId = null)
         {
-            return (await db.Users.FirstOrDefaultAsync(u => u.Email == email) != null);
+            return await db.Users.AnyAsync(u =>
+                u.Email == email &&
+                (!excludeId.HasValue || u.Id != excludeId.Value));
         }
 
         private async Task<bool> IsDrivingLicenceValid(string? drivingLicence)
