@@ -1,3 +1,4 @@
+using FluentValidation;
 using SafeDrive.Core.DTOs.Common;
 using SafeDrive.Core.DTOs.Vehicles;
 using SafeDrive.Core.Exceptions;
@@ -7,7 +8,9 @@ using SafeDrive.Core.Service;
 
 namespace SafeDrive.Infra.Service;
 
-public class VehicleService(IVehicleRepository vehicleRepo) : IVehicleService
+public class VehicleService(IVehicleRepository vehicleRepo,
+    IValidator<CreateVehicleDto> createValidator,
+    IValidator<UpdateVehicleDto> updateValidator) : IVehicleService
 {
     public Task<PagedResultDto<VehicleResponseDto>> GetVehiclesAsync(VehicleFilterDto filter) =>
         vehicleRepo.GetPagedAsync(filter);
@@ -22,16 +25,26 @@ public class VehicleService(IVehicleRepository vehicleRepo) : IVehicleService
 
     public async Task<VehicleResponseDto> CreateVehicleAsync(CreateVehicleDto dto)
     {
-        if (await vehicleRepo.ExistsByPlateAsync(dto.PlateNumber))
-            throw new ConflictException($"Plate number '{dto.PlateNumber}' is already registered.");
+        await createValidator.ValidateAndThrowAsync(dto);
+
+        if (await vehicleRepo.ExistsByPlateAsync(
+            dto.PlateNumber.Trim()))
+        {
+            throw new ConflictException(
+                $"Plate number '{dto.PlateNumber}' is already registered.");
+        }
 
         var vehicle = dto.ToEntity();
+
         var created = await vehicleRepo.AddAsync(vehicle);
+
         return created.ToDto();
     }
 
     public async Task UpdateVehicleAsync(int id, UpdateVehicleDto dto)
     {
+        await updateValidator.ValidateAndThrowAsync(dto);
+
         var vehicle = await vehicleRepo.GetByIdAsync(id)
             ?? throw new NotFoundException($"Vehicle {id} was not found.");
 
