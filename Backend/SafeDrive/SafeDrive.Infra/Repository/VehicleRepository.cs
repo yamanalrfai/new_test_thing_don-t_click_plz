@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SafeDrive.Core.DTOs.Common;
 using SafeDrive.Core.DTOs.Vehicles;
 using SafeDrive.Core.Entities;
+using SafeDrive.Core.Enums;
 using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
 
@@ -72,5 +73,15 @@ public class VehicleRepository(AppDbContext db) : IVehicleRepository
     {
         db.Vehicles.Remove(vehicle);
         await db.SaveChangesAsync();
+    }
+    public Task<bool> HasTripsAsync(int vehicleId)
+    {
+        return db.Trips.AnyAsync(t => t.VehicleId == vehicleId);
+    }
+    public Task<bool> HasInProgressTripsAsync(int vehicleId)
+    {
+        return db.Trips.AnyAsync(
+            t => t.VehicleId == vehicleId &&
+                 t.Status == TripStatus.InProgress);
     }
 }
