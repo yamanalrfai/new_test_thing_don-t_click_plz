@@ -70,4 +70,17 @@ public class VehiclesController(IVehicleService vehicleService) : ControllerBase
         await vehicleService.DeleteVehicleAsync(id);
         return NoContent();
     }
+
+    /// <summary>
+    /// Deactivates a vehicle while preserving its trip history.
+    /// Admin only.
+    /// </summary>
+    [HttpPatch("{id:int}/deactivate")]
+    public async Task<IActionResult> DeactivateVehicle(int id)
+    {
+        await vehicleService.DeactivateVehicleAsync(id);
+
+        return NoContent();
+    }
+
 }
