@@ -27,8 +27,8 @@ namespace SafeDrive.Core.Repository
 
         Task<bool> ChangeUserStatus(int UserID , bool newStatus);
         Task<bool> IsEmailExist(string email ,int? excludeId = null);
-        Task<User> GetUsersByRoleAsync (int roleId);
-        Task<User> GetUsersByRoleAsync (string roleName);
+        Task<List<User>> GetUsersByRoleAsync (int roleId);
+        Task<List<User>> GetUsersByRoleAsync (string roleName);
         Task<bool> ChangePasswordAsync (int UserID , string passwordHash);
 
 
