@@ -86,6 +86,13 @@ builder.Services.AddSingleton<
     IImageService,
     ProfileImageStorage>();
 
+builder.Services.AddSingleton<IImageService>(
+    _ => new ProfileImageStorage(
+        builder.Environment.WebRootPath ??
+        Path.Combine(
+            builder.Environment.ContentRootPath,
+            "wwwroot")));
+
 //Validators
 builder.Services.AddScoped<
     IValidator<ChangeUserRoleDto>,

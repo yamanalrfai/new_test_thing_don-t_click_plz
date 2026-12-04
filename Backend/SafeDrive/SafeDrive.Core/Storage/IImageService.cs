@@ -12,4 +12,12 @@ public interface IImageService
         long length);
 
     void DeleteUserImage(string? imageUrl);
+
+    // Vehicle Images
+    Task<string> SaveVehicleImageAsync(
+        Stream content,
+        string fileName,
+        long length);
+
+    void DeleteVehicleImage(string? imageUrl);
 }
