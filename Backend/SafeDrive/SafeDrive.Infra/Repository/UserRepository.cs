@@ -2,6 +2,7 @@
 using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Enums.User;
 using SafeDrive.Core.Repository;
+using SafeDrive.Core.Exceptions;
 using SafeDrive.Infra.Data;
 using System;
 using System.Collections.Generic;
@@ -12,28 +13,38 @@ namespace SafeDrive.Infra.Repository
 {
     public class UserRepository(AppDbContext db ) : IUserRepository
     {
+
         public async Task<int> AddUserAsync(User user)
         {
-          
-
             if (await IsEmailExist(user.Email))
-                throw new ConflictException("Email Allready exist");
+            {
+                throw new ConflictException(
+                    "Email already exists.");
+            }
 
             if (!string.IsNullOrWhiteSpace(user.LicenceNumber))
             {
-            
-           var isDriver = user.Role.Name == UserRoles.Driver) ||
-                await db.Roles.AnyAsync(r => r.Id == user.RoleId && r.Name == UserRoles.Driver);
-                
-                 if (isDriver && await db.Users.AnyAsync(u => u.LicenceNumber == user.LicenceNumber))
-                throw new ConflictException("Driver Licence Number allready exist");
+                var isDriver =
+                    user.Role?.Name == UserRoles.Driver ||
+                    await db.Roles.AnyAsync(r =>
+                        r.Id == user.RoleId &&
+                        r.Name == UserRoles.Driver);
 
-            var newUser = user;
-           await db.Users.AddAsync(newUser);
-           await db.SaveChanges();
+                if (isDriver &&
+                    await db.Users.AnyAsync(u =>
+                        u.LicenceNumber == user.LicenceNumber))
+                {
+                    throw new ConflictException(
+                        "Driver licence number already exists.");
+                }
+            }
 
-            return newUser.Id;
+            await db.Users.AddAsync(user);
+            await db.SaveChangesAsync();
+
+            return user.Id;
         }
+
 
         public async Task<bool> ChangePasswordAsync(int UserID, string passwordHash)
         {
@@ -188,20 +199,19 @@ namespace SafeDrive.Infra.Repository
 
         public async Task<User?> GetUserByEmailAsync(string email)
         {
-             var normalizedEmail =
-            email.Trim().ToLowerInvariant();
+            var normalizedEmail = email.Trim().ToLowerInvariant();
 
-        return db.Users
-            .Include(u => u.Role)
-            .FirstOrDefaultAsync(u =>
-                u.Email.ToLower() == normalizedEmail);
+            return await db.Users
+                .Include(u => u.Role)
+                .FirstOrDefaultAsync(u =>
+                    u.Email.ToLower() == normalizedEmail);
         }
 
         public async Task<User?> GetUserByIdAsync(int userId)
         {
-             return db.Users
-            .Include(u => u.Role)
-            .FirstOrDefaultAsync(u => u.Id == userId);
+            return await db.Users
+       .Include(u => u.Role)
+       .FirstOrDefaultAsync(u => u.Id == userId);
         }
 
         public async Task<List<User>> GetUsersByRoleAsync(int roleId)
@@ -214,22 +224,24 @@ namespace SafeDrive.Infra.Repository
 
         public async Task<List<User>> GetUsersByRoleAsync(string roleName)
         {
-            var normalizedRole =
-            roleName.Trim().ToLowerInvariant();
+            var normalizedRole = roleName.Trim().ToLowerInvariant();
 
-        return db.Users
-            .Include(u => u.Role)
-            .AsNoTracking()
-            .Where(u =>
-                u.Role.Name.ToLower() == normalizedRole)
-            .ToListAsync();
+            return await db.Users
+                .Include(u => u.Role)
+                .AsNoTracking()
+                .Where(u =>
+                    u.Role.Name.ToLower() == normalizedRole)
+                .ToListAsync();
         }
 
         public async Task<bool> IsEmailExist(string email, int? excludeId = null)
         {
+            var normalizedEmail = email.Trim().ToLowerInvariant();
+
             return await db.Users.AnyAsync(u =>
-               u.Email.ToLower() == normalizedEmail &&
-                (!excludeId.HasValue || u.Id != excludeId.Value));
+                u.Email.ToLower() == normalizedEmail &&
+                (!excludeId.HasValue ||
+                 u.Id != excludeId.Value));
         }
 
         private async Task<bool> IsDrivingLicenceValid(string? drivingLicence)
@@ -239,9 +251,6 @@ namespace SafeDrive.Infra.Repository
 
             return !await db.Users.AnyAsync(u => u.LicenceNumber == drivingLicence);
         }
-
-
-
 
     }
 }

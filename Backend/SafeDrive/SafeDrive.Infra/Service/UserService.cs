@@ -9,7 +9,6 @@ using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
 using SafeDrive.Core.Service;
-using SafeDrive.Core.Storage;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -23,8 +22,7 @@ namespace SafeDrive.Infra.Service
      IValidator<CreateUserRequestDto> createValidator,
      IValidator<EditUserRequestDto> profileValidator,
       IValidator<ChangeUserRoleDto> roleValidator,
-    IValidator<ChangeUserStatusDto> statusValidator,
-        IImageService profileImageStorage
+    IValidator<ChangeUserStatusDto> statusValidator
  ) : IUserService
     {
         // FR-01: Create User
@@ -90,9 +88,7 @@ namespace SafeDrive.Infra.Service
             // Update the profile photo only if a new one is provided.
             if (dto.imageURL is not null)
             {
-                user.ImageURL = await profileImageStorage.SaveAsync(
-                    dto.imageURL,
-                    userId);
+                user.ImageURL = dto.imageURL;
             }
 
             return await userRepo.EditProfileAsync(user);
