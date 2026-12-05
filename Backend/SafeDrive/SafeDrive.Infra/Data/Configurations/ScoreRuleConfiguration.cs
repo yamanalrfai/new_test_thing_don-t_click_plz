@@ -22,6 +22,7 @@ public class ScoreRuleConfiguration
 
         builder.HasIndex(r => r.EventType)
             .IsUnique();
+           
 
         builder.Property(r => r.PenaltyPoints)
             .IsRequired();

@@ -1,0 +1,82 @@
+﻿using FluentValidation;
+using SafeDrive.Core.Exceptions;
+using SafeDrive.Core.DTOs.ScoreRulesDTOs;
+using SafeDrive.Core.Mappings;
+using SafeDrive.Core.Repository;
+using SafeDrive.Core.Service;
+using System;
+using System.Collections.Generic;
+
+namespace SafeDrive.Infra.Service
+{
+    public class ScoreRuleService(
+        IScoreRuleRepository rep,
+        IValidator<CreateScoreRuleDto> createValidator,
+        IValidator<UpdateScoreRuleDto> updateValidator) : IScoreRuleService
+    {
+        public async Task<ScoreRuleResponseDto> CreateAsync(CreateScoreRuleDto dto)
+        {
+            ArgumentNullException.ThrowIfNull(dto);
+            await createValidator.ValidateAndThrowAsync(dto);
+
+            var scoreRule = dto.ToEntity();
+
+           if (await rep.EventTypeExistsAsync(scoreRule.EventType))
+    throw new ConflictException(
+        "A score rule for this event type already exists.");
+
+            scoreRule = await rep.CreateAsync(scoreRule);
+            return scoreRule.ToDto();
+             
+        }
+
+        public async Task DeleteAsync(int id)
+        {
+            ValidateId(id);
+            var scoreRule = await rep.GetByIdAsync(id)
+                ?? throw new NotFoundException($"Score rule with id {id} was not found.");
+
+            await rep.DeleteAsync(scoreRule);
+
+        }
+
+        public async Task<List<ScoreRuleResponseDto>> GetAllAsync()
+        {
+            var scoreRules = await rep.GetAllAsync();
+            return scoreRules.Select(sr => sr.ToDto()).ToList();
+        }
+
+        public async Task<ScoreRuleResponseDto> GetByIdAsync(int id)
+        {
+            ValidateId(id);
+            var scoreRule = await rep.GetByIdAsync(id)
+                ?? throw new NotFoundException( $"Score rule with id {id} was not found.");
+
+            return scoreRule.ToDto();
+        }
+
+        public async Task<ScoreRuleResponseDto> UpdateAsync(int id, UpdateScoreRuleDto dto)
+        {
+            ValidateId(id);
+            ArgumentNullException.ThrowIfNull(dto);
+            await updateValidator.ValidateAndThrowAsync(dto);
+
+            var scoreRule = await rep.GetByIdAsync(id)
+                ?? throw new NotFoundException($"Score rule with id {id} was not found.");
+
+            scoreRule.PenaltyPoints = dto.PenaltyPoints;
+            scoreRule.IsActive = dto.IsActive;
+
+            await rep.UpdateAsync(scoreRule);
+            return scoreRule.ToDto();
+        }
+
+        
+
+        private static void ValidateId(int id)
+        {
+            if (id <= 0)
+                 throw new ValidationException( "Score rule ID must be greater than zero.");
+        }
+    }
+}
