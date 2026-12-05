@@ -2,6 +2,7 @@ using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
 using System.Numerics;
 
+namespace SafeDrive.Core.Repository;
 public interface IScoreRuleRepository
 { Task<List<ScoreRule>> GetAllAsync();
     Task<ScoreRule?> GetByIdAsync(int id);
