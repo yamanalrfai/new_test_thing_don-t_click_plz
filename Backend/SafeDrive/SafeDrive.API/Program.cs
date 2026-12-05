@@ -50,6 +50,10 @@ builder.Services.AddScoped<
 IUserRepository,
     UserRepository>();
 
+builder.Services.AddScoped<
+    IScoreRuleRepository,
+    ScoreRulesRepository>();
+
 
 // Services
 builder.Services.AddScoped<
@@ -75,6 +79,10 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IUserService,
     UserService>();
+
+builder.Services.AddScoped<
+    IScoreRuleService,
+    ScoreRuleService>();
 
 builder.Services.AddScoped<
     IAuthService,
