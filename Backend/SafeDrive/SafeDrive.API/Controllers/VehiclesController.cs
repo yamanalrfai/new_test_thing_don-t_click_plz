@@ -63,6 +63,14 @@ public class VehiclesController(IVehicleService vehicleService) : ControllerBase
         return Ok(new { PhotoUrl = photoUrl });
     }
 
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> UpdateVehicle(
+    int id, [FromBody] UpdateVehicleDto dto)
+    {
+        await vehicleService.UpdateVehicleAsync(id, dto);
+        return NoContent();
+    }
+
 
     /// <summary>
     /// Deletes a vehicle by ID (Admin only).

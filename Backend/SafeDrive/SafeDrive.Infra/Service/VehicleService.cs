@@ -13,10 +13,15 @@ public class VehicleService(IVehicleRepository vehicleRepo,
     IValidator<CreateVehicleDto> createValidator,
     IValidator<UpdateVehicleDto> updateValidator,
     IValidator<UploadVehicleImageDto> imageValidator,
-    IImageService imageService) : IVehicleService
+    IImageService imageService, IValidator<VehicleFilterDto> filterValidator) : IVehicleService
 {
-    public Task<PagedResultDto<VehicleResponseDto>> GetVehiclesAsync(VehicleFilterDto filter) =>
-        vehicleRepo.GetPagedAsync(filter);
+    public async Task<PagedResultDto<VehicleResponseDto>> GetVehiclesAsync(
+    VehicleFilterDto filter)
+    {
+        await filterValidator.ValidateAndThrowAsync(filter);
+
+        return await vehicleRepo.GetPagedAsync(filter);
+    }
 
     public async Task<VehicleResponseDto> GetVehicleByIdAsync(int id)
     {

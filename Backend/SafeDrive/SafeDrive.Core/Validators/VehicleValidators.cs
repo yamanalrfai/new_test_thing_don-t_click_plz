@@ -88,4 +88,41 @@ public class UploadVehicleImageDtoValidator
             .NotEmpty()
             .WithMessage("Image file name is required.");
     }
+
+
+    public class VehicleFilterDtoValidator
+        : AbstractValidator<VehicleFilterDto>
+    {
+        public VehicleFilterDtoValidator()
+        {
+            RuleFor(x => x.PageNumber)
+                .GreaterThanOrEqualTo(1)
+                .WithMessage("Page number must be at least 1.");
+
+            RuleFor(x => x.PageSize)
+                .InclusiveBetween(1, 100)
+                .WithMessage("Page size must be between 1 and 100.");
+
+            RuleFor(x => x.Type)
+                .Must(type => !type.HasValue ||
+                              Enum.IsDefined(type.Value))
+                .WithMessage("Invalid vehicle type.");
+
+            RuleFor(x => x.SortBy)
+                .Must(value =>
+                    string.IsNullOrWhiteSpace(value) ||
+                    new[] { "platenumber", "model", "year", "type" }
+                        .Contains(value.Trim().ToLowerInvariant()))
+                .WithMessage("Invalid sort field.");
+
+            RuleFor(x => x.SortDirection)
+                .Must(value =>
+                    string.IsNullOrWhiteSpace(value) ||
+                    new[] { "asc", "desc" }
+                        .Contains(value.Trim().ToLowerInvariant()))
+                .WithMessage("Sort direction must be asc or desc.");
+        }
+    }
+
+
 }

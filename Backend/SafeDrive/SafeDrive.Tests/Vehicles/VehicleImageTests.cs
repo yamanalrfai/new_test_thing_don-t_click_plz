@@ -21,7 +21,8 @@ public class VehicleImageTests
         new InlineValidator<CreateVehicleDto>(),
         new InlineValidator<UpdateVehicleDto>(),
         new UploadVehicleImageDtoValidator(),
-        _images.Object);
+        _images.Object,
+        new InlineValidator<VehicleFilterDto>());
 
     private static UploadVehicleImageDto MakeUpload(string name = "vehicle.jpg") =>
         new(new MemoryStream([1, 2, 3]), name, 3);

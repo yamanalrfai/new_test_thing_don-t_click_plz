@@ -22,7 +22,8 @@ public class VehicleDeletionTests
         new InlineValidator<CreateVehicleDto>(),
         new InlineValidator<UpdateVehicleDto>(),
         new InlineValidator<UploadVehicleImageDto>(),
-        _images.Object);
+        _images.Object,
+        new InlineValidator<VehicleFilterDto>());
 
     [Fact]
     public async Task DeleteVehicle_NotFound_ThrowsNotFound()
