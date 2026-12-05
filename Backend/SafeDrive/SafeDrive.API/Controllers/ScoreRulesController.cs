@@ -7,7 +7,7 @@ namespace SafeDrive.API.Controllers;
 
 [ApiController]
 [Route("api/score-rules")]
-[Authorize]
+[Authorize(Roles = "Admin")]
 public class ScoreRulesController (IScoreRuleService service): ControllerBase
 {
     
