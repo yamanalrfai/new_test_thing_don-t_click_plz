@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.DTOs.ScoreRulesDTOs;
 using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
@@ -20,8 +21,9 @@ namespace SafeDrive.Infra.Service
 
             var scoreRule = dto.ToEntity();
 
-            if (await rep.EventTypeExistsAsync(scoreRule.EventType))
-                throw new InvalidOperationException("A score rule for this event type already exists.");
+           if (await rep.EventTypeExistsAsync(scoreRule.EventType))
+    throw new ConflictException(
+        "A score rule for this event type already exists.");
 
             scoreRule = await rep.CreateAsync(scoreRule);
             return scoreRule.ToDto();
@@ -32,7 +34,7 @@ namespace SafeDrive.Infra.Service
         {
             ValidateId(id);
             var scoreRule = await rep.GetByIdAsync(id)
-                ?? throw new KeyNotFoundException($"Score rule with id {id} was not found.");
+                ?? throw new NotFoundException($"Score rule with id {id} was not found.");
 
             await rep.DeleteAsync(scoreRule);
 
@@ -48,7 +50,7 @@ namespace SafeDrive.Infra.Service
         {
             ValidateId(id);
             var scoreRule = await rep.GetByIdAsync(id)
-                ?? throw new KeyNotFoundException($"Score rule with id {id} was not found.");
+                ?? throw new NotFoundException( $"Score rule with id {id} was not found.");
 
             return scoreRule.ToDto();
         }
@@ -60,7 +62,7 @@ namespace SafeDrive.Infra.Service
             await updateValidator.ValidateAndThrowAsync(dto);
 
             var scoreRule = await rep.GetByIdAsync(id)
-                ?? throw new KeyNotFoundException($"Score rule with id {id} was not found.");
+                ?? throw new NotFoundException($"Score rule with id {id} was not found.");
 
             scoreRule.PenaltyPoints = dto.PenaltyPoints;
             scoreRule.IsActive = dto.IsActive;
@@ -74,7 +76,7 @@ namespace SafeDrive.Infra.Service
         private static void ValidateId(int id)
         {
             if (id <= 0)
-                throw new ArgumentOutOfRangeException(nameof(id), "The ID must be greater than zero.");
+                 throw new ValidationException( "Score rule ID must be greater than zero.");
         }
     }
 }
