@@ -1,5 +1,6 @@
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
+using System.Numerics;
 
 public interface IScoreRuleRepository
 { Task<List<ScoreRule>> GetAllAsync();
@@ -9,4 +10,6 @@ public interface IScoreRuleRepository
     Task<ScoreRule> CreateAsync(ScoreRule rule);
     Task UpdateAsync(ScoreRule rule);
     Task DeleteAsync(ScoreRule rule);
+   
+
 }

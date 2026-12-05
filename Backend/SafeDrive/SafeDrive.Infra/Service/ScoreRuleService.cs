@@ -1,4 +1,5 @@
-﻿using SafeDrive.Core.DTOs.ScoreRulesDTOs;
+﻿using FluentValidation;
+using SafeDrive.Core.DTOs.ScoreRulesDTOs;
 using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
@@ -7,11 +8,16 @@ using System.Collections.Generic;
 
 namespace SafeDrive.Infra.Service
 {
-    public class ScoreRuleService (IScoreRuleRepository rep) : IScoreRuleService
+    public class ScoreRuleService(
+        IScoreRuleRepository rep,
+        IValidator<CreateScoreRuleDto> createValidator,
+        IValidator<UpdateScoreRuleDto> updateValidator) : IScoreRuleService
     {
         public async Task<ScoreRuleResponseDto> CreateAsync(CreateScoreRuleDto dto)
         {
             ArgumentNullException.ThrowIfNull(dto);
+            await createValidator.ValidateAndThrowAsync(dto);
+
             var scoreRule = dto.ToEntity();
 
             if (await rep.EventTypeExistsAsync(scoreRule.EventType))
@@ -51,6 +57,7 @@ namespace SafeDrive.Infra.Service
         {
             ValidateId(id);
             ArgumentNullException.ThrowIfNull(dto);
+            await updateValidator.ValidateAndThrowAsync(dto);
 
             var scoreRule = await rep.GetByIdAsync(id)
                 ?? throw new KeyNotFoundException($"Score rule with id {id} was not found.");
@@ -61,6 +68,8 @@ namespace SafeDrive.Infra.Service
             await rep.UpdateAsync(scoreRule);
             return scoreRule.ToDto();
         }
+
+        
 
         private static void ValidateId(int id)
         {

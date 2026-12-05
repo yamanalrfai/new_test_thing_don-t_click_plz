@@ -37,8 +37,10 @@ namespace SafeDrive.Infra.Repository
         public Task<ScoreRule?> GetByEventTypeAsync(EventType eventType) =>
             db.ScoreRules.AsNoTracking().FirstOrDefaultAsync(sr => sr.EventType == eventType);
 
+
         public Task<ScoreRule?> GetByIdAsync(int id) =>
             db.ScoreRules.AsNoTracking().FirstOrDefaultAsync(sr => sr.Id == id);
+
 
         public async Task UpdateAsync(ScoreRule rule)
         {
@@ -47,8 +49,30 @@ namespace SafeDrive.Infra.Repository
             if (!await db.ScoreRules.AnyAsync(sr => sr.Id == rule.Id))
                 throw new KeyNotFoundException($"Score rule with id {rule.Id} was not found.");
 
+            if (!await CanUpdateScoreRuleStatus(rule))
+                throw new InvalidOperationException("Only one active score rule is allowed for each event type.");
+
             db.ScoreRules.Update(rule);
             await db.SaveChangesAsync();
         }
+
+
+        private async Task<bool> CanUpdateScoreRuleStatus(ScoreRule scoreRule)
+        {
+            if (!scoreRule.IsActive)
+                return true;
+
+            var currentRule = await db.ScoreRules
+                .AsNoTracking()
+                .SingleAsync(sr => sr.Id == scoreRule.Id);
+
+            if (currentRule.IsActive)
+                return true;
+
+            return !await db.ScoreRules.AnyAsync(sr =>
+                sr.EventType == scoreRule.EventType &&
+                sr.IsActive);
+        }
+
     }
 }

@@ -9,4 +9,5 @@ public interface IScoreRuleService
  Task<ScoreRuleResponseDto> CreateAsync(CreateScoreRuleDto dto);
  Task<ScoreRuleResponseDto> UpdateAsync(int id,UpdateScoreRuleDto dto);
  Task DeleteAsync(int id);
+
 }
