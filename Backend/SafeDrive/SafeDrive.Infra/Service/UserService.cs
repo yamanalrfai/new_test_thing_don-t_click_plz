@@ -1,5 +1,6 @@
 ﻿using FluentValidation;
 using SafeDrive.Core.DTOs.Auth;
+using SafeDrive.Core.DTOs.Common;
 using SafeDrive.Core.DTOs.User;
 using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Enums;
@@ -21,8 +22,9 @@ namespace SafeDrive.Infra.Service
      IPasswordHasher passwordHasher,
      IValidator<CreateUserRequestDto> createValidator,
      IValidator<EditUserRequestDto> profileValidator,
-      IValidator<ChangeUserRoleDto> roleValidator,
-    IValidator<ChangeUserStatusDto> statusValidator
+     IValidator<ChangeUserRoleDto> roleValidator,
+     IValidator<ChangeUserStatusDto> statusValidator, 
+     IValidator<DriverFilterDto> driverFilterValidator
  ) : IUserService
     {
         // FR-01: Create User
@@ -217,6 +219,12 @@ namespace SafeDrive.Infra.Service
             user.IsActive = isActive;
 
             return user.ToDto();
+        }
+        public async Task<PagedResultDto<DriverResponseDto>> GetPagedDriversAsync(DriverFilterDto filter)
+        {
+            await driverFilterValidator.ValidateAndThrowAsync(filter);
+
+            return await userRepo.GetPagedDriversAsync(filter);
         }
     }
 }
