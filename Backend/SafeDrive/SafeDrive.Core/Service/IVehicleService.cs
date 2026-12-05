@@ -11,4 +11,5 @@ public interface IVehicleService
     Task UpdateVehicleAsync(int id, UpdateVehicleDto dto);
     Task UpdateVehiclePhotoAsync(int id, string photoUrl);
     Task DeleteVehicleAsync(int id);
+    Task DeactivateVehicleAsync(int id);
 }

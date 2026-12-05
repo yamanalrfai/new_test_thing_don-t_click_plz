@@ -12,4 +12,6 @@ public interface IVehicleRepository
     Task<Vehicle> AddAsync(Vehicle vehicle);
     Task UpdateAsync(Vehicle vehicle);
     Task DeleteAsync(Vehicle vehicle);
+    Task<bool> HasTripsAsync(int vehicleId);
+    Task<bool> HasInProgressTripsAsync(int vehicleId);
 }

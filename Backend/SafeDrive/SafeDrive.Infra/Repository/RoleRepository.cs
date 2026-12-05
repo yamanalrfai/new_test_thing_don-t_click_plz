@@ -22,7 +22,11 @@ namespace SafeDrive.Infra.Repository
 
         public async Task<Role?> GetByNameAsync(string name)
         {
-            return await db.Roles.AsNoTracking().FirstOrDefaultAsync(r => r.Name.ToLower() == name.ToLower());
+            var normalizedName = name.Trim().ToLowerInvariant();
+
+    return await db.Roles
+        .FirstOrDefaultAsync(
+            r => r.Name.ToLower() == normalizedName);
              
         }
     }

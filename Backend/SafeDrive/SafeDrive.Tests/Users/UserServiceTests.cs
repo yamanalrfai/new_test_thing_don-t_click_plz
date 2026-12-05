@@ -92,7 +92,7 @@ public class UserServiceTests
                 UserRoles.Driver))
             .ReturnsAsync(DriverRole());
 
-        _hasher.Setup(x => x.Hash(dto.passwordHash))
+        _hasher.Setup(x => x.Hash(dto.password))
             .Returns("generated-hash");
 
         _users.Setup(x => x.AddUserAsync(
