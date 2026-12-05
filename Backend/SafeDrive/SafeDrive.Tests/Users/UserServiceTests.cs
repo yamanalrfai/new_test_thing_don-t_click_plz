@@ -6,6 +6,7 @@ using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Enums.User;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
+using SafeDrive.Core.Validators;
 using SafeDrive.Infra.Service;
 using Xunit;
 
@@ -38,7 +39,8 @@ public class UserServiceTests
             _createValidator,
             _profileValidator,
             _roleValidator,
-            _statusValidator);
+            _statusValidator,
+             new DriverFilterDtoValidator());
     }
 
     private static Role DriverRole() => new()
