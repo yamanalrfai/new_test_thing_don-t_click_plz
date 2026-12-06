@@ -1,25 +1,47 @@
+using System.Security.Claims;
+using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SafeDrive.Core.DTOs.DrivingEvents;
-using SafeDrive.Core.Entities;
+using SafeDrive.Core.Entities.User;
+using SafeDrive.Core.Service;
 
-namespace SafeDrive.API.Controllers
-{   
-     [ApiController]
+namespace SafeDrive.API.Controllers;
 
-    [Route("api/[controller]")]
-    public class DrivingEventsController () : ControllerBase
+[ApiController]
+[Route("api/driving-events")]
+[Authorize] // class-level: GetByTrip was previously open to anonymous users
+public class DrivingEventsController(
+    IDrivingEventService eventService,
+    IValidator<CreateDrivingEventDto> createValidator) : ControllerBase
+{
+    /// <summary>
+    /// Receives a driving event from the simulator for the driver's own in-progress trip (Driver only).
+    /// </summary>
+    [HttpPost]
+    [Authorize(Roles = UserRoles.Driver)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<DrivingEventResponseDto>> Create(
+        [FromQuery] int tripId,
+        [FromBody] CreateDrivingEventDto dto)
     {
-       
-       
-        
-[HttpPost]
-    [Authorize(Roles = "Driver,Simulator")]
-    public Task<IActionResult> Create(int tripId, [FromBody] CreateDrivingEventDto dto)
-        => throw new NotImplementedException();
+        if (tripId <= 0)
+            return BadRequest(new { message = "tripId must be greater than 0." });
+
+        var validation = await createValidator.ValidateAsync(dto);
+        if (!validation.IsValid)
+            return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
+
+        var created = await eventService.CreateAsync(tripId, GetCurrentUserId(), dto);
+        return StatusCode(StatusCodes.Status201Created, created);
+    }
 
     [HttpGet]
-    [Authorize(Roles = "Admin,SafetyManager")]
+    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.SafetyManger)]
     public Task<IActionResult> GetFiltered([FromQuery] DrivingEventFilterDto filter)
         => throw new NotImplementedException();
 
@@ -27,10 +49,15 @@ namespace SafeDrive.API.Controllers
     public Task<IActionResult> GetByTrip(int tripId)
         => throw new NotImplementedException();
 
+    private int GetCurrentUserId()
+    {
+        var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                    ?? User.FindFirst("sub")?.Value
+                    ?? User.FindFirst("id")?.Value;
 
-  
-}
+        if (int.TryParse(claim, out var id))
+            return id;
 
-
-
+        throw new UnauthorizedAccessException("User identifier is missing or invalid in token.");
+    }
 }
