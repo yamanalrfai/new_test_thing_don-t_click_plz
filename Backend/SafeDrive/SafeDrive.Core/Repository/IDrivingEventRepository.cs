@@ -4,7 +4,8 @@ using SafeDrive.Core.Enums;
 
 namespace SafeDrive.Core.Repository;
 public interface IDrivingEventRepository
-{ Task<DrivingEvent?> GetByIdAsync(int id);
+{ 
+    Task<DrivingEvent?> GetByIdAsync(int id);
     Task<DrivingEvent?> GetWithTripAsync(int id);
     Task<List<DrivingEvent>> GetByTripIdAsync(int tripId);
     Task<List<DrivingEvent>> GetByDriverIdAsync(int driverId);
@@ -12,4 +13,6 @@ public interface IDrivingEventRepository
     Task<List<DrivingEvent>> GetByDateRangeAsync(DateTime fromDate, DateTime toDate);
     Task<DrivingEvent> CreateAsync(DrivingEvent drivingEvent);
     Task UpdateAsync(DrivingEvent drivingEvent);
-        }
+
+
+}
