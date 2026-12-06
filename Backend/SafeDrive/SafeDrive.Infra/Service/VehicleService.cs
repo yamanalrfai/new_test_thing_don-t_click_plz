@@ -5,15 +5,23 @@ using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
+using SafeDrive.Core.Storage;
 
 namespace SafeDrive.Infra.Service;
 
 public class VehicleService(IVehicleRepository vehicleRepo,
     IValidator<CreateVehicleDto> createValidator,
-    IValidator<UpdateVehicleDto> updateValidator) : IVehicleService
+    IValidator<UpdateVehicleDto> updateValidator,
+    IValidator<UploadVehicleImageDto> imageValidator,
+    IImageService imageService, IValidator<VehicleFilterDto> filterValidator) : IVehicleService
 {
-    public Task<PagedResultDto<VehicleResponseDto>> GetVehiclesAsync(VehicleFilterDto filter) =>
-        vehicleRepo.GetPagedAsync(filter);
+    public async Task<PagedResultDto<VehicleResponseDto>> GetVehiclesAsync(
+    VehicleFilterDto filter)
+    {
+        await filterValidator.ValidateAndThrowAsync(filter);
+
+        return await vehicleRepo.GetPagedAsync(filter);
+    }
 
     public async Task<VehicleResponseDto> GetVehicleByIdAsync(int id)
     {
@@ -63,19 +71,39 @@ public class VehicleService(IVehicleRepository vehicleRepo,
         await vehicleRepo.UpdateAsync(vehicle);
     }
 
-    public async Task UpdateVehiclePhotoAsync(int id, string photoUrl)
+    public async Task<string> UploadVehicleImageAsync(
+     int id, UploadVehicleImageDto dto)
     {
-        var vehicle = await vehicleRepo.GetByIdAsync(id)
-            ?? throw new NotFoundException($"Vehicle {id} was not found.");
+        await imageValidator.ValidateAndThrowAsync(dto);
 
-        vehicle.PhotoUrl = photoUrl;
+        var vehicle = await vehicleRepo.GetByIdAsync(id)
+            ?? throw new NotFoundException(
+                $"Vehicle {id} was not found.");
+
+        var previousPhotoUrl = vehicle.PhotoUrl;
+
+        var newPhotoUrl = await imageService.SaveVehicleImageAsync(
+            dto.Content!, dto.FileName!, dto.Length);
+
+        vehicle.PhotoUrl = newPhotoUrl;
+
         await vehicleRepo.UpdateAsync(vehicle);
+
+        if (!string.IsNullOrEmpty(previousPhotoUrl) &&
+            previousPhotoUrl.StartsWith(
+                "/images/vehicles/", StringComparison.Ordinal))
+        {
+            imageService.DeleteVehicleImage(previousPhotoUrl);
+        }
+
+        return newPhotoUrl;
     }
 
     public async Task DeleteVehicleAsync(int id)
     {
         var vehicle = await vehicleRepo.GetByIdAsync(id)
-            ?? throw new NotFoundException($"Vehicle {id} was not found.");
+            ?? throw new NotFoundException(
+                $"Vehicle {id} was not found.");
 
         if (await vehicleRepo.HasTripsAsync(id))
         {
@@ -84,7 +112,16 @@ public class VehicleService(IVehicleRepository vehicleRepo,
                 "Deactivate the vehicle instead of deleting it.");
         }
 
+        var photoUrl = vehicle.PhotoUrl;
+
         await vehicleRepo.DeleteAsync(vehicle);
+
+        if (!string.IsNullOrEmpty(photoUrl) &&
+            photoUrl.StartsWith(
+                "/images/vehicles/", StringComparison.Ordinal))
+        {
+            imageService.DeleteVehicleImage(photoUrl);
+        }
     }
 
     public async Task DeactivateVehicleAsync(int id)
