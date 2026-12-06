@@ -38,3 +38,9 @@ public record VehicleResponseDto(
     string? PhotoUrl,
     bool IsActive
 );
+
+public record UploadVehicleImageDto(
+    Stream? Content,
+    string? FileName,
+    long Length
+);

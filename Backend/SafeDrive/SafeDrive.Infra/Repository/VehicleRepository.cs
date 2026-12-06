@@ -10,43 +10,80 @@ namespace SafeDrive.Infra.Repository;
 
 public class VehicleRepository(AppDbContext db) : IVehicleRepository
 {
-    public async Task<PagedResultDto<VehicleResponseDto>> GetPagedAsync(VehicleFilterDto filter)
+
+    public async Task<PagedResultDto<VehicleResponseDto>> GetPagedAsync(
+        VehicleFilterDto filter)
     {
         var query = db.Vehicles.AsNoTracking().AsQueryable();
 
+        // Search
         if (!string.IsNullOrWhiteSpace(filter.SearchTerm))
         {
             var term = filter.SearchTerm.Trim().ToLower();
-            query = query.Where(v => v.PlateNumber.ToLower().Contains(term) || v.Model.ToLower().Contains(term));
+
+            query = query.Where(v =>
+                v.PlateNumber.ToLower().Contains(term) ||
+                v.Model.ToLower().Contains(term));
         }
 
+        // Filtering
         if (filter.Type.HasValue)
             query = query.Where(v => v.Type == filter.Type.Value);
 
         if (filter.IsActive.HasValue)
             query = query.Where(v => v.IsActive == filter.IsActive.Value);
 
+        // Count after filtering, before pagination
         var totalCount = await query.CountAsync();
 
-        bool desc = filter.SortDirection?.ToLower() == "desc";
-        query = filter.SortBy?.ToLower() switch
-        {
-            "model" => desc ? query.OrderByDescending(v => v.Model) : query.OrderBy(v => v.Model),
-            "year" => desc ? query.OrderByDescending(v => v.Year) : query.OrderBy(v => v.Year),
-            "type" => desc ? query.OrderByDescending(v => v.Type) : query.OrderBy(v => v.Type),
-            _ => desc ? query.OrderByDescending(v => v.PlateNumber) : query.OrderBy(v => v.PlateNumber)
-        };
+        // Sorting
+        bool desc = filter.SortDirection?.Trim()
+            .Equals("desc", StringComparison.OrdinalIgnoreCase) == true;
 
+        IOrderedQueryable<Vehicle> ordered =
+            filter.SortBy?.Trim().ToLowerInvariant() switch
+            {
+                "model" => desc
+                    ? query.OrderByDescending(v => v.Model)
+                    : query.OrderBy(v => v.Model),
+
+                "year" => desc
+                    ? query.OrderByDescending(v => v.Year)
+                    : query.OrderBy(v => v.Year),
+
+                "type" => desc
+                    ? query.OrderByDescending(v => v.Type)
+                    : query.OrderBy(v => v.Type),
+
+                _ => desc
+                    ? query.OrderByDescending(v => v.PlateNumber)
+                    : query.OrderBy(v => v.PlateNumber)
+            };
+
+        // Stable ordering
+        query = ordered.ThenBy(v => v.Id);
+
+        // Pagination
         var items = await query
             .Skip((filter.PageNumber - 1) * filter.PageSize)
             .Take(filter.PageSize)
             .Select(v => new VehicleResponseDto(
-                v.Id, v.PlateNumber, v.Model, v.Type, v.Year, v.PhotoUrl, v.IsActive))
+                v.Id,
+                v.PlateNumber,
+                v.Model,
+                v.Type,
+                v.Year,
+                v.PhotoUrl,
+                v.IsActive))
             .ToListAsync();
 
-        int totalPages = (int)Math.Ceiling(totalCount / (double)filter.PageSize);
-        return new PagedResultDto<VehicleResponseDto>(items, totalCount, filter.PageNumber, filter.PageSize, totalPages);
+        return new PagedResultDto<VehicleResponseDto>(
+            items,
+            totalCount,
+            filter.PageNumber,
+            filter.PageSize);
     }
+
 
     public Task<Vehicle?> GetByIdAsync(int id) =>
         db.Vehicles.FindAsync(id).AsTask();
