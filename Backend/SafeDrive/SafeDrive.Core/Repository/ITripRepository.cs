@@ -13,4 +13,7 @@ public interface ITripRepository
     Task<Dictionary<EventType, decimal>> GetActivePenaltyMapAsync();
     Task<Trip> AddAsync(Trip trip);
     Task UpdateAsync(Trip trip);
+
+    Task<Trip?> GetByIdWithDriverAsync(int id);
+    Task<bool> HasActiveTripForVehicleAsync(int vehicleId);
 }
