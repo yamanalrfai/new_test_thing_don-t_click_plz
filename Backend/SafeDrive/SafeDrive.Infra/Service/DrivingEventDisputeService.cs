@@ -34,7 +34,7 @@ public class DrivingEventDisputeService(
 
         var managers = await userRepository.GetUsersByRoleAsync("SafetyManager");
         var driverName = drivingEvent.Trip.Driver?.FullName ?? "A driver";
-        foreach (var manager in managers)
+        foreach (var manager in managers.Where(m => m.IsActive))
         {
             await notificationRepository.CreateAsync(new Notification
             {
