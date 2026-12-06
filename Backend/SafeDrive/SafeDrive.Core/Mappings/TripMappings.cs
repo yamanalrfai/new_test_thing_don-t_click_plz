@@ -44,7 +44,11 @@ public static class TripMappings
         trip.DistanceKm,
         trip.Score,
         trip.Status,
-        trip.DrivingEvents.Select(e => e.ToTripEventDto()).ToList()
+        trip.DrivingEvents
+       .OrderBy(e => e.OccurredAt)
+       .ThenBy(e => e.Id)
+       .Select(e => e.ToTripEventDto())
+       .ToList()
     );
 
     public static Trip ToEntity(this StartTripDto dto, int driverId) => new()
