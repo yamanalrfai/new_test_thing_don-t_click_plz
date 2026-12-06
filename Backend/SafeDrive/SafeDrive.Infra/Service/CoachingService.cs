@@ -10,7 +10,8 @@ namespace SafeDrive.Infra.Service;
 
 public class CoachingService(
     ICoachingSessionRepository repository,
-    INotificationRepository notificationRepository) : ICoachingService
+    INotificationRepository notificationRepository,
+    IUserRepository userRepository) : ICoachingService
 {
     public async Task<CoachingResponseDto> ScheduleAsync(int managerId, ScheduleCoachingDto dto)
     {
@@ -20,6 +21,13 @@ public class CoachingService(
         if (dto.DrivingEventIds is null || dto.DrivingEventIds.Count == 0 ||
             dto.DrivingEventIds.Distinct().Count() != dto.DrivingEventIds.Count)
             throw new ArgumentException("Provide at least one unique driving event.");
+
+        var driver = await userRepository.GetUserByIdAsync(dto.DriverId)
+            ?? throw new NotFoundException($"Driver {dto.DriverId} was not found.");
+        if (!string.Equals(driver.Role?.Name, "Driver", StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("Coaching sessions can only be scheduled for drivers.");
+        if (!driver.IsActive)
+            throw new ArgumentException("Coaching sessions cannot be scheduled for a deactivated driver.");
 
         var events = await repository.GetDriverEventsAsync(dto.DriverId, dto.DrivingEventIds);
         if (events.Count != dto.DrivingEventIds.Count)
