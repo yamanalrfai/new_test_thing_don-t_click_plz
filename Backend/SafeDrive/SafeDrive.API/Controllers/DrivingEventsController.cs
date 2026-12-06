@@ -8,10 +8,10 @@ using System.Security.Claims;
 
 namespace SafeDrive.API.Controllers
 {   
-     [ApiController]
-
+    [ApiController]
     [Route("api/[controller]")]
-     public class DrivingEventsController (IDrivingEventDisputeService disputeService) : ControllerBase
+    [Authorize]
+    public class DrivingEventsController (IDrivingEventDisputeService disputeService) : ControllerBase
     {
        
        
