@@ -58,6 +58,10 @@ builder.Services.AddScoped<
     IRoleRepository,
     RoleRepository>();
 
+builder.Services.AddScoped<
+    IScoreRuleRepository,
+    ScoreRulesRepository>();
+
 
 // Services
 builder.Services.AddScoped<
@@ -87,8 +91,8 @@ builder.Services.AddScoped<
     UserService>();
 
 builder.Services.AddScoped<
-    IAuthService,
-    AuthService>();
+    IScoreRuleService,
+    ScoreRuleService>();
 
 builder.Services.AddSingleton<
     IImageService,
