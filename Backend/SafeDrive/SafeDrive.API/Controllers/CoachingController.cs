@@ -42,17 +42,17 @@ public class CoachingController(ICoachingService coachingService) : ControllerBa
     public async Task<IActionResult> GetMySessions() =>
         Ok(await coachingService.GetByDriverIdAsync(GetCurrentUserId()));
 
-    [HttpPut("{id:int}/reschedule")]
+    [HttpPatch("{id:int}/reschedule")]
     [Authorize(Roles = "SafetyManager,Admin")]
     public Task<IActionResult> Reschedule(int id, [FromBody] RescheduleCoachingDto dto) =>
         RunManagerAction(() => coachingService.RescheduleAsync(id, dto));
 
-    [HttpPut("{id:int}/complete")]
+    [HttpPatch("{id:int}/complete")]
     [Authorize(Roles = "SafetyManager,Admin")]
     public Task<IActionResult> Complete(int id, [FromBody] CompleteCoachingDto dto) =>
         RunManagerAction(() => coachingService.CompleteAsync(id, dto));
 
-    [HttpPut("{id:int}/missed")]
+    [HttpPatch("{id:int}/missed")]
     [Authorize(Roles = "SafetyManager,Admin")]
     public Task<IActionResult> MarkMissed(int id) =>
         RunManagerAction(() => coachingService.MarkMissedAsync(id));
