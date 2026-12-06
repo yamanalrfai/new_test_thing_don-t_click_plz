@@ -40,6 +40,8 @@ builder.Services.AddScoped<
     ICoachingSessionRepository,
     CoachingSessionRepository>();
 
+builder.Services.AddScoped<IDrivingEventRepository, DrivingEventRepository>();
+
 builder.Services.AddScoped<
     INotificationRepository,
     NotificationRepository>();
@@ -69,6 +71,8 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     ICoachingService,
     CoachingService>();
+
+builder.Services.AddScoped<IDrivingEventDisputeService, DrivingEventDisputeService>();
 
 builder.Services.AddScoped<
     INotificationService,

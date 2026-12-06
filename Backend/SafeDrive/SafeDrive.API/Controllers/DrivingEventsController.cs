@@ -2,13 +2,16 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SafeDrive.Core.DTOs.DrivingEvents;
 using SafeDrive.Core.Entities;
+using SafeDrive.Core.Exceptions;
+using SafeDrive.Core.Service;
+using System.Security.Claims;
 
 namespace SafeDrive.API.Controllers
 {   
      [ApiController]
 
     [Route("api/[controller]")]
-    public class DrivingEventsController () : ControllerBase
+     public class DrivingEventsController (IDrivingEventDisputeService disputeService) : ControllerBase
     {
        
        
@@ -28,6 +31,32 @@ namespace SafeDrive.API.Controllers
         => throw new NotImplementedException();
 
 
+    [HttpPost("{eventId:int}/dispute")]
+    [Authorize(Roles = "Driver")]
+    public async Task<IActionResult> Dispute(int eventId, [FromBody] DisputeEventDto dto)
+    {
+        try
+        {
+            return Ok(await disputeService.DisputeAsync(eventId, GetCurrentUserId(), dto));
+        }
+        catch (ArgumentException exception) { return BadRequest(new { message = exception.Message }); }
+        catch (NotFoundException exception) { return NotFound(new { message = exception.Message }); }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+    }
+
+    [HttpGet("disputes")]
+    [Authorize(Roles = "Admin,SafetyManager")]
+    public async Task<IActionResult> GetDisputedEvents() =>
+        Ok(await disputeService.GetDisputedEventsAsync());
+
+    private int GetCurrentUserId()
+    {
+        var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                    ?? User.FindFirst("sub")?.Value
+                    ?? User.FindFirst("id")?.Value;
+        if (int.TryParse(claim, out var id)) return id;
+        throw new UnauthorizedAccessException("User identifier is missing or invalid in token.");
+    }
   
 }
 
