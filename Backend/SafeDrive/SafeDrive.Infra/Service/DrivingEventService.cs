@@ -46,7 +46,7 @@ namespace SafeDrive.Infra.Service
             ArgumentOutOfRangeException.ThrowIfNegativeOrZero(currentUserId);
 
             var drivingEvents = await repo.GetByTripIdAsync(tripId);
-            if (!canViewAll)
+            if (!canViewAll && drivingEvents.FirstOrDefault()?.Trip.DriverId != currentUserId)
             {
                 throw new UnauthorizedAccessException("You are not authorized to view events for this trip.");
             }
