@@ -68,16 +68,26 @@ public class CoachingService(
         return session.ToDto();
     }
 
-    public Task<CoachingResponseDto> CompleteAsync(
-        int id,
-        CompleteCoachingDto dto)
+    public async Task<CoachingResponseDto> CompleteAsync(int id, CompleteCoachingDto dto)
     {
-        throw new NotImplementedException();
+        if (string.IsNullOrWhiteSpace(dto.Notes) || dto.Notes.Length > 2000)
+            throw new ArgumentException("Completion notes are required and must be 2000 characters or fewer.");
+
+        var session = await GetScheduledSessionAsync(id, "completed");
+        EnsureSessionTimeHasPassed(session);
+        session.Status = CoachingStatus.Completed;
+        session.Notes = dto.Notes.Trim();
+        await repository.UpdateAsync(session);
+        return session.ToDto();
     }
 
-    public Task<CoachingResponseDto> MarkMissedAsync(int id)
+    public async Task<CoachingResponseDto> MarkMissedAsync(int id)
     {
-        throw new NotImplementedException();
+        var session = await GetScheduledSessionAsync(id, "marked missed");
+        EnsureSessionTimeHasPassed(session);
+        session.Status = CoachingStatus.Missed;
+        await repository.UpdateAsync(session);
+        return session.ToDto();
     }
 
     private async Task<CoachingSession> GetScheduledSessionAsync(int id, string action)
@@ -93,6 +103,12 @@ public class CoachingService(
     {
         if (scheduledAt.Kind != DateTimeKind.Utc || scheduledAt <= DateTime.UtcNow)
             throw new ArgumentException($"{fieldName} must be a future UTC date.");
+    }
+
+    private static void EnsureSessionTimeHasPassed(CoachingSession session)
+    {
+        if (session.ScheduledAt > DateTime.UtcNow)
+            throw new ArgumentException("A coaching session can be completed or marked missed after its scheduled time.");
     }
 
     private Task<Notification> NotifyDriverAsync(int driverId, string title, string message, int sessionId) =>

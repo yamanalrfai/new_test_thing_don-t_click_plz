@@ -49,15 +49,13 @@ public class CoachingController(ICoachingService coachingService) : ControllerBa
 
     [HttpPut("{id:int}/complete")]
     [Authorize(Roles = "SafetyManager,Admin")]
-    public Task<IActionResult> Complete(
-        int id,
-        [FromBody] CompleteCoachingDto dto)
-        => throw new NotImplementedException();
+    public Task<IActionResult> Complete(int id, [FromBody] CompleteCoachingDto dto) =>
+        RunManagerAction(() => coachingService.CompleteAsync(id, dto));
 
     [HttpPut("{id:int}/missed")]
     [Authorize(Roles = "SafetyManager,Admin")]
-    public Task<IActionResult> MarkMissed(int id)
-        => throw new NotImplementedException();
+    public Task<IActionResult> MarkMissed(int id) =>
+        RunManagerAction(() => coachingService.MarkMissedAsync(id));
 
     private async Task<IActionResult> RunManagerAction(Func<Task<CoachingResponseDto>> action)
     {
