@@ -22,12 +22,6 @@ public class DrivingEventsController(
     /// </summary>
     [HttpPost]
     [Authorize(Roles = UserRoles.Driver)]
-    [ProducesResponseType(StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<DrivingEventResponseDto>> Create(
         [FromQuery] int tripId,
         [FromBody] CreateDrivingEventDto dto)
