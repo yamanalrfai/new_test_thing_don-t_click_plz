@@ -63,15 +63,17 @@ public class TripRepository(AppDbContext db) : ITripRepository
             .ToListAsync();
 
         int totalPages = (int)Math.Ceiling(totalCount / (double)filter.PageSize);
-        return new PagedResultDto<TripResponseDto>(items, totalCount, filter.PageNumber, filter.PageSize, totalPages);
+        return new PagedResultDto<TripResponseDto>(items, totalCount, filter.PageNumber, filter.PageSize);
     }
 
     public Task<Trip?> GetByIdWithDetailsAsync(int id) =>
-        db.Trips
-            .Include(t => t.Driver)
-            .Include(t => t.Vehicle)
-            .Include(t => t.DrivingEvents.OrderBy(e => e.OccurredAt))
-            .FirstOrDefaultAsync(t => t.Id == id);
+     db.Trips
+         .Include(t => t.Driver)
+         .Include(t => t.Vehicle)
+         .Include(t => t.DrivingEvents
+             .OrderBy(e => e.OccurredAt)
+             .ThenBy(e => e.Id))
+         .FirstOrDefaultAsync(t => t.Id == id);
 
     public Task<Trip?> GetActiveTripByDriverIdAsync(int driverId) =>
         db.Trips.FirstOrDefaultAsync(t => t.DriverId == driverId && t.Status == TripStatus.InProgress);
@@ -97,5 +99,21 @@ public class TripRepository(AppDbContext db) : ITripRepository
     {
         db.Trips.Update(trip);
         await db.SaveChangesAsync();
+    }
+    public async Task<List<Trip>> GetCompletedTripsForDriverAsync(
+    int driverId,
+    DateTime fromUtc,
+    DateTime toUtc)
+    {
+        return await db.Trips
+            .AsNoTracking()
+            .Where(t =>
+                t.DriverId == driverId &&
+                t.Status == TripStatus.Completed &&
+                t.EndedAt.HasValue &&
+                t.EndedAt.Value >= fromUtc &&
+                t.EndedAt.Value <= toUtc &&
+                t.DistanceKm > 0)
+            .ToListAsync();
     }
 }

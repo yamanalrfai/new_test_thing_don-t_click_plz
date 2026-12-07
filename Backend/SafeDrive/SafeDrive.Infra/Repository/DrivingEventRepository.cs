@@ -1,63 +1,70 @@
-﻿using SafeDrive.Core.DTOs.DrivingEvents;
-using SafeDrive.Core.Enums;
-using SafeDrive.Infra.Data;
+
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using SafeDrive.Core.Mappings;
-using SafeDrive.Core.Repository;
 using SafeDrive.Core.Entities;
+using SafeDrive.Core.Enums;
+using SafeDrive.Core.Repository;
+using SafeDrive.Infra.Data;
 
-namespace SafeDrive.Infra.Repository
+namespace SafeDrive.Infra.Repository;
+
+public class DrivingEventRepository(AppDbContext db) : IDrivingEventRepository
 {
-    public class DrivingEventRepository(AppDbContext db) : IDrivingEventRepository
+    private IQueryable<DrivingEvent> WithTrip() => db.DrivingEvents
+        .Include(drivingEvent => drivingEvent.Trip)
+        .ThenInclude(trip => trip!.Driver);
+
+    public Task<DrivingEvent?> GetByIdAsync(int eventId) =>
+        WithTrip().FirstOrDefaultAsync(drivingEvent => drivingEvent.Id == eventId);
+
+    public Task<DrivingEvent?> GetWithTripAsync(int eventId) =>
+        WithTrip().FirstOrDefaultAsync(drivingEvent => drivingEvent.Id == eventId);
+
+    public Task<List<DrivingEvent>> GetByTripIdAsync(int tripId)
     {
-        public Task<DrivingEvent> CreateAsync(DrivingEvent drivingEvent)
-        {
-            throw new NotImplementedException();
-        }
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(tripId);
 
-        public Task<List<DrivingEvent>> GetByDateRangeAsync(DateTime fromDate, DateTime toDate)
-        {
-            throw new NotImplementedException();
-        }
+        return WithTrip()
+            .AsNoTracking()
+            .Where(drivingEvent => drivingEvent.TripId == tripId)
+            .ToListAsync();
+    }
 
-        public Task<List<DrivingEvent>> GetByDriverIdAsync(int driverId)
-        {
-            throw new NotImplementedException();
-        }
+    public Task<List<DrivingEvent>> GetByDriverIdAsync(int driverId) =>
+        WithTrip()
+            .Where(drivingEvent => drivingEvent.Trip.DriverId == driverId)
+            .ToListAsync();
 
-        public Task<DrivingEvent?> GetByIdAsync(int id)
-        {
-            throw new NotImplementedException();
-        }
+    public Task<List<DrivingEvent>> GetByReviewStatusAsync(EventReviewStatus status) =>
+        WithTrip()
+            .Where(drivingEvent => drivingEvent.ReviewStatus == status)
+            .ToListAsync();
 
-        public Task<List<DrivingEvent>> GetByReviewStatusAsync(EventReviewStatus status)
-        {
-            throw new NotImplementedException();
-        }
+    public Task<List<DrivingEvent>> GetByDateRangeAsync(
+        DateTime fromDate, DateTime toDate) =>
+        WithTrip()
+            .Where(drivingEvent =>
+                drivingEvent.OccurredAt >= fromDate &&
+                drivingEvent.OccurredAt <= toDate)
+            .ToListAsync();
 
-        public async Task<List<DrivingEvent>> GetByTripIdAsync(int tripId)
-        {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(tripId);
+    public async Task<DrivingEvent> CreateAsync(DrivingEvent drivingEvent)
+    {
+        db.DrivingEvents.Add(drivingEvent);
+        await db.SaveChangesAsync();
+        return drivingEvent;
+    }
 
-            return await db.DrivingEvents.AsNoTracking().Include(drivingEvent => drivingEvent.Trip).ThenInclude(trip => trip.Driver)
-                .Where(drivingEvent => drivingEvent.TripId == tripId)
-                .ToListAsync();
-        }
+    public Task<List<DrivingEvent>> GetDisputedEventsAsync() =>
+        WithTrip()
+            .AsNoTracking()
+            .Include(drivingEvent => drivingEvent.ReviewedBy)
+            .Where(drivingEvent =>
+                drivingEvent.ReviewStatus == EventReviewStatus.Disputed)
+            .OrderBy(drivingEvent => drivingEvent.OccurredAt)
+            .ToListAsync();
 
-        
-
-        public Task<DrivingEvent?> GetWithTripAsync(int id)
-        {
-            throw new NotImplementedException();
-        }
-
-        
-        public Task UpdateAsync(DrivingEvent drivingEvent)
-        {
-            throw new NotImplementedException();
-        }
+    public async Task UpdateAsync(DrivingEvent drivingEvent)
+    {
+        await db.SaveChangesAsync();
     }
 }

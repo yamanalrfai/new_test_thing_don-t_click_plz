@@ -1,4 +1,5 @@
-﻿using SafeDrive.Core.DTOs.User;
+﻿using SafeDrive.Core.DTOs.Common;
+using SafeDrive.Core.DTOs.User;
 using SafeDrive.Core.Entities.User;
 using System;
 using System.Collections.Generic;
@@ -24,7 +25,7 @@ namespace SafeDrive.Core.Service
 
         Task<UserResponseDto> ChangUserRole(int id, string role);
         Task<UserResponseDto> ChangeUserStatus(int userId , int statusId);
-        
+        Task<PagedResultDto<DriverResponseDto>> GetPagedDriversAsync(DriverFilterDto filter);
 
 
     }

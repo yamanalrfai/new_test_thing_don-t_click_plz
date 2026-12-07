@@ -1,4 +1,5 @@
 using FluentValidation;
+using Microsoft.OpenApi;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -40,6 +41,8 @@ builder.Services.AddScoped<
     ICoachingSessionRepository,
     CoachingSessionRepository>();
 
+builder.Services.AddScoped<IDrivingEventRepository, DrivingEventRepository>();
+
 builder.Services.AddScoped<
     INotificationRepository,
     NotificationRepository>();
@@ -51,6 +54,10 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
 IUserRepository,
     UserRepository>();
+
+builder.Services.AddScoped<
+    IRoleRepository,
+    RoleRepository>();
 
 builder.Services.AddScoped<
     IScoreRuleRepository,
@@ -70,6 +77,8 @@ builder.Services.AddScoped<
     ICoachingService,
     CoachingService>();
 
+builder.Services.AddScoped<IDrivingEventDisputeService, DrivingEventDisputeService>();
+
 builder.Services.AddScoped<
     INotificationService,
     NotificationService>();
@@ -86,12 +95,14 @@ builder.Services.AddScoped<
     IScoreRuleService,
     ScoreRuleService>();
 
+
 builder.Services.AddSingleton<IImageService>(
     _ => new ProfileImageStorage(
         builder.Environment.WebRootPath ??
         Path.Combine(
             builder.Environment.ContentRootPath,
             "wwwroot")));
+
 
 //Validators
 builder.Services.AddScoped<
@@ -134,6 +145,30 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "SafeDrive API",
+        Version = "v1",
+        Description = "Fleet Safety and Driver Monitoring System API built with ASP.NET Core 10"
+    });
+
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Enter the JWT token from /api/Auth/login"
+    });
+
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+    });
+});
+
+
 // Scoring and Dashboard
 builder.Services.AddScoped<
     IScoringService,
@@ -146,15 +181,20 @@ builder.Services.AddScoped<
 // Add services to the container.
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.UseSwagger();
+
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint(
+            "/swagger/v1/swagger.json",
+            "SafeDrive API v1");
+    });
 }
 
 app.UseHttpsRedirection();

@@ -1,46 +1,44 @@
+using Microsoft.EntityFrameworkCore;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace SafeDrive.Infra.Repository;
 
-public class CoachingSessionRepository (AppDbContext db): ICoachingSessionRepository
+public class CoachingSessionRepository(AppDbContext db) : ICoachingSessionRepository
 {
-  
-    public Task<CoachingSession?> GetByIdAsync(int id)
+    private IQueryable<CoachingSession> WithDetails() => db.CoachingSessions
+        .Include(session => session.CoachingSessionEvents);
+
+    public Task<CoachingSession?> GetByIdAsync(int id) =>
+        WithDetails().FirstOrDefaultAsync(session => session.Id == id);
+
+    public Task<List<CoachingSession>> GetAllAsync() =>
+        WithDetails()
+            .OrderBy(session => session.ScheduledAt)
+            .ToListAsync();
+
+    public Task<List<CoachingSession>> GetByDriverIdAsync(int driverId) =>
+        WithDetails()
+            .Where(session => session.DriverId == driverId)
+            .OrderBy(session => session.ScheduledAt)
+            .ToListAsync();
+
+    public async Task<CoachingSession> CreateAsync(CoachingSession session)
     {
-        throw new NotImplementedException();
+        db.CoachingSessions.Add(session);
+        await db.SaveChangesAsync();
+        return (await GetByIdAsync(session.Id))!;
     }
 
-    public Task<List<CoachingSession>> GetAllAsync()
+    public async Task UpdateAsync(CoachingSession session)
     {
-        throw new NotImplementedException();
+        await db.SaveChangesAsync();
     }
 
-    public Task<List<CoachingSession>> GetByDriverIdAsync(int driverId)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<CoachingSession> CreateAsync(CoachingSession session)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task UpdateAsync(CoachingSession session)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Task<List<DrivingEvent>> GetDriverEventsAsync(
-        int driverId,
-        List<int> eventIds)
-    {
-        throw new NotImplementedException();
-    }
-
-   
+    public Task<List<DrivingEvent>> GetDriverEventsAsync(int driverId, List<int> eventIds) =>
+        db.DrivingEvents
+            .Where(drivingEvent => eventIds.Contains(drivingEvent.Id) &&
+                                   drivingEvent.Trip.DriverId == driverId)
+            .ToListAsync();
 }

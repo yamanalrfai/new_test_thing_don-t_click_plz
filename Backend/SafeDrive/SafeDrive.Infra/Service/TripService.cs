@@ -86,7 +86,11 @@ public class TripService(
         if (currentUserRole == "Driver" && trip.DriverId != currentUserId)
             throw new UnauthorizedAccessException("You can only view your own trips.");
 
-        return trip.DrivingEvents.Select(e => e.ToTripEventDto()).ToList();
+        return trip.DrivingEvents
+     .OrderBy(e => e.OccurredAt)
+     .ThenBy(e => e.Id)
+     .Select(e => e.ToTripEventDto())
+     .ToList();
     }
 
 }

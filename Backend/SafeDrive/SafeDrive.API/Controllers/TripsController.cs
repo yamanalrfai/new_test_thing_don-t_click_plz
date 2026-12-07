@@ -66,6 +66,7 @@ public class TripsController(ITripService tripService , IScoringService scoreSer
     /// Drivers can only view their own trips. Admin and SafetyManager can view any trip.
     /// </summary>
     [HttpGet("{id:int}")]
+    [Authorize(Roles = "Admin,SafetyManager,Driver")]
     public async Task<ActionResult<TripDetailsDto>> GetTripById(int id)
     {
         var result = await tripService.GetTripDetailsAsync(id, GetCurrentUserId(), GetCurrentUserRole());
@@ -77,6 +78,7 @@ public class TripsController(ITripService tripService , IScoringService scoreSer
     /// Drivers can only view events for their own trips. Admin and SafetyManager can view any.
     /// </summary>
     [HttpGet("{id:int}/events")]
+    [Authorize(Roles = "Admin,SafetyManager,Driver")]
     public async Task<ActionResult<List<TripEventItemDto>>> GetTripEvents(int id)
     {
         var result = await tripService.GetTripEventsAsync(id, GetCurrentUserId(), GetCurrentUserRole());

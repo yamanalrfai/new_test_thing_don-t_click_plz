@@ -1,8 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using SafeDrive.Core.DTOs.Common;
+using SafeDrive.Core.DTOs.User;
 using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Enums.User;
-using SafeDrive.Core.Repository;
 using SafeDrive.Core.Exceptions;
+using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
 using System;
 using System.Collections.Generic;
@@ -250,6 +252,80 @@ namespace SafeDrive.Infra.Repository
                 return false;
 
             return !await db.Users.AnyAsync(u => u.LicenceNumber == drivingLicence);
+        }
+
+
+        public async Task<PagedResultDto<DriverResponseDto>> GetPagedDriversAsync(
+            DriverFilterDto filter)
+        {
+            var query = db.Users
+                .AsNoTracking()
+                .Where(u => u.Role.Name == UserRoles.Driver);
+
+            // Search by driver name
+            if (!string.IsNullOrWhiteSpace(filter.SearchTerm))
+            {
+                var term = filter.SearchTerm.Trim().ToLower();
+
+                query = query.Where(u =>
+                    u.FullName.ToLower().Contains(term));
+            }
+
+            // Filter by Risk Level
+            if (filter.RiskLevel.HasValue)
+            {
+                query = query.Where(u =>
+                    u.RiskLevel == filter.RiskLevel.Value);
+            }
+
+            // Count after filtering
+            var totalCount = await query.CountAsync();
+
+            // Sorting
+            bool desc = string.Equals(
+                filter.SortDirection?.Trim(),
+                "desc",
+                StringComparison.OrdinalIgnoreCase);
+
+            IOrderedQueryable<User> ordered =
+                filter.SortBy?.Trim().ToLowerInvariant() switch
+                {
+                    "currentscore" => desc
+                        ? query.OrderBy(u => u.CurrentScore == null)
+                            .ThenByDescending(u => u.CurrentScore)
+                        : query.OrderBy(u => u.CurrentScore == null)
+                            .ThenBy(u => u.CurrentScore),
+
+                    _ => desc
+                        ? query.OrderByDescending(u => u.FullName)
+                        : query.OrderBy(u => u.FullName)
+                };
+
+            // Stable ordering
+            query = ordered.ThenBy(u => u.Id);
+
+            // Pagination
+            var items = await query
+                .Skip((filter.PageNumber - 1) * filter.PageSize)
+                .Take(filter.PageSize)
+                .Select(u => new DriverResponseDto(
+                    u.Id,
+                    u.FullName,
+                    u.Email,
+                    u.PhoneNumber,
+                    u.ImageURL,
+                    u.LicenceNumber,
+                    u.JoinedAt,
+                    u.CurrentScore,
+                    u.RiskLevel,
+                    u.IsActive))
+                .ToListAsync();
+
+            return new PagedResultDto<DriverResponseDto>(
+                items,
+                totalCount,
+                filter.PageNumber,
+                filter.PageSize);
         }
 
     }
