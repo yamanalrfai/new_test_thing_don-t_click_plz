@@ -6,6 +6,7 @@ using SafeDrive.Core.Enums.User;
 using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
+using SafeDrive.Infra.Queries;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -144,59 +145,7 @@ namespace SafeDrive.Infra.Repository
            IQueryable<User> query = db.Users
             .Include(u => u.Role)
             .AsNoTracking();
-
-            
-            if (!string.IsNullOrWhiteSpace(search))
-            {
-                var term = search.Trim();
-                query = query.Where(u =>u.FullName.Contains(term) ||u.Email.Contains(term));
-            }
-
-            
-            if (roleId.HasValue)
-            {
-                query = query.Where(u => u.RoleId == roleId.Value);
-            }
-
-            if (isActive.HasValue)
-            {
-                query = query.Where(u => u.IsActive == isActive.Value);
-            }
-
-            
-            query = sortBy?.Trim().ToLower() 
-            switch
-            {
-                "fullname" => descending
-                    ? query.OrderByDescending(u => u.FullName)
-                    : query.OrderBy(u => u.FullName),
-
-                "email" => descending
-                    ? query.OrderByDescending(u => u.Email)
-                    : query.OrderBy(u => u.Email),
-
-                "joinedat" => descending
-                    ? query.OrderByDescending(u => u.JoinedAt)
-                    : query.OrderBy(u => u.JoinedAt),
-
-                "currentscore" => descending
-                    ? query.OrderByDescending(u => u.CurrentScore)
-                    : query.OrderBy(u => u.CurrentScore),
-
-                _ => descending
-                ? query.OrderByDescending(u => u.Id)
-                : query.OrderBy(u => u.Id)
-            };
-
-           
-            pageNumber = Math.Max(1, pageNumber);
-            pageSize = Math.Clamp(pageSize, 1, 100);
-
-            query = query
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize);
-
-            return await query.ToListAsync();
+            return await UserFilterQuery.Apply(query, search, roleId, isActive, sortBy, descending, pageNumber, pageSize).ToListAsync();
         }
 
         public async Task<User?> GetUserByEmailAsync(string email)
