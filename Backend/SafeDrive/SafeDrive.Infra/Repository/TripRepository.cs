@@ -1,10 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using SafeDrive.Core.DTOs.Common;
 using SafeDrive.Core.DTOs.Trips;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
-using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
 
@@ -23,19 +21,10 @@ public class TripRepository(AppDbContext db) : ITripRepository
             query = query.Where(t => t.VehicleId == filter.VehicleId.Value);
 
         if (filter.FromDate.HasValue)
-        {
-            var from = DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc);
-            query = query.Where(t => t.StartedAt >= from);
-        }
+            query = query.Where(t => t.StartedAt >= DateTime.SpecifyKind(filter.FromDate.Value, DateTimeKind.Utc));
 
         if (filter.ToDate.HasValue)
-        {
-            var to = DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc);
-
-            query = filter.ToDate.Value.TimeOfDay == TimeSpan.Zero
-                ? query.Where(t => t.StartedAt < to.AddDays(1))
-                : query.Where(t => t.StartedAt <= to);
-        }
+            query = query.Where(t => t.StartedAt <= DateTime.SpecifyKind(filter.ToDate.Value, DateTimeKind.Utc));
 
         if (filter.MinScore.HasValue)
             query = query.Where(t => t.Score >= filter.MinScore.Value);
@@ -48,16 +37,15 @@ public class TripRepository(AppDbContext db) : ITripRepository
 
         var totalCount = await query.CountAsync();
 
-        var descending = !string.Equals(filter.SortDirection, "asc", StringComparison.OrdinalIgnoreCase);
-        IOrderedQueryable<Trip> ordered = filter.SortBy?.ToLowerInvariant() switch
+        bool desc = filter.SortDirection?.ToLower() != "asc";
+        query = filter.SortBy?.ToLower() switch
         {
-            "score" => descending ? query.OrderByDescending(t => t.Score) : query.OrderBy(t => t.Score),
-            "distancekm" => descending ? query.OrderByDescending(t => t.DistanceKm) : query.OrderBy(t => t.DistanceKm),
-            _ => descending ? query.OrderByDescending(t => t.StartedAt) : query.OrderBy(t => t.StartedAt)
+            "score" => desc ? query.OrderByDescending(t => t.Score) : query.OrderBy(t => t.Score),
+            "distancekm" => desc ? query.OrderByDescending(t => t.DistanceKm) : query.OrderBy(t => t.DistanceKm),
+            _ => desc ? query.OrderByDescending(t => t.StartedAt) : query.OrderBy(t => t.StartedAt)
         };
 
-        var items = await ordered
-            .ThenBy(t => t.Id) 
+        var items = await query
             .Skip((filter.PageNumber - 1) * filter.PageSize)
             .Take(filter.PageSize)
             .Select(t => new TripResponseDto(
@@ -74,7 +62,8 @@ public class TripRepository(AppDbContext db) : ITripRepository
                 t.Status))
             .ToListAsync();
 
-        return new PagedResultDto<TripResponseDto>(items, totalCount, filter.PageNumber, filter.PageSize);
+        int totalPages = (int)Math.Ceiling(totalCount / (double)filter.PageSize);
+        return new PagedResultDto<TripResponseDto>(items, totalCount, filter.PageNumber, filter.PageSize, totalPages);
     }
 
     public Task<Trip?> GetByIdWithDetailsAsync(int id) =>
@@ -84,45 +73,29 @@ public class TripRepository(AppDbContext db) : ITripRepository
             .Include(t => t.DrivingEvents.OrderBy(e => e.OccurredAt))
             .FirstOrDefaultAsync(t => t.Id == id);
 
-    public Task<Trip?> GetByIdWithDriverAsync(int id) =>
-        db.Trips
-            .AsNoTracking()
-            .Include(t => t.Driver)
-            .FirstOrDefaultAsync(t => t.Id == id);
-
     public Task<Trip?> GetActiveTripByDriverIdAsync(int driverId) =>
         db.Trips.FirstOrDefaultAsync(t => t.DriverId == driverId && t.Status == TripStatus.InProgress);
 
-    public Task<bool> HasActiveTripForVehicleAsync(int vehicleId) =>
-        db.Trips.AnyAsync(t => t.VehicleId == vehicleId && t.Status == TripStatus.InProgress);
-
-    public async Task<Dictionary<EventType, decimal>> GetActivePenaltyMapAsync() =>
-    await db.ScoreRules
-        .AsNoTracking()
-        .Where(r => r.IsActive)
-        .ToDictionaryAsync(r => r.EventType, r => (decimal)r.PenaltyPoints);
+    public Task<Dictionary<EventType, decimal>> GetActivePenaltyMapAsync() =>
+        Task.FromResult(new Dictionary<EventType, decimal>
+        {
+            [EventType.Speeding] = 5m,
+            [EventType.HarshBraking] = 4m,
+            [EventType.HarshAcceleration] = 3m,
+            [EventType.SharpTurn] = 3m,
+            [EventType.PhoneUse] = 10m
+        });
 
     public async Task<Trip> AddAsync(Trip trip)
     {
         db.Trips.Add(trip);
-        try
-        {
-            await db.SaveChangesAsync();
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
-        { SqlState: PostgresErrorCodes.UniqueViolation })
-        {
-            throw new ConflictException("You already have an active trip in progress.");
-        }
+        await db.SaveChangesAsync();
         return trip;
     }
 
     public async Task UpdateAsync(Trip trip)
     {
-        
-        if (db.Entry(trip).State == EntityState.Detached)
-            db.Trips.Update(trip);
-
+        db.Trips.Update(trip);
         await db.SaveChangesAsync();
     }
 }
