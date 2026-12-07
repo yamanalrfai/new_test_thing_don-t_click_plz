@@ -63,7 +63,7 @@ public class TripRepository(AppDbContext db) : ITripRepository
             .ToListAsync();
 
         int totalPages = (int)Math.Ceiling(totalCount / (double)filter.PageSize);
-        return new PagedResultDto<TripResponseDto>(items, totalCount, filter.PageNumber, filter.PageSize, totalPages);
+        return new PagedResultDto<TripResponseDto>(items, totalCount, filter.PageNumber, filter.PageSize);
     }
 
     public Task<Trip?> GetByIdWithDetailsAsync(int id) =>
