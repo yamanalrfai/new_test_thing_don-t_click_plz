@@ -1,37 +1,33 @@
-﻿using SafeDrive.Core.Entities;
+using Microsoft.EntityFrameworkCore;
+using SafeDrive.Core.Entities;
 using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace SafeDrive.Infra.Repository;
 
-public class NotificationRepository (AppDbContext db): INotificationRepository
+public class NotificationRepository(AppDbContext db) : INotificationRepository
 {
-
-    public Task<Notification> CreateAsync(Notification notification)
+    public async Task<Notification> CreateAsync(Notification notification)
     {
-        throw new NotImplementedException();
+        db.Notifications.Add(notification);
+        await db.SaveChangesAsync();
+        return notification;
     }
 
-    public Task<List<Notification>> GetByUserIdAsync(int userId)
-    {
-        throw new NotImplementedException();
-    }
+    public Task<List<Notification>> GetByUserIdAsync(int userId) => db.Notifications
+        .AsNoTracking()
+        .Where(notification => notification.UserId == userId)
+        .OrderByDescending(notification => notification.CreatedAt)
+        .ToListAsync();
 
-    public Task<Notification?> GetByIdAsync(int id)
-    {
-        throw new NotImplementedException();
-    }
+    public Task<Notification?> GetByIdAsync(int id) =>
+        db.Notifications.FirstOrDefaultAsync(notification => notification.Id == id);
 
-    public Task<int> GetUnreadCountAsync(int userId)
-    {
-        throw new NotImplementedException();
-    }
+    public Task<int> GetUnreadCountAsync(int userId) => db.Notifications
+        .CountAsync(notification => notification.UserId == userId && !notification.IsRead);
 
-    public Task UpdateAsync(Notification notification)
+    public async Task UpdateAsync(Notification notification)
     {
-        throw new NotImplementedException();
+        await db.SaveChangesAsync();
     }
 }
