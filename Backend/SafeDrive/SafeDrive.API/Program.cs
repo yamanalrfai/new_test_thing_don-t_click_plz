@@ -43,6 +43,8 @@ builder.Services.AddScoped<
     ICoachingSessionRepository,
     CoachingSessionRepository>();
 
+builder.Services.AddScoped<IDrivingEventRepository, DrivingEventRepository>();
+
 builder.Services.AddScoped<
     INotificationRepository,
     NotificationRepository>();
@@ -54,6 +56,10 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
 IUserRepository,
     UserRepository>();
+
+builder.Services.AddScoped<
+    IRoleRepository,
+    RoleRepository>();
 
 builder.Services.AddScoped<
     IScoreRuleRepository,
@@ -77,6 +83,8 @@ builder.Services.AddScoped<
     ICoachingService,
     CoachingService>();
 
+builder.Services.AddScoped<IDrivingEventDisputeService, DrivingEventDisputeService>();
+
 builder.Services.AddScoped<
     INotificationService,
     NotificationService>();
@@ -93,16 +101,9 @@ builder.Services.AddScoped<
     IScoreRuleService,
     ScoreRuleService>();
 
-builder.Services.AddScoped<
-    IDrivingEventService,
-    DrivingEventService>();
-
-builder.Services.AddSingleton<IImageService>(
-    _ => new ProfileImageStorage(
-        builder.Environment.WebRootPath ??
-        Path.Combine(
-            builder.Environment.ContentRootPath,
-            "wwwroot")));
+builder.Services.AddSingleton<
+    IImageService,
+    ProfileImageStorage>();
 
 //Validators
 builder.Services.AddScoped<
