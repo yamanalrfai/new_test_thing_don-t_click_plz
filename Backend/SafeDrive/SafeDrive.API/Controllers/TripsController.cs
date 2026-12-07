@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SafeDrive.Core.DTOs.Common;
 using SafeDrive.Core.DTOs.Trips;
+using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Service;
 
 namespace SafeDrive.API.Controllers;
@@ -10,7 +11,7 @@ namespace SafeDrive.API.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
-public class TripsController(ITripService tripService) : ControllerBase
+public class TripsController(ITripService tripService , IScoringService scoreService) : ControllerBase
 {
     /// <summary>
     /// Starts a new trip for the authenticated driver (Driver only).
@@ -99,5 +100,16 @@ public class TripsController(ITripService tripService) : ControllerBase
         return User.FindFirst(ClaimTypes.Role)?.Value
                ?? User.FindFirst("role")?.Value
                ?? string.Empty;
+    }
+
+    [HttpGet("{tripId:int}/trip-score")]
+    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.SafetyManger)]
+    public async Task<ActionResult<decimal>> CalculateTripScoreAsync([FromRoute] int tripId)
+    {
+      if (tripId < 1)
+            throw new ArgumentOutOfRangeException(nameof(tripId) , "Enter valid number");
+
+      var tripScore = await scoreService.CalculateTripScoreAsync(tripId);
+      return Ok(tripScore);
     }
 }

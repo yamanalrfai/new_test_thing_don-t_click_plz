@@ -11,7 +11,8 @@ namespace SafeDrive.Infra.Service;
 
 public class TripService(
     ITripRepository tripRepo,
-    IVehicleRepository vehicleRepo
+    IVehicleRepository vehicleRepo,
+    IScoringService scoringService
 ) : ITripService
 {
     public async Task<TripResponseDto> StartTripAsync(int driverId, StartTripDto dto)
@@ -48,11 +49,11 @@ public class TripService(
         trip.EndedAt = DateTime.UtcNow;
         trip.DistanceKm = dto.DistanceKm;
         trip.Status = TripStatus.Completed;
-        trip.Score = await CalculateTripScoreAsync(trip.DrivingEvents);
+        trip.Score = await scoringService.CalculateTripScoreAsync(tripId);
 
         await tripRepo.UpdateAsync(trip);
 
-        // NOTE: Trigger your teammate's 30-day driver score recalculation here (FR-18)
+        await scoringService.RecalculateDriverAsync(driverId);
         return trip.ToDto();
     }
 
@@ -88,30 +89,4 @@ public class TripService(
         return trip.DrivingEvents.Select(e => e.ToTripEventDto()).ToList();
     }
 
-    private async Task<decimal> CalculateTripScoreAsync(IEnumerable<DrivingEvent> events)
-    {
-        var penalties = await tripRepo.GetActivePenaltyMapAsync();
-        decimal totalPenalties = 0;
-
-        foreach (var ev in events)
-        {
-            if (ev.ReviewStatus == EventReviewStatus.Dismissed)
-                continue;
-
-            if (penalties.TryGetValue(ev.Type, out var basePenalty))
-            {
-                int multiplier = ev.Severity switch
-                {
-                    SeverityLevel.Low => 1,
-                    SeverityLevel.Medium => 2,
-                    SeverityLevel.High => 3,
-                    _ => 1
-                };
-                totalPenalties += basePenalty * multiplier;
-            }
-        }
-
-        // FR-15: Trip score = max(0, 100 - sum(penalty * severity))
-        return Math.Max(0m, 100m - totalPenalties);
-    }
 }
