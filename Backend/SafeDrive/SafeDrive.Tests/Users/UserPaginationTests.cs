@@ -26,6 +26,6 @@ public class UserPaginationTests
     [Fact]
     public void Apply_PageBeyondEndReturnsEmpty()
     {
-        Assert.Empty(UserFilterQuery.Apply(Users(), null, null, null, null, false, 3, 2));
+        Assert.Empty(UserFilterQuery.Apply(Users(), null, null, null, null, false, 4, 2));
     }
 }

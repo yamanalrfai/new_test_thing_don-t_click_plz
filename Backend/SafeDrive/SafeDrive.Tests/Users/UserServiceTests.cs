@@ -3,6 +3,7 @@ using FluentValidation;
 using Moq;
 using SafeDrive.Core.DTOs.User;
 using SafeDrive.Core.Entities.User;
+using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Enums.User;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
@@ -209,7 +210,7 @@ public class UserServiceTests
         var service = CreateService();
 
         await Assert.ThrowsAsync<
-            InvalidOperationException>(
+            ConflictException>(
             () => service.EditProfileAsync(1, dto));
 
         _users.Verify(
