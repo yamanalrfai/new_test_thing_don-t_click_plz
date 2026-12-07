@@ -3,26 +3,18 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SafeDrive.Core.DTOs.DrivingEvents;
-using SafeDrive.Core.Entities;
+using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Service;
-using System.Security.Claims;
-using SafeDrive.Core.Entities.User;
-using SafeDrive.Core.Service;
 
-namespace SafeDrive.API.Controllers
-{   
-    [ApiController]
-    [Route("api/[controller]")]
-    [Authorize]
-    public class DrivingEventsController (IDrivingEventDisputeService disputeService) : ControllerBase
 namespace SafeDrive.API.Controllers;
 
 [ApiController]
 [Route("api/driving-events")]
-[Authorize] // class-level: GetByTrip was previously open to anonymous users
+[Authorize]
 public class DrivingEventsController(
     IDrivingEventService eventService,
+    IDrivingEventDisputeService disputeService,
     IValidator<CreateDrivingEventDto> createValidator) : ControllerBase
 {
     /// <summary>
@@ -30,6 +22,7 @@ public class DrivingEventsController(
     /// </summary>
     [HttpPost]
     [Authorize(Roles = UserRoles.Driver)]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -50,23 +43,8 @@ public class DrivingEventsController(
         return StatusCode(StatusCodes.Status201Created, created);
     }
 
-    [HttpGet]
-    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.SafetyManger)]
-    public Task<IActionResult> GetFiltered([FromQuery] DrivingEventFilterDto filter)
-        => throw new NotImplementedException();
-
-    [HttpGet("trip/{tripId:int}")]
-    public Task<IActionResult> GetByTrip(int tripId)
-        => throw new NotImplementedException();
-
-    private int GetCurrentUserId()
-    {
-        var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
-                    ?? User.FindFirst("sub")?.Value
-                    ?? User.FindFirst("id")?.Value;
-
     [HttpPost("{eventId:int}/dispute")]
-    [Authorize(Roles = "Driver")]
+    [Authorize(Roles = UserRoles.Driver)]
     public async Task<IActionResult> Dispute(int eventId, [FromBody] DisputeEventDto dto)
     {
         try
@@ -88,15 +66,7 @@ public class DrivingEventsController(
         var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
                     ?? User.FindFirst("sub")?.Value
                     ?? User.FindFirst("id")?.Value;
-        if (int.TryParse(claim, out var id)) return id;
-        throw new UnauthorizedAccessException("User identifier is missing or invalid in token.");
-    }
-  
-}
 
-
-
-}
         if (int.TryParse(claim, out var id))
             return id;
 

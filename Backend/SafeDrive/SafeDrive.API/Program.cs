@@ -105,6 +105,10 @@ builder.Services.AddSingleton<
     IImageService,
     ProfileImageStorage>();
 
+builder.Services.AddScoped<
+    IDrivingEventPublisher,
+    NoOpDrivingEventPublisher>();
+
 //Validators
 builder.Services.AddScoped<
     IValidator<ChangeUserRoleDto>,

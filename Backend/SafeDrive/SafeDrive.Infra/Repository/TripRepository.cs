@@ -62,8 +62,7 @@ public class TripRepository(AppDbContext db) : ITripRepository
                 t.Status))
             .ToListAsync();
 
-        int totalPages = (int)Math.Ceiling(totalCount / (double)filter.PageSize);
-        return new PagedResultDto<TripResponseDto>(items, totalCount, filter.PageNumber, filter.PageSize, totalPages);
+        return new PagedResultDto<TripResponseDto>(items, totalCount, filter.PageNumber, filter.PageSize);
     }
 
     public Task<Trip?> GetByIdWithDetailsAsync(int id) =>
@@ -116,4 +115,7 @@ public class TripRepository(AppDbContext db) : ITripRepository
                 t.DistanceKm > 0)
             .ToListAsync();
     }
+
+    public Task<Trip?> GetByIdWithDriverAsync(int id) =>
+    db.Trips.Include(t => t.Driver).FirstOrDefaultAsync(t => t.Id == id);
 }
