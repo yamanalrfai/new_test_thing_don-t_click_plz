@@ -83,7 +83,7 @@ namespace SafeDrive.Infra.Storage
             var prefix = $"/images/{category}/";
             if (!imageUrl.StartsWith(prefix, StringComparison.Ordinal) ||
                 imageUrl.Length <= prefix.Length ||
-                imageUrl[prefix.Length..].IndexOfAny(['/', '\\\\', ':']) >= 0)
+                imageUrl[prefix.Length..].IndexOfAny(['/', '\\', ':']) >= 0)
                 throw new InvalidFileException($"Invalid {category} image URL.");
             var folder = Path.GetFullPath(Path.Combine(_webRootPath, "images", category));
             var path = Path.GetFullPath(Path.Combine(folder, imageUrl[prefix.Length..]));
