@@ -21,7 +21,6 @@ public static class VehicleMappings
         Model = dto.Model.Trim(),
         Type = dto.Type,
         Year = dto.Year,
-        PhotoUrl = dto.PhotoUrl,
         IsActive = true
     };
 
@@ -31,7 +30,6 @@ public static class VehicleMappings
         vehicle.Model = dto.Model.Trim();
         vehicle.Type = dto.Type;
         vehicle.Year = dto.Year;
-        vehicle.PhotoUrl = dto.PhotoUrl;
         vehicle.IsActive = dto.IsActive;
     }
 }

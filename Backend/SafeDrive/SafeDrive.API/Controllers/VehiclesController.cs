@@ -42,24 +42,35 @@ public class VehiclesController(IVehicleService vehicleService) : ControllerBase
     }
 
     /// <summary>
-    /// Updates an existing vehicle (Admin only).
+    /// Uploads or replaces a vehicle image (Admin only).
     /// </summary>
+    [HttpPost("{id:int}/upload-image")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(3 * 1024 * 1024)]
+    public async Task<IActionResult> UploadVehicleImage(
+        int id, IFormFile? file)
+    {
+        using var stream = file?.OpenReadStream();
+
+        var dto = new UploadVehicleImageDto(
+            stream,
+            file?.FileName,
+            file?.Length ?? 0);
+
+        var photoUrl = await vehicleService.UploadVehicleImageAsync(
+            id, dto);
+
+        return Ok(new { PhotoUrl = photoUrl });
+    }
+
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> UpdateVehicle(int id, [FromBody] UpdateVehicleDto dto)
+    public async Task<IActionResult> UpdateVehicle(
+    int id, [FromBody] UpdateVehicleDto dto)
     {
         await vehicleService.UpdateVehicleAsync(id, dto);
         return NoContent();
     }
 
-    /// <summary>
-    /// Updates a vehicle photo URL (Admin only).
-    /// </summary>
-    [HttpPatch("{id:int}/photo")]
-    public async Task<IActionResult> UpdateVehiclePhoto(int id, [FromBody] string photoUrl)
-    {
-        await vehicleService.UpdateVehiclePhotoAsync(id, photoUrl);
-        return NoContent();
-    }
 
     /// <summary>
     /// Deletes a vehicle by ID (Admin only).

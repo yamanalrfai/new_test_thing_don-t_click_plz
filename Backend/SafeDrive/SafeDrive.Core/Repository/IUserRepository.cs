@@ -1,4 +1,5 @@
-﻿using SafeDrive.Core.DTOs.User;
+﻿using SafeDrive.Core.DTOs.Common;
+using SafeDrive.Core.DTOs.User;
 using SafeDrive.Core.Entities.User;
 using System;
 using System.Collections.Generic;
@@ -30,7 +31,7 @@ namespace SafeDrive.Core.Repository
         Task<List<User>> GetUsersByRoleAsync (int roleId);
         Task<List<User>> GetUsersByRoleAsync (string roleName);
         Task<bool> ChangePasswordAsync (int UserID , string passwordHash);
-
+        Task<PagedResultDto<DriverResponseDto>> GetPagedDriversAsync(DriverFilterDto filter);
 
     }
 }

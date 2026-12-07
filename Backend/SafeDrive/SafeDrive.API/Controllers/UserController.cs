@@ -1,13 +1,14 @@
 ﻿
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using SafeDrive.Core.DTOs.Common;
 using SafeDrive.Core.DTOs.User;
 using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Enums.User;
 using SafeDrive.Core.Service;
 using SafeDrive.Core.Storage;
+using System.Security.Claims;
 
 namespace SafeDrive.API.Controllers;
 
@@ -69,14 +70,15 @@ public class UserController(
     }
 
     /// <summary>
-    /// Gets all drivers (Admin and Safety Manager).
+    /// Gets a paginated, filtered and sorted list of drivers.
+    /// Admin and Safety Manager only.
     /// </summary>
     [HttpGet("drivers")]
     [Authorize(Roles = UserRoles.Admin + "," + UserRoles.SafetyManger)]
-    public async Task<ActionResult<List<UserResponseDto>>> GetDrivers()
+    public async Task<ActionResult<PagedResultDto<DriverResponseDto>>> GetDrivers(
+        [FromQuery] DriverFilterDto filter)
     {
-        var drivers = await userService.GetUsersByRoleAsync(
-            UserRoles.Driver);
+        var drivers = await userService.GetPagedDriversAsync(filter);
 
         return Ok(drivers);
     }
