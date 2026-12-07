@@ -16,6 +16,8 @@ using SafeDrive.Infra.Security;
 using SafeDrive.Infra.Service;
 using SafeDrive.Infra.Storage;
 using System.Text;
+using SafeDrive.API.Middleware;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -56,6 +58,10 @@ builder.Services.AddScoped<
     IScoreRuleRepository,
     ScoreRulesRepository>();
 
+builder.Services.AddScoped<
+    IDrivingEventRepository,
+    DrivingEventRepository>();
+
 
 // Services
 builder.Services.AddScoped<
@@ -85,6 +91,10 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IScoreRuleService,
     ScoreRuleService>();
+
+builder.Services.AddScoped<
+    IDrivingEventService,
+    DrivingEventService>();
 
 builder.Services.AddSingleton<IImageService>(
     _ => new ProfileImageStorage(
@@ -149,7 +159,12 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
