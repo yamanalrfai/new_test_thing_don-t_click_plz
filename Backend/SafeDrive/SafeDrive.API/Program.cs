@@ -16,6 +16,7 @@ using SafeDrive.Infra.Repository;
 using SafeDrive.Infra.Security;
 using SafeDrive.Infra.Service;
 using SafeDrive.Infra.Storage;
+using SafeDrive.API.Hubs;
 using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
@@ -114,7 +115,9 @@ builder.Services.AddScoped<
     ChangeUserStatusDtoValidator>();
 
 
-
+// SignalR
+builder.Services.AddSignalR();
+builder.Services.AddScoped<ILiveEventNotifierRepository, SignalRLiveEventNotifier>();
 // Authentication
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
@@ -141,6 +144,16 @@ builder.Services
                 Encoding.UTF8.GetBytes(JWT.Key)),
             ClockSkew = TimeSpan.FromMinutes(1)
         };
+              option.Events = new JwtBearerEvents
+{
+    OnMessageReceived = ctx =>
+    {
+        var token = ctx.Request.Query["access_token"];
+        if (!string.IsNullOrEmpty(token) &&
+            ctx.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+            ctx.Token = token;
+        return Task.CompletedTask;
+    }
     });
 
 builder.Services.AddAuthorization();
@@ -205,5 +218,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<SafetyHub>("/hubs/safety");
+
 
 app.Run();
