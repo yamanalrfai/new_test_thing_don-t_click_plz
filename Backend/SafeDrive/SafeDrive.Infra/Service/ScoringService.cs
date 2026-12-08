@@ -1,34 +1,64 @@
-﻿using SafeDrive.Core.Entities;
+
+using SafeDrive.Core.Entities;
+using SafeDrive.Core.Enums;
+using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace SafeDrive.Infra.Service
 {
-    public class ScoringService(ITripRepository tripRepo) : IScoringService
+    public class ScoringService(
+        ITripRepository tripRepo,
+        IDrivingEventRepository drivingEventsRepo) : IScoringService
     {
-
         public async Task<decimal?> CalculateDriverScoreAsync(int driverId)
         {
             var utcNow = DateTime.UtcNow;
 
-            var trips = await tripRepo
-                .GetCompletedTripsForDriverAsync(
-                    driverId,
-                    utcNow.AddDays(-30),
-                    utcNow);
-
-            return DriverScoreCalculator.Calculate(
-                trips,
+            var trips = await tripRepo.GetCompletedTripsForDriverAsync(
+                driverId,
+                utcNow.AddDays(-30),
                 utcNow);
+
+            return DriverScoreCalculator.Calculate(trips, utcNow);
         }
 
-
-        public Task<decimal> CalculateTripScoreAsync(int tripId)
+        public async Task<decimal> CalculateTripScoreAsync(int tripId)
         {
-            throw new NotImplementedException();
+            var penalties = await tripRepo.GetActivePenaltyMapAsync();
+
+            decimal totalPenalties = 0;
+
+            var drivingEvents = await drivingEventsRepo.GetByTripIdAsync(tripId);
+
+            var trip = await tripRepo.GetByIdWithDetailsAsync(tripId)
+                ?? throw new NotFoundException(
+                    $"A trip with id: {tripId} was not found.");
+
+            foreach (var ev in drivingEvents)
+            {
+                if (ev.ReviewStatus == EventReviewStatus.Dismissed)
+                    continue;
+
+                if (penalties.TryGetValue(ev.Type, out var basePenalty))
+                {
+                    int multiplier = ev.Severity switch
+                    {
+                        SeverityLevel.Low => 1,
+                        SeverityLevel.Medium => 2,
+                        SeverityLevel.High => 3,
+                        _ => 1
+                    };
+
+                    totalPenalties += basePenalty * multiplier;
+                }
+            }
+
+            trip.Score = Math.Clamp(100m - totalPenalties, 0m, 100m);
+
+            await tripRepo.UpdateAsync(trip);
+
+            return trip.Score;
         }
 
         public Task FlagHighRiskDriversAsync()
@@ -52,11 +82,10 @@ namespace SafeDrive.Infra.Service
         }
     }
 
-
     internal static class DriverScoreCalculator
     {
         public static decimal? Calculate(
-            IEnumerable<SafeDrive.Core.Entities.Trip> trips,
+            IEnumerable<Trip> trips,
             DateTime utcNow)
         {
             ArgumentNullException.ThrowIfNull(trips);
@@ -68,8 +97,7 @@ namespace SafeDrive.Infra.Service
 
             foreach (var trip in trips)
             {
-                if (trip.Status !=
-                    SafeDrive.Core.Enums.TripStatus.Completed)
+                if (trip.Status != TripStatus.Completed)
                     continue;
 
                 if (!trip.EndedAt.HasValue ||
@@ -81,9 +109,7 @@ namespace SafeDrive.Infra.Service
                     continue;
 
                 totalDistance += trip.DistanceKm;
-
-                weightedScore +=
-                    trip.Score * trip.DistanceKm;
+                weightedScore += trip.Score * trip.DistanceKm;
             }
 
             if (totalDistance == 0)
@@ -95,5 +121,4 @@ namespace SafeDrive.Infra.Service
                 MidpointRounding.AwayFromZero);
         }
     }
-
 }

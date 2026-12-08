@@ -1,4 +1,6 @@
 using SafeDrive.Core.DTOs.DrivingEvents;
+using SafeDrive.Core.DTOs.ScoreRulesDTOs;
+using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
 public interface IDrivingEventService
 {
@@ -11,5 +13,7 @@ public interface IDrivingEventService
     Task<DrivingEventResponseDto> AcceptAsync(int eventId, int managerId);
     Task<DrivingEventResponseDto> DismissAsync(int eventId, int managerId, DismissEventDto dto);
     Task<List<DrivingEventResponseDto>> GetDisputedEventsAsync();
+    
+
 
 }

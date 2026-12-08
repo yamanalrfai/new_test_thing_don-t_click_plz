@@ -6,7 +6,7 @@ namespace SafeDrive.Core.Entities
 {
     public class DrivingEvent
     {
-         public int Id { get; set; }
+     public int Id { get; set; }
 
     public int TripId { get; set; }
     public Trip Trip { get; set; } = null!;
@@ -17,9 +17,9 @@ namespace SafeDrive.Core.Entities
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public DateTime OccurredAt { get; set; }       
-
+    
     public EventReviewStatus ReviewStatus { get; set; } = EventReviewStatus.New;
-    public string? DisputeReason { get; set; }        
+    public string? DisputeReason { get; set; }         
     public string? ReviewNote { get; set; }          
     public int? ReviewedById { get; set; }             
     public UserEntity? ReviewedBy { get; set; }

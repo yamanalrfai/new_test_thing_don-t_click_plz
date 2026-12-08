@@ -78,5 +78,15 @@ namespace SafeDrive.Infra.Service
             if (id <= 0)
                  throw new ValidationException( "Score rule ID must be greater than zero.");
         }
+
+        public async Task<List<ScoreRuleResponseDto>> GetActiveScoreRuleByTripIdAsync(int tripId)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(tripId);
+
+            var activeScoreRules = await rep.GetActiveScoreRuleByTripIdAsync(tripId);
+
+            return activeScoreRules.Select(asr => asr.ToDto()).ToList();
+
+        }
     }
 }

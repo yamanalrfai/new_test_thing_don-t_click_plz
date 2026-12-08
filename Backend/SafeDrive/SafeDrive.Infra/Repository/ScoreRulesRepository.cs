@@ -3,6 +3,8 @@ using SafeDrive.Core.Repository;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
 using SafeDrive.Infra.Data;
+using SafeDrive.Core.Exceptions;
+
 
 namespace SafeDrive.Infra.Repository
 {
@@ -31,7 +33,31 @@ namespace SafeDrive.Infra.Repository
 
         public Task<bool> EventTypeExistsAsync(EventType eventType, int? excludeId = null) =>
             db.ScoreRules.AnyAsync(sr =>sr.EventType == eventType &&(!excludeId.HasValue || sr.Id != excludeId.Value));
-           
+
+
+
+        public async Task<List<ScoreRule>> GetActiveScoreRuleByTripIdAsync(int tripId)
+        {
+
+            var tripExist = await db.Trips.FirstOrDefaultAsync(t => t.Id == tripId);
+
+            if (tripExist == null)
+                throw new NotFoundException($"Trip with ID : {tripId} not found");
+
+            var activeScoreRules = await db.DrivingEvents
+           .Where(drivingEvent => drivingEvent.TripId == tripId)
+           .Join(
+            db.ScoreRules.Where(scoreRule => scoreRule.IsActive),
+            drivingEvent => drivingEvent.Type,
+            scoreRule => scoreRule.EventType,
+            (_, scoreRule) => scoreRule)
+            .AsNoTracking()
+            .ToListAsync();
+
+            return  activeScoreRules;
+
+        }
+
         public Task<List<ScoreRule>> GetAllAsync() =>
             db.ScoreRules.AsNoTracking().ToListAsync();
 

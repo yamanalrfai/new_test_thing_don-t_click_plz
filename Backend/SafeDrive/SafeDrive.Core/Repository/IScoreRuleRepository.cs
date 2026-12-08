@@ -1,3 +1,4 @@
+using SafeDrive.Core.DTOs.ScoreRulesDTOs;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
 using System.Numerics;
@@ -11,6 +12,7 @@ public interface IScoreRuleRepository
     Task<ScoreRule> CreateAsync(ScoreRule rule);
     Task UpdateAsync(ScoreRule rule);
     Task DeleteAsync(ScoreRule rule);
-   
+    Task<List<ScoreRule>> GetActiveScoreRuleByTripIdAsync(int tripId);
+
 
 }
