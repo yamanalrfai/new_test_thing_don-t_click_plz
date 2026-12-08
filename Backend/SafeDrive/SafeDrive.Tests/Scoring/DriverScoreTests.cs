@@ -14,14 +14,16 @@ namespace SafeDrive.Tests.Scoring;
 public class DriverScoreTests
 {
     private readonly Mock<ITripRepository> _tripRepo = new();
-
+    private readonly Mock<IDrivingEventRepository> _drivingEventsRepo = new();
     private ScoringService CreateService(params Trip[] trips)
     {
         _tripRepo.Setup(r => r.GetCompletedTripsForDriverAsync(
                 It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()))
             .ReturnsAsync(trips.ToList());
 
-        return new ScoringService(_tripRepo.Object);
+        return new ScoringService(
+     _tripRepo.Object,
+     _drivingEventsRepo.Object);
     }
 
     [Fact]
