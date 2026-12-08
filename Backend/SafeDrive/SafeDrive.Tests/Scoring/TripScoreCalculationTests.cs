@@ -5,6 +5,7 @@ using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Enums;
 using SafeDrive.Infra.Data;
 using SafeDrive.Infra.Service;
+using SafeDrive.Infra.Repository;
 
 namespace SafeDrive.Tests.Scoring;
 
@@ -23,7 +24,9 @@ public sealed class TripScoreCalculationTests : IDisposable
             .Options;
         context = new AppDbContext(options);
         context.Database.EnsureCreated();
-        service = new ScoringService(context);
+        service = new ScoringService(
+    new TripRepository(context),
+    new DrivingEventRepository(context));
     }
 
     [Fact]
