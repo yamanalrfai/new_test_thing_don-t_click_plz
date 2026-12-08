@@ -17,7 +17,6 @@ public class TripService(
 {
     public async Task<TripResponseDto> StartTripAsync(int driverId, StartTripDto dto)
     {
-        // FR-10: A driver can have only one trip InProgress (409 Conflict)[cite: 14]
         var activeTrip = await tripRepo.GetActiveTripByDriverIdAsync(driverId);
         if (activeTrip is not null)
             throw new ConflictException("You already have an active trip in progress.");
@@ -41,10 +40,10 @@ public class TripService(
             ?? throw new NotFoundException($"Trip {tripId} was not found.");
 
         if (trip.DriverId != driverId)
-            throw new UnauthorizedAccessException("You can only end your own trips.");
+            throw new ForbiddenException("You can only end your own trips.");
 
         if (trip.Status != TripStatus.InProgress)
-            throw new ArgumentException("Only an in-progress trip can be ended.");
+            throw new ConflictException("Only an in-progress trip can be ended.");
 
         trip.EndedAt = DateTime.UtcNow;
         trip.DistanceKm = dto.DistanceKm;
@@ -59,7 +58,6 @@ public class TripService(
 
     public Task<PagedResultDto<TripResponseDto>> GetTripsAsync(TripFilterDto filter, int currentUserId, string currentUserRole)
     {
-        // Section 2: Drivers can only see their own trips[cite: 14]
         var effectiveFilter = currentUserRole == "Driver"
             ? filter with { DriverId = currentUserId }
             : filter;
@@ -87,10 +85,10 @@ public class TripService(
             throw new UnauthorizedAccessException("You can only view your own trips.");
 
         return trip.DrivingEvents
-     .OrderBy(e => e.OccurredAt)
-     .ThenBy(e => e.Id)
-     .Select(e => e.ToTripEventDto())
-     .ToList();
+            .OrderBy(e => e.OccurredAt)
+            .ThenBy(e => e.Id)
+            .Select(e => e.ToTripEventDto())
+            .ToList();
     }
 
 }

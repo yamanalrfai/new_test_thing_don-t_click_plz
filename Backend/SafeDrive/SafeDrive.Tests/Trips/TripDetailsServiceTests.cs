@@ -8,6 +8,7 @@ using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
 using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Repository;
+using SafeDrive.Core.Service;
 using SafeDrive.Infra.Service;
 using DriverUser = SafeDrive.Core.Entities.User.User;
 
@@ -17,9 +18,10 @@ public class TripDetailsServiceTests
 {
     private readonly Mock<ITripRepository> _tripRepo = new();
     private readonly Mock<IVehicleRepository> _vehicleRepo = new();
+    private readonly Mock<IScoringService> _scoringService = new();
 
     private TripService CreateService() =>
-        new(_tripRepo.Object, _vehicleRepo.Object);
+        new(_tripRepo.Object, _vehicleRepo.Object, _scoringService.Object);
 
     [Fact]
     public async Task GetTripDetails_DriverOwnTrip_ReturnsAllDetailsAndOrderedEvents()
