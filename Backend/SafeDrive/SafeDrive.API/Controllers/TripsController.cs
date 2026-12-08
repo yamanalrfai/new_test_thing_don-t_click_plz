@@ -1,8 +1,10 @@
 using System.Security.Claims;
+using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SafeDrive.Core.DTOs.Common;
 using SafeDrive.Core.DTOs.Trips;
+using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Service;
 
 namespace SafeDrive.API.Controllers;
@@ -10,60 +12,62 @@ namespace SafeDrive.API.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
-public class TripsController(ITripService tripService) : ControllerBase
+public class TripsController(
+    ITripService tripService,
+    IValidator<StartTripDto> startValidator,
+    IValidator<EndTripDto> endValidator,
+    IValidator<TripFilterDto> filterValidator) : ControllerBase
 {
-    /// <summary>
-    /// Starts a new trip for the authenticated driver (Driver only).
-    /// </summary>
     [HttpPost("start")]
-    [Authorize(Roles = "Driver")]
+    [Authorize(Roles = UserRoles.Driver)]
     public async Task<ActionResult<TripResponseDto>> StartTrip([FromBody] StartTripDto dto)
     {
-        var driverId = GetCurrentUserId();
-        var result = await tripService.StartTripAsync(driverId, dto);
+        var validation = await startValidator.ValidateAsync(dto);
+        if (!validation.IsValid)
+            return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
+
+        var result = await tripService.StartTripAsync(GetCurrentUserId(), dto);
         return CreatedAtAction(nameof(GetTripById), new { id = result.Id }, result);
     }
 
-    /// <summary>
-    /// Ends an in-progress trip and computes its score (Driver only).
-    /// </summary>
     [HttpPost("{id:int}/end")]
-    [Authorize(Roles = "Driver")]
+    [Authorize(Roles = UserRoles.Driver)]
     public async Task<ActionResult<TripResponseDto>> EndTrip(int id, [FromBody] EndTripDto dto)
     {
-        var driverId = GetCurrentUserId();
-        var result = await tripService.EndTripAsync(id, driverId, dto);
+        var validation = await endValidator.ValidateAsync(dto);
+        if (!validation.IsValid)
+            return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
+
+        var result = await tripService.EndTripAsync(id, GetCurrentUserId(), dto);
         return Ok(result);
     }
 
-    /// <summary>
-    /// Gets a paginated list of all trips (Admin and SafetyManager only).
-    /// </summary>
     [HttpGet]
-    [Authorize(Roles = "Admin,SafetyManager")]
+    [Authorize(Roles = $"{UserRoles.Admin},{UserRoles.SafetyManger}")]
     public async Task<ActionResult<PagedResultDto<TripResponseDto>>> GetAllTrips([FromQuery] TripFilterDto filter)
     {
+        var validation = await filterValidator.ValidateAsync(filter);
+        if (!validation.IsValid)
+            return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
+
         var result = await tripService.GetTripsAsync(filter, GetCurrentUserId(), GetCurrentUserRole());
         return Ok(result);
     }
 
-    /// <summary>
-    /// Gets the authenticated driver's own trips (Driver only).
-    /// </summary>
     [HttpGet("my-trips")]
-    [Authorize(Roles = "Driver")]
+    [Authorize(Roles = UserRoles.Driver)]
     public async Task<ActionResult<PagedResultDto<TripResponseDto>>> GetMyTrips([FromQuery] TripFilterDto filter)
     {
+        var validation = await filterValidator.ValidateAsync(filter);
+        if (!validation.IsValid)
+            return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
+
         var driverId = GetCurrentUserId();
         var effectiveFilter = filter with { DriverId = driverId };
-        var result = await tripService.GetTripsAsync(effectiveFilter, driverId, "Driver");
+        var result = await tripService.GetTripsAsync(effectiveFilter, driverId, UserRoles.Driver);
         return Ok(result);
     }
 
-    /// <summary>
-    /// Gets the details and events of a single trip by ID.
-    /// Drivers can only view their own trips. Admin and SafetyManager can view any trip.
-    /// </summary>
     [HttpGet("{id:int}")]
     [Authorize(Roles = "Admin,SafetyManager,Driver")]
     public async Task<ActionResult<TripDetailsDto>> GetTripById(int id)
@@ -72,10 +76,6 @@ public class TripsController(ITripService tripService) : ControllerBase
         return Ok(result);
     }
 
-    /// <summary>
-    /// Gets the list of driving events recorded during a specific trip.
-    /// Drivers can only view events for their own trips. Admin and SafetyManager can view any.
-    /// </summary>
     [HttpGet("{id:int}/events")]
     [Authorize(Roles = "Admin,SafetyManager,Driver")]
     public async Task<ActionResult<List<TripEventItemDto>>> GetTripEvents(int id)

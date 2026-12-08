@@ -18,6 +18,8 @@ using SafeDrive.Infra.Service;
 using SafeDrive.Infra.Storage;
 using SafeDrive.API.Hubs;
 using System.Text;
+using SafeDrive.API.Middleware;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -42,8 +44,6 @@ builder.Services.AddScoped<
     ICoachingSessionRepository,
     CoachingSessionRepository>();
 
-builder.Services.AddScoped<IDrivingEventRepository, DrivingEventRepository>();
-
 builder.Services.AddScoped<
     INotificationRepository,
     NotificationRepository>();
@@ -63,6 +63,10 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IScoreRuleRepository,
     ScoreRulesRepository>();
+
+builder.Services.AddScoped<
+    IDrivingEventRepository,
+    DrivingEventRepository>();
 
 
 // Services
@@ -104,6 +108,14 @@ builder.Services.AddSingleton<IImageService>(
             builder.Environment.ContentRootPath,
             "wwwroot")));
 
+
+builder.Services.AddScoped<
+    IDrivingEventPublisher,
+    NoOpDrivingEventPublisher>();
+
+builder.Services.AddScoped<
+    IDrivingEventService,
+    DrivingEventService>();
 
 //Validators
 builder.Services.AddScoped<
@@ -195,7 +207,12 @@ builder.Services.AddScoped<
 
 builder.Services.AddControllers();
 
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
