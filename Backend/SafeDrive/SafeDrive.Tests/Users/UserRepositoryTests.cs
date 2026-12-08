@@ -3,6 +3,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Enums.User;
+using SafeDrive.Core.Exceptions;
 using SafeDrive.Infra.Data;
 using SafeDrive.Infra.Repository;
 
@@ -26,6 +27,10 @@ namespace SafeDrive.Tests.Repository
             _context = new AppDbContext(options);
 
             _context.Database.EnsureCreated();
+            _context.Roles.AddRange(
+                new Role { Id = 1, Name = "Admin" },
+                new Role { Id = 2, Name = "Driver" });
+            _context.SaveChanges();
 
             _repository = new UserRepository(_context);
         }
@@ -124,7 +129,7 @@ namespace SafeDrive.Tests.Repository
         [Fact]
         public async Task ChangePasswordAsync_UserDoesNotExist_ThrowsKeyNotFoundException()
         {
-            await Assert.ThrowsAsync<KeyNotFoundException>(
+            await Assert.ThrowsAsync<NotFoundException>(
                 () => _repository.ChangePasswordAsync(
                     100, "newPassword"));
         }
@@ -166,7 +171,7 @@ namespace SafeDrive.Tests.Repository
         [Fact]
         public async Task ChangeUserStatus_UserDoesNotExist_ThrowsException()
         {
-            await Assert.ThrowsAsync<Exception>(
+            await Assert.ThrowsAsync<NotFoundException>(
                 () => _repository.ChangeUserStatus(100, true));
         }
 
@@ -189,7 +194,7 @@ namespace SafeDrive.Tests.Repository
         [Fact]
         public async Task DeleteUserByIdAsync_UserDoesNotExist_ThrowsException()
         {
-            await Assert.ThrowsAsync<Exception>(
+            await Assert.ThrowsAsync<NotFoundException>(
                 () => _repository.DeleteUserByIdAsync(100));
         }
 
@@ -225,7 +230,7 @@ namespace SafeDrive.Tests.Repository
         {
             var user = CreateUser(id: 100);
 
-            await Assert.ThrowsAsync<Exception>(
+            await Assert.ThrowsAsync<NotFoundException>(
                 () => _repository.EditProfileAsync(user));
         }
 
@@ -242,7 +247,7 @@ namespace SafeDrive.Tests.Repository
                 id: 1,
                 email: "second@gmail.com");
 
-            await Assert.ThrowsAsync<Exception>(
+            await Assert.ThrowsAsync<ConflictException>(
                 () => _repository.EditProfileAsync(updatedUser));
         }
 

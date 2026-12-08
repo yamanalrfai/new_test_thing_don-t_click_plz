@@ -102,7 +102,7 @@ builder.Services.AddScoped<
 
 
 builder.Services.AddSingleton<IImageService>(
-    _ => new ProfileImageStorage(
+    _ => new ProfilePhotoStorage(
         builder.Environment.WebRootPath ??
         Path.Combine(
             builder.Environment.ContentRootPath,
