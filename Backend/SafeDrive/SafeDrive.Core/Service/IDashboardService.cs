@@ -14,11 +14,17 @@ namespace SafeDrive.Core.Service
 
         Task<List<FleetScoreHistoryDto>> GetFleetScoreHistoryAsync();
 
+        Task<List<FleetScoreHistoryDto>> GetFleetScoreHistoryAsync(
+            FleetScoreHistoryFilterDto filter);
+
         Task<List<EventsByTypeDto>> GetEventsByTypeAsync();
+
+        Task<List<EventsByTypeDto>> GetEventsByTypeAsync(
+            EventsByTypeFilterDto filter);
 
         Task<List<DriverScoreHistoryDto>> GetDriverWeeklyScoreHistoryAsync(
             int driverId,
-            int weeks = 8);
+            DriverWeeklyHistoryFilterDto? filter = null);
 
         Task<List<EventsByTypeDto>> GetDriverEventsByTypeAsync(
             int driverId,

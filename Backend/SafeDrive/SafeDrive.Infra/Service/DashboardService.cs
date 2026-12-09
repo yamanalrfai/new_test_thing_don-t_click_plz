@@ -28,9 +28,21 @@ public class DashboardService(
         throw new NotImplementedException();
     }
 
-    public async Task<List<FleetScoreHistoryDto>> GetFleetScoreHistoryAsync()
+    public Task<List<FleetScoreHistoryDto>> GetFleetScoreHistoryAsync()
     {
-        var (fromUtc, toUtc) = DriverWeeklyScoreHistoryQuery.ResolveDateRange(UtcNow);
+        return GetFleetScoreHistoryAsync(new FleetScoreHistoryFilterDto());
+    }
+
+    public async Task<List<FleetScoreHistoryDto>> GetFleetScoreHistoryAsync(
+        FleetScoreHistoryFilterDto filter)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+
+        var (fromUtc, toUtc) = DriverWeeklyScoreHistoryQuery.ResolveDateRange(
+            UtcNow,
+            filter.Weeks,
+            filter.FromDate,
+            filter.ToDate);
 
         var histories = await scoreHistoryRepository.GetByDateRangeAsync(fromUtc, toUtc);
 
@@ -42,11 +54,17 @@ public class DashboardService(
 
     public async Task<List<DriverScoreHistoryDto>> GetDriverWeeklyScoreHistoryAsync(
         int driverId,
-        int weeks = DriverWeeklyScoreHistoryQuery.DefaultWeeks)
+        DriverWeeklyHistoryFilterDto? filter = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(driverId);
 
-        var (fromUtc, toUtc) = DriverWeeklyScoreHistoryQuery.ResolveDateRange(UtcNow, weeks);
+        var effectiveFilter = filter ?? new DriverWeeklyHistoryFilterDto();
+
+        var (fromUtc, toUtc) = DriverWeeklyScoreHistoryQuery.ResolveDateRange(
+            UtcNow,
+            effectiveFilter.Weeks,
+            effectiveFilter.FromDate,
+            effectiveFilter.ToDate);
 
         var histories = await scoreHistoryRepository.GetByDriverIdAsync(
             driverId,
@@ -60,32 +78,49 @@ public class DashboardService(
             driverId);
     }
 
-    public async Task<List<EventsByTypeDto>> GetEventsByTypeAsync()
+    public Task<List<EventsByTypeDto>> GetEventsByTypeAsync()
     {
-        var (fromUtc, toUtc) = EventsByTypeQuery.ResolveDateRange(UtcNow);
+        return GetEventsByTypeAsync(new EventsByTypeFilterDto());
+    }
+
+    public async Task<List<EventsByTypeDto>> GetEventsByTypeAsync(
+        EventsByTypeFilterDto filter)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+
+        if (filter.DriverId.HasValue)
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(filter.DriverId.Value);
+
+        var (fromUtc, toUtc) = EventsByTypeQuery.ResolveDateRange(
+            UtcNow,
+            filter.Days,
+            filter.FromDate,
+            filter.ToDate);
 
         var events = await drivingEventRepository.GetByFilterAsync(
             fromUtc,
             toUtc,
-            includeDismissed: false);
+            filter.DriverId,
+            filter.Severity,
+            filter.IncludeDismissed);
 
-        return EventsByTypeQuery.Aggregate(events, fromUtc, toUtc);
+        return EventsByTypeQuery.Aggregate(
+            events,
+            fromUtc,
+            toUtc,
+            filter.DriverId,
+            filter.Severity,
+            filter.IncludeDismissed);
     }
 
-    public async Task<List<EventsByTypeDto>> GetDriverEventsByTypeAsync(
+    public Task<List<EventsByTypeDto>> GetDriverEventsByTypeAsync(
         int driverId,
         int days = EventsByTypeQuery.DefaultDays)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(driverId);
 
-        var (fromUtc, toUtc) = EventsByTypeQuery.ResolveDateRange(UtcNow, days);
-
-        var events = await drivingEventRepository.GetByFilterAsync(
-            fromUtc,
-            toUtc,
-            driverId: driverId,
-            includeDismissed: false);
-
-        return EventsByTypeQuery.Aggregate(events, fromUtc, toUtc, driverId: driverId);
+        return GetEventsByTypeAsync(new EventsByTypeFilterDto(
+            Days: days,
+            DriverId: driverId));
     }
 }
