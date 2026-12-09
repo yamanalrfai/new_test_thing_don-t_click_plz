@@ -1,4 +1,5 @@
 using SafeDrive.Core.DTOs.Dashboard;
+using SafeDrive.Core.Enums;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
 
@@ -6,9 +7,11 @@ namespace SafeDrive.Infra.Service;
 
 public class DashboardService(
     IScoreHistoryRepository scoreHistoryRepository,
+    IDrivingEventRepository drivingEventRepository,
     TimeProvider? timeProvider = null) : IDashboardService
 {
     private const int DefaultWeeks = 8;
+    private const int DefaultEventDays = 30;
 
     private DateTime UtcNow => (timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime;
 
@@ -58,22 +61,37 @@ public class DashboardService(
             .ToList();
     }
 
-    public Task<List<EventsByTypeDto>> GetEventsByTypeAsync()
+    public async Task<List<EventsByTypeDto>> GetEventsByTypeAsync()
     {
-        throw new NotImplementedException();
+        var toUtc = ToUtc(UtcNow);
+        var fromUtc = toUtc.AddDays(-DefaultEventDays);
+
+        var events = await drivingEventRepository.GetByDateRangeAsync(fromUtc, toUtc);
+
+        var countsByType = events
+            .Where(e =>
+                e.ReviewStatus != EventReviewStatus.Dismissed &&
+                ToUtc(e.OccurredAt) >= fromUtc &&
+                ToUtc(e.OccurredAt) <= toUtc)
+            .GroupBy(e => e.Type)
+            .ToDictionary(g => g.Key, g => g.Count());
+
+        return Enum.GetValues<EventType>()
+            .Select(type => new EventsByTypeDto(type, countsByType.GetValueOrDefault(type, 0)))
+            .OrderByDescending(dto => dto.Count)
+            .ThenBy(dto => dto.EventType)
+            .ToList();
     }
 
-    private static DateTime ToUtcDate(DateTime value)
+    private static DateTime ToUtc(DateTime value) => value.Kind switch
     {
-        var utc = value.Kind switch
-        {
-            DateTimeKind.Utc => value,
-            DateTimeKind.Local => value.ToUniversalTime(),
-            _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
-        };
+        DateTimeKind.Utc => value,
+        DateTimeKind.Local => value.ToUniversalTime(),
+        _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+    };
 
-        return DateTime.SpecifyKind(utc.Date, DateTimeKind.Utc);
-    }
+    private static DateTime ToUtcDate(DateTime value) =>
+        DateTime.SpecifyKind(ToUtc(value).Date, DateTimeKind.Utc);
 
     private static DateTime GetWeekStartUtc(DateTime date)
     {
