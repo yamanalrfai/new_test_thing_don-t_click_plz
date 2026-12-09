@@ -1,7 +1,9 @@
 using SafeDrive.Core.DTOs.Dashboard;
+using SafeDrive.Core.DTOs.Scoring;
 using SafeDrive.Core.Enums;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
+using SafeDrive.Infra.Queries;
 
 namespace SafeDrive.Infra.Service;
 
@@ -10,7 +12,6 @@ public class DashboardService(
     IDrivingEventRepository drivingEventRepository,
     TimeProvider? timeProvider = null) : IDashboardService
 {
-    private const int DefaultWeeks = 8;
     private const int DefaultEventDays = 30;
 
     private DateTime UtcNow => (timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime;
@@ -32,33 +33,34 @@ public class DashboardService(
 
     public async Task<List<FleetScoreHistoryDto>> GetFleetScoreHistoryAsync()
     {
-        var todayUtc = DateTime.SpecifyKind(UtcNow.Date, DateTimeKind.Utc);
-        var currentWeekStart = GetWeekStartUtc(todayUtc);
-        var fromUtc = DateTime.SpecifyKind(
-            currentWeekStart.AddDays(-7 * (DefaultWeeks - 1)),
-            DateTimeKind.Utc);
+        var (fromUtc, toUtc) = DriverWeeklyScoreHistoryQuery.ResolveDateRange(UtcNow);
 
-        var histories = await scoreHistoryRepository.GetByDateRangeAsync(fromUtc, todayUtc);
+        var histories = await scoreHistoryRepository.GetByDateRangeAsync(fromUtc, toUtc);
 
-        return histories
-            .Select(h => (h.DriverId, EntryDate: ToUtcDate(h.Date), h.Score))
-            .Where(x => x.EntryDate >= fromUtc && x.EntryDate <= todayUtc)
-            .GroupBy(x => GetWeekStartUtc(x.EntryDate))
-            .OrderBy(weekGroup => weekGroup.Key)
-            .Select(weekGroup =>
-            {
-                var perDriverWeeklyAverages = weekGroup
-                    .GroupBy(x => x.DriverId)
-                    .Select(driverGroup => driverGroup.Average(x => x.Score));
+        return DriverWeeklyScoreHistoryQuery.AggregateFleetWeeklyHistory(
+            histories,
+            fromUtc,
+            toUtc);
+    }
 
-                var fleetAverage = Math.Round(
-                    perDriverWeeklyAverages.Average(),
-                    2,
-                    MidpointRounding.AwayFromZero);
+    public async Task<List<DriverScoreHistoryDto>> GetDriverWeeklyScoreHistoryAsync(
+        int driverId,
+        int weeks = DriverWeeklyScoreHistoryQuery.DefaultWeeks)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(driverId);
 
-                return new FleetScoreHistoryDto(weekGroup.Key, fleetAverage);
-            })
-            .ToList();
+        var (fromUtc, toUtc) = DriverWeeklyScoreHistoryQuery.ResolveDateRange(UtcNow, weeks);
+
+        var histories = await scoreHistoryRepository.GetByDriverIdAsync(
+            driverId,
+            fromUtc,
+            toUtc);
+
+        return DriverWeeklyScoreHistoryQuery.AggregateDriverWeeklyHistory(
+            histories,
+            fromUtc,
+            toUtc,
+            driverId);
     }
 
     public async Task<List<EventsByTypeDto>> GetEventsByTypeAsync()
@@ -89,15 +91,4 @@ public class DashboardService(
         DateTimeKind.Local => value.ToUniversalTime(),
         _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
     };
-
-    private static DateTime ToUtcDate(DateTime value) =>
-        DateTime.SpecifyKind(ToUtc(value).Date, DateTimeKind.Utc);
-
-    private static DateTime GetWeekStartUtc(DateTime date)
-    {
-        var utcDate = ToUtcDate(date);
-        return DateTime.SpecifyKind(
-            utcDate.AddDays(-(int)utcDate.DayOfWeek),
-            DateTimeKind.Utc);
-    }
 }
