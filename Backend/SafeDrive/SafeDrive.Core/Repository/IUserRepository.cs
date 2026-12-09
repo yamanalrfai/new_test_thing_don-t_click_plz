@@ -1,6 +1,7 @@
 ﻿using SafeDrive.Core.DTOs.Common;
 using SafeDrive.Core.DTOs.User;
 using SafeDrive.Core.Entities.User;
+using SafeDrive.Core.Enums;
 using System;
 using System.Collections.Generic;
 using System.Net.NetworkInformation;
@@ -32,6 +33,7 @@ namespace SafeDrive.Core.Repository
         Task<List<User>> GetUsersByRoleAsync (string roleName);
         Task<bool> ChangePasswordAsync (int UserID , string passwordHash);
         Task<PagedResultDto<DriverResponseDto>> GetPagedDriversAsync(DriverFilterDto filter);
+        Task<bool> UpdateScoreAndRiskLevelAsync(int userId, decimal? score, RiskLevel riskLevel);
 
     }
 }
