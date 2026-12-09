@@ -4,6 +4,8 @@ namespace SafeDrive.Core.Service
 {
     public interface IDashboardService
     {
+        Task<DashboardKpisDto> GetDashboardKpisAsync();
+
         Task<AdminDashboardDto> GetAdminDashboardAsync();
 
         Task<SafetyManagerDashboardDto> GetSafetyManagerDashboardAsync();

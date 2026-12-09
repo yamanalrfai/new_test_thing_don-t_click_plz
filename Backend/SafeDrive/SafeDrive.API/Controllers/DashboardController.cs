@@ -1,13 +1,37 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SafeDrive.Core.Service;
 
 namespace SafeDrive.API.Controllers
 {
     [ApiController]
     [Route("api/dashboard")]
     [Authorize]
-    public class DashboardController : ControllerBase
+    public class DashboardController(IDashboardService _dashboardService) : ControllerBase
     {
+        // FR-25: Admin KPIs
+        [HttpGet("admin/kpis")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> GetAdminDashboardKpis()
+        {
+            var result =
+                await _dashboardService.GetDashboardKpisAsync();
+
+            return Ok(result);
+        }
+
+        // FR-25: Safety Manager KPIs
+        [HttpGet("safety-manager/kpis")]
+        [Authorize(Roles = "SafetyManager")]
+        public async Task<IActionResult> GetSafetyManagerDashboardKpis()
+        {
+            var result =
+                await _dashboardService.GetDashboardKpisAsync();
+
+            return Ok(result);
+        }
+
+
         [HttpGet("admin")]
         [Authorize(Roles = "Admin")]
         public Task<IActionResult> GetAdminDashboard()
