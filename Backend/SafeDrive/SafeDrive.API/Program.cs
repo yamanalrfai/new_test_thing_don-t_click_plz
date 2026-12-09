@@ -68,6 +68,10 @@ builder.Services.AddScoped<
     IDrivingEventRepository,
     DrivingEventRepository>();
 
+builder.Services.AddScoped<
+    IDashboardKpiRepository,
+    DashboardKpiRepository>();
+
 
 // Services
 builder.Services.AddScoped<
