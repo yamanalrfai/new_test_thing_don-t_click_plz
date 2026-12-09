@@ -19,5 +19,9 @@ namespace SafeDrive.Core.Service
         Task<List<DriverScoreHistoryDto>> GetDriverWeeklyScoreHistoryAsync(
             int driverId,
             int weeks = 8);
+
+        Task<List<EventsByTypeDto>> GetDriverEventsByTypeAsync(
+            int driverId,
+            int days = 30);
     }
 }

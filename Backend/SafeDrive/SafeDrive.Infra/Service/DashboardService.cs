@@ -1,6 +1,5 @@
 using SafeDrive.Core.DTOs.Dashboard;
 using SafeDrive.Core.DTOs.Scoring;
-using SafeDrive.Core.Enums;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
 using SafeDrive.Infra.Queries;
@@ -12,8 +11,6 @@ public class DashboardService(
     IDrivingEventRepository drivingEventRepository,
     TimeProvider? timeProvider = null) : IDashboardService
 {
-    private const int DefaultEventDays = 30;
-
     private DateTime UtcNow => (timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime;
 
     public Task<AdminDashboardDto> GetAdminDashboardAsync()
@@ -65,30 +62,30 @@ public class DashboardService(
 
     public async Task<List<EventsByTypeDto>> GetEventsByTypeAsync()
     {
-        var toUtc = ToUtc(UtcNow);
-        var fromUtc = toUtc.AddDays(-DefaultEventDays);
+        var (fromUtc, toUtc) = EventsByTypeQuery.ResolveDateRange(UtcNow);
 
-        var events = await drivingEventRepository.GetByDateRangeAsync(fromUtc, toUtc);
+        var events = await drivingEventRepository.GetByFilterAsync(
+            fromUtc,
+            toUtc,
+            includeDismissed: false);
 
-        var countsByType = events
-            .Where(e =>
-                e.ReviewStatus != EventReviewStatus.Dismissed &&
-                ToUtc(e.OccurredAt) >= fromUtc &&
-                ToUtc(e.OccurredAt) <= toUtc)
-            .GroupBy(e => e.Type)
-            .ToDictionary(g => g.Key, g => g.Count());
-
-        return Enum.GetValues<EventType>()
-            .Select(type => new EventsByTypeDto(type, countsByType.GetValueOrDefault(type, 0)))
-            .OrderByDescending(dto => dto.Count)
-            .ThenBy(dto => dto.EventType)
-            .ToList();
+        return EventsByTypeQuery.Aggregate(events, fromUtc, toUtc);
     }
 
-    private static DateTime ToUtc(DateTime value) => value.Kind switch
+    public async Task<List<EventsByTypeDto>> GetDriverEventsByTypeAsync(
+        int driverId,
+        int days = EventsByTypeQuery.DefaultDays)
     {
-        DateTimeKind.Utc => value,
-        DateTimeKind.Local => value.ToUniversalTime(),
-        _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
-    };
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(driverId);
+
+        var (fromUtc, toUtc) = EventsByTypeQuery.ResolveDateRange(UtcNow, days);
+
+        var events = await drivingEventRepository.GetByFilterAsync(
+            fromUtc,
+            toUtc,
+            driverId: driverId,
+            includeDismissed: false);
+
+        return EventsByTypeQuery.Aggregate(events, fromUtc, toUtc, driverId: driverId);
+    }
 }
