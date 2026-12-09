@@ -202,6 +202,8 @@ builder.Services.AddSwaggerGen(options =>
 
 
 // Scoring and Dashboard
+builder.Services.AddSingleton(TimeProvider.System);
+
 builder.Services.AddScoped<
     IScoringService,
     ScoringService>();
