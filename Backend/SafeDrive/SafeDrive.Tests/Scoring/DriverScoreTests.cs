@@ -15,6 +15,7 @@ public class DriverScoreTests
 {
     private readonly Mock<ITripRepository> _tripRepo = new();
     private readonly Mock<IDrivingEventRepository> _drivingEventsRepo = new();
+    private readonly Mock<IUserRepository> _userRepo = new();
     private ScoringService CreateService(params Trip[] trips)
     {
         _tripRepo.Setup(r => r.GetCompletedTripsForDriverAsync(
@@ -23,7 +24,8 @@ public class DriverScoreTests
 
         return new ScoringService(
      _tripRepo.Object,
-     _drivingEventsRepo.Object);
+     _drivingEventsRepo.Object,
+     _userRepo.Object);
     }
 
     [Fact]
@@ -125,6 +127,40 @@ public class DriverScoreTests
                     from >= before.AddDays(-30) && from <= after.AddDays(-30)),
                 It.Is<DateTime>(to =>
                     to >= before && to <= after)),
+            Times.Once);
+    }
+
+    [Theory]
+    [InlineData(80, RiskLevel.Low)]
+    [InlineData(79.99, RiskLevel.Medium)]
+    [InlineData(60, RiskLevel.Medium)]
+    [InlineData(59.99, RiskLevel.High)]
+    public async Task RecalculateDriver_AssignsRiskLevelAtBoundaries(
+        decimal score,
+        RiskLevel expectedRiskLevel)
+    {
+        var service = CreateService(CreateTrip(score, 10m, 1));
+
+        await service.RecalculateDriverAsync(7);
+
+        _userRepo.Verify(r => r.UpdateScoreAndRiskLevelAsync(
+                7,
+                score,
+                expectedRiskLevel),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task RecalculateDriver_WithNoRecentTripsAssignsNoData()
+    {
+        var service = CreateService();
+
+        await service.RecalculateDriverAsync(7);
+
+        _userRepo.Verify(r => r.UpdateScoreAndRiskLevelAsync(
+                7,
+                null,
+                RiskLevel.NoData),
             Times.Once);
     }
 

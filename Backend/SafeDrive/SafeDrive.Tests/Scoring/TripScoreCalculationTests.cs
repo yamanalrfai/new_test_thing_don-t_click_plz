@@ -26,7 +26,8 @@ public sealed class TripScoreCalculationTests : IDisposable
         context.Database.EnsureCreated();
         service = new ScoringService(
     new TripRepository(context),
-    new DrivingEventRepository(context));
+    new DrivingEventRepository(context),
+    new UserRepository(context));
     }
 
     [Fact]

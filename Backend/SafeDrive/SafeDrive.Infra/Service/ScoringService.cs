@@ -9,7 +9,8 @@ namespace SafeDrive.Infra.Service
 {
     public class ScoringService(
         ITripRepository tripRepo,
-        IDrivingEventRepository drivingEventsRepo) : IScoringService
+        IDrivingEventRepository drivingEventsRepo,
+        IUserRepository userRepo) : IScoringService
     {
         public async Task<decimal?> CalculateDriverScoreAsync(int driverId)
         {
@@ -71,14 +72,26 @@ namespace SafeDrive.Infra.Service
             throw new NotImplementedException();
         }
 
-        public Task RecalculateDriverAsync(int driverId)
+        public async Task RecalculateDriverAsync(int driverId)
         {
-            throw new NotImplementedException();
+            var score = await CalculateDriverScoreAsync(driverId);
+            var riskLevel = score is null
+                ? RiskLevel.NoData
+                : score >= 80m
+                    ? RiskLevel.Low
+                    : score >= 60m
+                        ? RiskLevel.Medium
+                        : RiskLevel.High;
+
+            await userRepo.UpdateScoreAndRiskLevelAsync(driverId, score, riskLevel);
         }
 
-        public Task RecalculateTripAndDriverAsync(int tripId)
+        public async Task RecalculateTripAndDriverAsync(int tripId)
         {
-            throw new NotImplementedException();
+            var trip = await tripRepo.GetByIdWithDriverAsync(tripId)
+                ?? throw new NotFoundException($"A trip with id: {tripId} was not found.");
+
+            await RecalculateDriverAsync(trip.DriverId);
         }
     }
 

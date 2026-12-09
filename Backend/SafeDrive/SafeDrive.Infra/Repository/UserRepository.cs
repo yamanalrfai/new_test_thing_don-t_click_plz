@@ -2,6 +2,7 @@
 using SafeDrive.Core.DTOs.Common;
 using SafeDrive.Core.DTOs.User;
 using SafeDrive.Core.Entities.User;
+using SafeDrive.Core.Enums;
 using SafeDrive.Core.Enums.User;
 using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Repository;
@@ -60,6 +61,17 @@ namespace SafeDrive.Infra.Repository
             user.MustChangePassword = false;
 
             
+            await db.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> UpdateScoreAndRiskLevelAsync(int userId, decimal? score, RiskLevel riskLevel)
+        {
+            var targetUser = await db.Users.FirstOrDefaultAsync(u => u.Id == userId)
+                ?? throw new NotFoundException("User ID not found");
+
+            targetUser.CurrentScore = score;
+            targetUser.RiskLevel = riskLevel;
             await db.SaveChangesAsync();
             return true;
         }
