@@ -4,6 +4,7 @@ using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
 using SafeDrive.Core.Repository;
 using SafeDrive.Infra.Data;
+using SafeDrive.Infra.Queries;
 
 namespace SafeDrive.Infra.Repository;
 
@@ -74,6 +75,26 @@ public class DrivingEventRepository(AppDbContext db)
             .Where(e =>
                 e.OccurredAt >= from &&
                 e.OccurredAt <= to)
+            .OrderByDescending(e => e.OccurredAt)
+            .ThenBy(e => e.Id)
+            .ToListAsync();
+    }
+
+    public Task<List<DrivingEvent>> GetByFilterAsync(
+        DateTime fromDate,
+        DateTime toDate,
+        int? driverId = null,
+        SeverityLevel? severity = null,
+        bool includeDismissed = false)
+    {
+        return EventsByTypeQuery
+            .ApplyFilter(
+                WithTrip().AsNoTracking(),
+                fromDate,
+                toDate,
+                driverId,
+                severity,
+                includeDismissed)
             .OrderByDescending(e => e.OccurredAt)
             .ThenBy(e => e.Id)
             .ToListAsync();
