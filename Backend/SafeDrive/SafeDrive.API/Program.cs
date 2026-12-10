@@ -1,9 +1,13 @@
 using FluentValidation;
-using Microsoft.OpenApi;
+using Hangfire;
+using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+using SafeDrive.API.Jobs;
+using SafeDrive.API.Middleware;
 using SafeDrive.Core.DTOs.Auth;
 using SafeDrive.Core.DTOs.User;
 using SafeDrive.Core.Repository;
@@ -18,7 +22,6 @@ using SafeDrive.Infra.Service;
 using SafeDrive.Infra.Storage;
 //using SafeDrive.API.Hubs;
 using System.Text;
-using SafeDrive.API.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +29,21 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString(
             "DefaultConnection")));
+
+
+var hangfireConnection =
+    builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException(
+        "DefaultConnection is missing.");
+
+builder.Services.AddHangfire(config => config
+    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+    .UseSimpleAssemblyNameTypeSerializer()
+    .UseRecommendedSerializerSettings()
+    .UsePostgreSqlStorage(options =>
+        options.UseNpgsqlConnection(hangfireConnection)));
+
+builder.Services.AddHangfireServer();
 
 
 builder.Services.AddValidatorsFromAssemblyContaining<
@@ -68,6 +86,15 @@ builder.Services.AddScoped<
     IDrivingEventRepository,
     DrivingEventRepository>();
 
+builder.Services.AddScoped<
+    IDashboardKpiRepository,
+    DashboardKpiRepository>();
+
+builder.Services.AddScoped<
+    IWeeklyScorecardRepository,
+    WeeklyScorecardRepository>();
+
+
 
 // Services
 builder.Services.AddScoped<
@@ -99,6 +126,12 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IScoreRuleService,
     ScoreRuleService>();
+
+builder.Services.AddScoped<
+    IWeeklyScorecardService,
+    WeeklyScorecardService>();
+
+builder.Services.AddScoped<WeeklyScorecardJob>();
 
 
 builder.Services.AddSingleton<IImageService>(
@@ -175,7 +208,14 @@ builder.Services
     });
 
 
-builder.Services.AddAuthorization();
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("HangfireAdmin", policy =>
+        policy.RequireAuthenticatedUser()
+              .RequireRole("Admin"));
+});
+
 
 builder.Services.AddSwaggerGen(options =>
 {
@@ -243,8 +283,42 @@ app.UseAuthentication();
 
 app.UseAuthorization();
 
-app.MapControllers();
-//app.MapHub<SafetyHub>("/hubs/safety");
 
+app.MapControllers();
+
+app.MapHangfireDashboardWithAuthorizationPolicy(
+    "HangfireAdmin");
+
+// Weekly Scorecard Scheduling
+var recurringJobs =
+    app.Services.GetRequiredService<IRecurringJobManager>();
+
+const string weeklyScorecardJobId = "weekly-scorecards";
+
+var enableWeeklyScorecards =
+    app.Configuration.GetValue<bool>(
+        "BackgroundJobs:EnableWeeklyScorecards");
+
+if (enableWeeklyScorecards)
+{
+    var jordanTimeZone =
+        TimeZoneInfo.FindSystemTimeZoneById(
+            "Asia/Amman");
+
+    recurringJobs.AddOrUpdate<WeeklyScorecardJob>(
+        weeklyScorecardJobId,
+        job => job.ExecuteAsync(),
+        Cron.Weekly(DayOfWeek.Sunday, 8),
+        new RecurringJobOptions
+        {
+            TimeZone = jordanTimeZone
+        });
+}
+else
+{
+    recurringJobs.RemoveIfExists(
+        weeklyScorecardJobId);
+}
 
 app.Run();
+

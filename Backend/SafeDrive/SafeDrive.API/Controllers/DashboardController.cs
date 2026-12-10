@@ -2,9 +2,12 @@ using System.Security.Claims;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+<<<<<<< HEAD
+=======
 using SafeDrive.Core.DTOs.Dashboard;
 using SafeDrive.Core.DTOs.Scoring;
 using SafeDrive.Core.Entities.User;
+>>>>>>> origin/main
 using SafeDrive.Core.Service;
 
 namespace SafeDrive.API.Controllers;
@@ -18,9 +21,43 @@ public class DashboardController(
     IValidator<EventsByTypeFilterDto> eventsByTypeValidator,
     IValidator<DriverWeeklyHistoryFilterDto> driverWeeklyHistoryValidator) : ControllerBase
 {
+<<<<<<< HEAD
+    [ApiController]
+    [Route("api/dashboard")]
+    [Authorize]
+    public class DashboardController(IDashboardService _dashboardService) : ControllerBase
+    {
+        // FR-25: Admin KPIs
+        [HttpGet("admin/kpis")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> GetAdminDashboardKpis()
+        {
+            var result =
+                await _dashboardService.GetDashboardKpisAsync();
+
+            return Ok(result);
+        }
+
+        // FR-25: Safety Manager KPIs
+        [HttpGet("safety-manager/kpis")]
+        [Authorize(Roles = "SafetyManager")]
+        public async Task<IActionResult> GetSafetyManagerDashboardKpis()
+        {
+            var result =
+                await _dashboardService.GetDashboardKpisAsync();
+
+            return Ok(result);
+        }
+
+
+        [HttpGet("admin")]
+        [Authorize(Roles = "Admin")]
+        public Task<IActionResult> GetAdminDashboard()
+=======
     [HttpGet("admin")]
     [Authorize(Roles = UserRoles.Admin)]
     public Task<IActionResult> GetAdminDashboard()
+>>>>>>> origin/main
         => throw new NotImplementedException();
 
     [HttpGet("safety-manager")]
