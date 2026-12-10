@@ -129,7 +129,7 @@ builder.Services.AddScoped<
 
 // SignalR
 builder.Services.AddSignalR();
-//builder.Services.AddScoped<ILiveEventNotifierRepository, SignalRLiveEventNotifier>();
+//builder.Services.AddScoped<IDrivingEventPublisher, SignalRLiveEventNotifier>();
 // Authentication
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
