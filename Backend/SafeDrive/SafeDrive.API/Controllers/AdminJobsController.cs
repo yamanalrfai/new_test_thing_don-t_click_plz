@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using Hangfire;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SafeDrive.API.Jobs;
 
 namespace SafeDrive.API.Controllers
 {
@@ -12,9 +14,33 @@ namespace SafeDrive.API.Controllers
         public Task<IActionResult> RecalculateScores()
        => throw new NotImplementedException();
 
+
         [HttpPost("weekly-scorecards")]
-        public Task<IActionResult> WeeklyScorecards()
-            => throw new NotImplementedException();
+        public IActionResult WeeklyScorecards(
+            [FromServices] IBackgroundJobClient backgroundJobs,
+            [FromServices] IConfiguration configuration)
+        {
+            var enabled = configuration.GetValue<bool>(
+                "BackgroundJobs:EnableWeeklyScorecards", false);
+
+            if (!enabled)
+            {
+                return Conflict(new
+                {
+                    Message = "Weekly scorecard delivery is not enabled yet."
+                });
+            }
+
+            var jobId = backgroundJobs.Enqueue<WeeklyScorecardJob>(
+                job => job.ExecuteAsync());
+
+            return Accepted(new
+            {
+                JobId = jobId,
+                Message = "Weekly scorecard job queued successfully."
+            });
+        }
+
 
         [HttpPost("flag-high-risk")]
         public Task<IActionResult> FlagHighRisk()
