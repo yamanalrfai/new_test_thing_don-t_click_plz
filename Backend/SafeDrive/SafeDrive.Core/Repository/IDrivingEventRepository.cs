@@ -12,6 +12,12 @@ public interface IDrivingEventRepository
     Task<List<DrivingEvent>> GetByDriverIdAsync(int driverId);
     Task<List<DrivingEvent>> GetByReviewStatusAsync(EventReviewStatus status);
     Task<List<DrivingEvent>> GetByDateRangeAsync(DateTime fromDate, DateTime toDate);
+    Task<List<DrivingEvent>> GetByFilterAsync(
+        DateTime fromDate,
+        DateTime toDate,
+        int? driverId = null,
+        SeverityLevel? severity = null,
+        bool includeDismissed = false);
     Task<DrivingEvent> CreateAsync(DrivingEvent drivingEvent);
     Task<List<DrivingEvent>> GetDisputedEventsAsync();
     Task UpdateAsync(DrivingEvent drivingEvent);
