@@ -1,8 +1,10 @@
+using System.Security.Claims;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SafeDrive.Core.DTOs.Dashboard;
 using SafeDrive.Core.DTOs.Scoring;
+using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Service;
 
 namespace SafeDrive.API.Controllers;
@@ -17,25 +19,26 @@ public class DashboardController(
     IValidator<DriverWeeklyHistoryFilterDto> driverWeeklyHistoryValidator) : ControllerBase
 {
     [HttpGet("admin")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = UserRoles.Admin)]
     public Task<IActionResult> GetAdminDashboard()
         => throw new NotImplementedException();
 
     [HttpGet("safety-manager")]
-    [Authorize(Roles = "SafetyManager")]
+    [Authorize(Roles = UserRoles.SafetyManger)]
     public Task<IActionResult> GetSafetyManagerDashboard()
         => throw new NotImplementedException();
 
     [HttpGet("driver")]
-    [Authorize(Roles = "Driver")]
+    [Authorize(Roles = UserRoles.Driver)]
     public Task<IActionResult> GetDriverDashboard()
         => throw new NotImplementedException();
 
     /// <summary>
     /// Gets fleet average score per week (default: last 8 weeks).
+    /// Admin and Safety Manager only.
     /// </summary>
     [HttpGet("fleet-score-history")]
-    [Authorize(Roles = "SafetyManager,Admin")]
+    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.SafetyManger)]
     public async Task<ActionResult<List<FleetScoreHistoryDto>>> GetFleetScoreHistory(
         [FromQuery] FleetScoreHistoryFilterDto? filter = null)
     {
@@ -52,9 +55,10 @@ public class DashboardController(
 
     /// <summary>
     /// Gets driving event counts grouped by type (default: last 30 days, excluding dismissed events).
+    /// Admin and Safety Manager only.
     /// </summary>
     [HttpGet("events-by-type")]
-    [Authorize(Roles = "SafetyManager,Admin")]
+    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.SafetyManger)]
     public async Task<ActionResult<List<EventsByTypeDto>>> GetEventsByType(
         [FromQuery] EventsByTypeFilterDto? filter = null)
     {
@@ -71,9 +75,10 @@ public class DashboardController(
 
     /// <summary>
     /// Gets weekly score history for a specific driver (default: last 8 weeks).
+    /// Admin and Safety Manager can query any driver; Drivers can only query their own history.
     /// </summary>
     [HttpGet("drivers/{driverId:int}/weekly-score-history")]
-    [Authorize(Roles = "SafetyManager,Admin")]
+    [Authorize(Roles = UserRoles.Admin + "," + UserRoles.SafetyManger + "," + UserRoles.Driver)]
     public async Task<ActionResult<List<DriverScoreHistoryDto>>> GetDriverWeeklyScoreHistory(
         int driverId,
         [FromQuery] DriverWeeklyHistoryFilterDto? filter = null)
@@ -92,8 +97,30 @@ public class DashboardController(
 
         var result = await dashboardService.GetDriverWeeklyScoreHistoryAsync(
             driverId,
+            GetCurrentUserId(),
+            GetCurrentUserRole(),
             effectiveFilter);
 
         return Ok(result);
+    }
+
+    private int GetCurrentUserId()
+    {
+        var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                    ?? User.FindFirst("sub")?.Value
+                    ?? User.FindFirst("id")?.Value;
+
+        if (int.TryParse(claim, out var id))
+            return id;
+
+        throw new UnauthorizedAccessException(
+            "User identifier is missing or invalid in token.");
+    }
+
+    private string GetCurrentUserRole()
+    {
+        return User.FindFirst(ClaimTypes.Role)?.Value
+               ?? User.FindFirst("role")?.Value
+               ?? string.Empty;
     }
 }

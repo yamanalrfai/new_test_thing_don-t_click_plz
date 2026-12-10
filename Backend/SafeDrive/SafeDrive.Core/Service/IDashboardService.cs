@@ -26,6 +26,12 @@ namespace SafeDrive.Core.Service
             int driverId,
             DriverWeeklyHistoryFilterDto? filter = null);
 
+        Task<List<DriverScoreHistoryDto>> GetDriverWeeklyScoreHistoryAsync(
+            int driverId,
+            int currentUserId,
+            string currentUserRole,
+            DriverWeeklyHistoryFilterDto? filter = null);
+
         Task<List<EventsByTypeDto>> GetDriverEventsByTypeAsync(
             int driverId,
             int days = 30);

@@ -1,5 +1,7 @@
 using SafeDrive.Core.DTOs.Dashboard;
 using SafeDrive.Core.DTOs.Scoring;
+using SafeDrive.Core.Entities.User;
+using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
 using SafeDrive.Infra.Queries;
@@ -78,6 +80,20 @@ public class DashboardService(
             driverId);
     }
 
+    public Task<List<DriverScoreHistoryDto>> GetDriverWeeklyScoreHistoryAsync(
+        int driverId,
+        int currentUserId,
+        string currentUserRole,
+        DriverWeeklyHistoryFilterDto? filter = null)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(driverId);
+
+        if (!IsManagerRole(currentUserRole) && currentUserId != driverId)
+            throw new ForbiddenException("You can only view your own weekly score history.");
+
+        return GetDriverWeeklyScoreHistoryAsync(driverId, filter);
+    }
+
     public Task<List<EventsByTypeDto>> GetEventsByTypeAsync()
     {
         return GetEventsByTypeAsync(new EventsByTypeFilterDto());
@@ -123,4 +139,8 @@ public class DashboardService(
             Days: days,
             DriverId: driverId));
     }
+
+    private static bool IsManagerRole(string? role) =>
+        string.Equals(role, UserRoles.Admin, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(role, UserRoles.SafetyManger, StringComparison.OrdinalIgnoreCase);
 }
