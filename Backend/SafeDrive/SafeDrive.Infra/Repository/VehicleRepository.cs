@@ -11,7 +11,7 @@ namespace SafeDrive.Infra.Repository;
 public class VehicleRepository(AppDbContext db) : IVehicleRepository
 {
 
-    public async Task<PagedResultDto<VehicleResponseDto>> GetPagedAsync(
+    public async Task<PagedResultDto<Vehicle>> GetPagedAsync(
         VehicleFilterDto filter)
     {
         var query = db.Vehicles.AsNoTracking().AsQueryable();
@@ -65,19 +65,11 @@ public class VehicleRepository(AppDbContext db) : IVehicleRepository
 
         // Pagination
         var items = await query
-            .Skip((filter.PageNumber - 1) * filter.PageSize)
-            .Take(filter.PageSize)
-            .Select(v => new VehicleResponseDto(
-                v.Id,
-                v.PlateNumber,
-                v.Model,
-                v.Type,
-                v.Year,
-                v.PhotoUrl,
-                v.IsActive))
-            .ToListAsync();
+              .Skip((filter.PageNumber - 1) * filter.PageSize)
+              .Take(filter.PageSize)
+              .ToListAsync();
 
-        return new PagedResultDto<VehicleResponseDto>(
+        return new PagedResultDto<Vehicle>(
             items,
             totalCount,
             filter.PageNumber,

@@ -51,12 +51,10 @@ public class AuthController(
     [Consumes("multipart/form-data")]
     public async Task<IActionResult> UploadProfileImage(IFormFile file)
     {
-        // Require a valid authenticated user before accepting an upload.
-        _ = GetCurrentUserId();
-        if (file is null || file.Length == 0)
-            return BadRequest(new { message = "Please select an image." });
         await using var stream = file.OpenReadStream();
-        var imageUrl = await images.SaveUserImageAsync(stream, file.FileName, file.Length);
+        var imageUrl = await userService.UploadProfileImageAsync(
+             GetCurrentUserId(),
+             new UploadUserImageDto(stream, file?.FileName, file?.Length ?? 0));
         return Ok(new { imageUrl });
     }
 

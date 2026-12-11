@@ -91,6 +91,7 @@ namespace SafeDrive.Infra.Service
             var trip = await tripRepo.GetByIdWithDriverAsync(tripId)
                 ?? throw new NotFoundException($"A trip with id: {tripId} was not found.");
 
+            await CalculateTripScoreAsync(tripId);
             await RecalculateDriverAsync(trip.DriverId);
         }
     }

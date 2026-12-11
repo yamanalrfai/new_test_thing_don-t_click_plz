@@ -14,22 +14,13 @@ namespace SafeDrive.API.Controllers;
 [Route("api/[controller]")]
 [Authorize]
 public class TripsController(
-    ITripService tripService,
-    IScoringService scoreService,
-    IValidator<StartTripDto> startValidator,
-    IValidator<EndTripDto> endValidator,
-    IValidator<TripFilterDto> filterValidator) : ControllerBase
+    ITripService tripService) : ControllerBase
 {
     [HttpPost("start")]
     [Authorize(Roles = UserRoles.Driver)]
     public async Task<ActionResult<TripResponseDto>> StartTrip(
         [FromBody] StartTripDto dto)
     {
-        var validation = await startValidator.ValidateAsync(dto);
-
-        if (!validation.IsValid)
-            return ValidationProblem(
-                new ValidationProblemDetails(validation.ToDictionary()));
 
         var result = await tripService.StartTripAsync(
             GetCurrentUserId(), dto);
@@ -40,17 +31,13 @@ public class TripsController(
             result);
     }
 
+
     [HttpPost("{id:int}/end")]
     [Authorize(Roles = UserRoles.Driver)]
     public async Task<ActionResult<TripResponseDto>> EndTrip(
         int id,
         [FromBody] EndTripDto dto)
     {
-        var validation = await endValidator.ValidateAsync(dto);
-
-        if (!validation.IsValid)
-            return ValidationProblem(
-                new ValidationProblemDetails(validation.ToDictionary()));
 
         var result = await tripService.EndTripAsync(
             id,
@@ -65,11 +52,6 @@ public class TripsController(
     public async Task<ActionResult<PagedResultDto<TripResponseDto>>> GetAllTrips(
         [FromQuery] TripFilterDto filter)
     {
-        var validation = await filterValidator.ValidateAsync(filter);
-
-        if (!validation.IsValid)
-            return ValidationProblem(
-                new ValidationProblemDetails(validation.ToDictionary()));
 
         var result = await tripService.GetTripsAsync(
             filter,
@@ -84,23 +66,10 @@ public class TripsController(
     public async Task<ActionResult<PagedResultDto<TripResponseDto>>> GetMyTrips(
         [FromQuery] TripFilterDto filter)
     {
-        var validation = await filterValidator.ValidateAsync(filter);
-
-        if (!validation.IsValid)
-            return ValidationProblem(
-                new ValidationProblemDetails(validation.ToDictionary()));
-
-        var driverId = GetCurrentUserId();
-
-        var effectiveFilter = filter with
-        {
-            DriverId = driverId
-        };
-
         var result = await tripService.GetTripsAsync(
-            effectiveFilter,
-            driverId,
-            UserRoles.Driver);
+                 filter,
+                 GetCurrentUserId(),
+                 UserRoles.Driver);
 
         return Ok(result);
     }
@@ -135,14 +104,9 @@ public class TripsController(
     public async Task<ActionResult<decimal>> CalculateTripScoreAsync(
         [FromRoute] int tripId)
     {
-        if (tripId < 1)
-            throw new ArgumentOutOfRangeException(
-                nameof(tripId),
-                "Enter valid number");
-
-        var tripScore = await scoreService.CalculateTripScoreAsync(tripId);
-
-        return Ok(tripScore);
+        var trip = await tripService.GetTripDetailsAsync(
+            tripId, GetCurrentUserId(), GetCurrentUserRole());
+        return Ok(trip.Score);
     }
 
     private int GetCurrentUserId()

@@ -14,7 +14,8 @@ namespace SafeDrive.Core.DTOs.User
         string role,
         string status,
         string? LicenceNumber,
-        DateTime? JoinedAt
+        DateTime? JoinedAtو,
+        bool MustChangePassword = false
 
         );
 
@@ -57,4 +58,8 @@ namespace SafeDrive.Core.DTOs.User
         string role
         );
 
+    public record UploadUserImageDto
+        (Stream? Content, 
+        string? FileName, 
+        long Length);
 }

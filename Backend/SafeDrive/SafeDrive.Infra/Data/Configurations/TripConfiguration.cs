@@ -16,6 +16,10 @@ public class TripConfiguration : IEntityTypeConfiguration<Trip>
                .HasMaxLength(20)
                .IsRequired();
 
+        builder.HasIndex(t => t.DriverId)
+              .IsUnique()
+              .HasFilter("\"Status\" = 'InProgress'");
+
         builder.HasOne(t => t.Driver)
                .WithMany()
                .HasForeignKey(t => t.DriverId)

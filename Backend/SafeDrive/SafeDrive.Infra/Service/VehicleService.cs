@@ -6,6 +6,7 @@ using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
 using SafeDrive.Core.Storage;
+using System.Transactions;
 
 namespace SafeDrive.Infra.Service;
 
@@ -20,7 +21,10 @@ public class VehicleService(IVehicleRepository vehicleRepo,
     {
         await filterValidator.ValidateAndThrowAsync(filter);
 
-        return await vehicleRepo.GetPagedAsync(filter);
+        var page = await vehicleRepo.GetPagedAsync(filter);
+        return new PagedResultDto<VehicleResponseDto>(
+            page.Items.Select(vehicle => vehicle.ToDto()).ToList(),
+            page.TotalCount, page.PageNumber, page.PageSize);
     }
 
     public async Task<VehicleResponseDto> GetVehicleByIdAsync(int id)
@@ -82,12 +86,17 @@ public class VehicleService(IVehicleRepository vehicleRepo,
 
         var previousPhotoUrl = vehicle.PhotoUrl;
 
-        var newPhotoUrl = await imageService.SaveVehicleImageAsync(
-            dto.Content!, dto.FileName!, dto.Length);
+        var newPhotoUrl = imageService.CreateVehicleImageUrl(dto.FileName!);
 
-        vehicle.PhotoUrl = newPhotoUrl;
-
-        await vehicleRepo.UpdateAsync(vehicle);
+        // The Database update runs first; the file is written before SQL commit.
+        using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+        {
+            vehicle.PhotoUrl = newPhotoUrl;
+            await vehicleRepo.UpdateAsync(vehicle);
+            await imageService.SaveVehicleImageAtUrlAsync(
+                dto.Content!, newPhotoUrl, dto.Length);
+            transaction.Complete();
+        }
 
         if (!string.IsNullOrEmpty(previousPhotoUrl) &&
             previousPhotoUrl.StartsWith(

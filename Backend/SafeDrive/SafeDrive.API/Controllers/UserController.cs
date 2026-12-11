@@ -16,8 +16,7 @@ namespace SafeDrive.API.Controllers;
 [Route("api/users")]
 [Authorize]
 public class UserController(
-    IUserService userService,
-    IImageService images) : ControllerBase
+    IUserService userService) : ControllerBase
 {
     /// <summary>
     /// Creates a new user account (Admin only).
@@ -91,14 +90,8 @@ public class UserController(
     public async Task<ActionResult<UserResponseDto>> ChangeRole(
         int id,
         [FromBody] ChangeUserRoleDto dto)
-    {
-        if (id != dto.userId)
-            return BadRequest(new
-            {
-                message = "User ID mismatch."
-            });
-
-        var updated = await userService.ChangUserRole( id, dto.role);
+    { 
+        var updated = await userService.ChangeUserRoleRequestAsync( id, dto);
 
         return Ok(updated);
     }
@@ -111,13 +104,8 @@ public class UserController(
     public async Task<ActionResult<UserResponseDto>> DeactivateUser(
         int id)
     {
-        if (id == GetCurrentUserId())
-            return BadRequest(new
-            {
-                message = "You cannot deactivate your own account."
-            });
 
-        var updated = await userService.ChangeUserStatus(id, (int)UserStatus.Deactive);
+        var updated = await userService.DeactivateUserAsync(id, GetCurrentUserId());
 
         return Ok(updated);
     }
@@ -144,18 +132,9 @@ public class UserController(
     public async Task<IActionResult> UploadImage(
         IFormFile file)
     {
-        if (file is null || file.Length == 0)
-            return BadRequest(new
-            {
-                message = "Please select an image."
-            });
-
-        await using var stream = file.OpenReadStream();
-
-        var url = await images.SaveUserImageAsync(
-            stream,
-            file.FileName,
-            file.Length);
+        await using var stream = file?.OpenReadStream();
+        var url = await userService.UploadUserImageAsync(new UploadUserImageDto(
+            stream, file?.FileName, file?.Length ?? 0));
 
         return Ok(new { imageUrl = url });
     }

@@ -18,18 +18,14 @@ namespace SafeDrive.Infra.Service;
 public class AuthService(
     IUserRepository userRepo,
     IPasswordHasher passwordHasher,
-    ITokenService tokenService, IValidator<ChangePasswordDto> validator) : IAuthService
+    ITokenService tokenService, IValidator<ChangePasswordDto> validator,
+    IValidator<LogonRequestDto>? loginValidator = null) : IAuthService
 {
 
     public async Task<LoginResponseDto> loginAsync(LogonRequestDto dto)
     {
-        if (dto is null ||
-            string.IsNullOrWhiteSpace(dto.email) ||
-            string.IsNullOrWhiteSpace(dto.password))
-        {
-            throw new UnauthorizedAccessException(
-                "Invalid email or password.");
-        }
+        ArgumentNullException.ThrowIfNull(dto);
+        await (loginValidator ?? new LogonRequestDtoValidator()).ValidateAndThrowAsync(dto);
 
         var email = dto.email.Trim();
 
@@ -99,6 +95,7 @@ public class AuthService(
         }
 
         var newHash = passwordHasher.Hash(dto.NewPassword);
+        user.MustChangePassword = false;
 
         var updated = await userRepo.ChangePasswordAsync(
             userId, newHash);
@@ -108,6 +105,20 @@ public class AuthService(
             throw new InvalidOperationException(
                 "Failed to change password.");
         }
+    }
+
+    // The API middleware only identifies the request. All account rules remain here.
+    public async Task EnsureAuthenticatedAccessAsync(int userId, bool isPasswordChangeRequest)
+    {
+        var user = await userRepo.GetUserByIdAsync(userId)
+            ?? throw new UnauthorizedAccessException("Invalid authenticated account.");
+
+        if (!user.IsActive || user.Status != UserStatus.Active)
+            throw new UnauthorizedAccessException("Account is deactivated.");
+
+        if (user.MustChangePassword && !isPasswordChangeRequest)
+            throw new SafeDrive.Core.Exceptions.ForbiddenException(
+                "Change your temporary password before using SafeDrive.");
     }
 
 

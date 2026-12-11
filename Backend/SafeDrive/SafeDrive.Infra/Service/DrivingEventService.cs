@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using FluentValidation;
+using Microsoft.Extensions.Logging;
 using SafeDrive.Core.DTOs.DrivingEvents;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Entities.User;
@@ -7,6 +8,7 @@ using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
+using SafeDrive.Core.Validators;
 
 namespace SafeDrive.Infra.Service;
 
@@ -17,13 +19,20 @@ public class DrivingEventService(
     INotificationService notificationService,
     IUserRepository userRepo,
     IDrivingEventPublisher publisher,
-    ILogger<DrivingEventService> logger) : IDrivingEventService
+    ILogger<DrivingEventService> logger,
+    IValidator<CreateDrivingEventDto>? eventValidator = null) : IDrivingEventService
 {
     private static readonly TimeSpan ClockTolerance = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan DisputeWindow = TimeSpan.FromDays(7);
 
     public async Task<DrivingEventResponseDto> CreateAsync(int tripId, int driverId, CreateDrivingEventDto dto)
     {
+
+        if (tripId <= 0)
+            throw new FluentValidation.ValidationException("Trip ID must be greater than zero.");
+        ArgumentNullException.ThrowIfNull(dto);
+        await (eventValidator ?? new CreateDrivingEventDtoValidator()).ValidateAndThrowAsync(dto);
+
         var trip = await tripRepo.GetByIdWithDriverAsync(tripId)
             ?? throw new NotFoundException($"Trip {tripId} was not found.");
 
@@ -51,14 +60,7 @@ public class DrivingEventService(
 
         var response = saved.ToResponseDto(trip);
 
-        try
-        {
-            await publisher.PublishNewEventAsync(response);
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "Failed to publish driving event {EventId} to live monitoring.", saved.Id);
-        }
+        await publisher.PublishNewEventAsync(response);
 
         return response;
     }
@@ -155,15 +157,7 @@ public class DrivingEventService(
 
         StampReview(ev, EventReviewStatus.Dismissed, managerId, dto.Note.Trim());
         await eventRepo.UpdateAsync(ev);
-
-        try
-        {
-            await scoringService.RecalculateTripAndDriverAsync(ev.TripId);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Score recalculation failed after dismissing event {EventId}.", ev.Id);
-        }
+        await scoringService.RecalculateTripAndDriverAsync(ev.TripId);
 
         await NotifyDriverAsync(ev, "Dispute dismissed",
             $"Your dispute on event #{ev.Id} was accepted: the event was removed from your score.");
@@ -198,28 +192,14 @@ public class DrivingEventService(
 
     private async Task NotifyDriverAsync(DrivingEvent ev, string title, string message)
     {
-        try
-        {
-            await notificationService.CreateAsync(ev.Trip.DriverId, title, message, $"/events/{ev.Id}");
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "Failed to notify driver {DriverId} about event {EventId}.", ev.Trip.DriverId, ev.Id);
-        }
+        await notificationService.CreateAsync(ev.Trip.DriverId, title, message, $"/events/{ev.Id}");
     }
 
     private async Task NotifySafetyManagersAsync(string title, string message, int eventId)
     {
-        try
-        {
-            var managers = await userRepo.GetUsersByRoleAsync(UserRoles.SafetyManger);
-            foreach (var manager in managers)
-                await notificationService.CreateAsync(manager.Id, title, message, $"/events/{eventId}");
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "Failed to notify safety managers about event {EventId}.", eventId);
-        }
+        var managers = await userRepo.GetUsersByRoleAsync(UserRoles.SafetyManger);
+        foreach (var manager in managers.Where(manager => manager.IsActive))
+            await notificationService.CreateAsync(manager.Id, title, message, $"/events/{eventId}");
     }
 
     private static DateTime ToUtc(DateTime value) => value.Kind switch

@@ -29,10 +29,11 @@ namespace SafeDrive.Core.Repository
 
         Task<bool> ChangeUserStatus(int UserID , bool newStatus);
         Task<bool> IsEmailExist(string email ,int? excludeId = null);
+        Task<bool> IsLicenceNumberExistAsync(string licenceNumber);
         Task<List<User>> GetUsersByRoleAsync (int roleId);
         Task<List<User>> GetUsersByRoleAsync (string roleName);
         Task<bool> ChangePasswordAsync (int UserID , string passwordHash);
-        Task<PagedResultDto<DriverResponseDto>> GetPagedDriversAsync(DriverFilterDto filter);
+        Task<PagedResultDto<User>> GetPagedDriversAsync(DriverFilterDto filter);
         Task<bool> UpdateScoreAndRiskLevelAsync(int userId, decimal? score, RiskLevel riskLevel);
 
     }

@@ -58,17 +58,8 @@ public class ScoreRulesController (IScoreRuleService service): ControllerBase
         return NoContent();
     }
     [HttpGet("trip/scoreRole/acitve")]
-    public async Task<ActionResult<List<ScoreRuleResponseDto>>> GetActiveScoreRuleByEventTypeAsync()
-    {
-        var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
-                    ?? User.FindFirst("sub")?.Value
-                    ?? User.FindFirst("id")?.Value;
+    public async Task<ActionResult<List<ScoreRuleResponseDto>>> GetActiveScoreRuleByEventTypeAsync(int tripId)
+        => Ok(await service.GetActiveScoreRuleByTripIdAsync(tripId));
 
-        if (!int.TryParse(claim, out var currentUserId))
-            throw new UnauthorizedAccessException(
-                "User identifier is missing or invalid in token.");
-
-        return await service.GetActiveScoreRuleByTripIdAsync(currentUserId);
-
-    }
 }
+

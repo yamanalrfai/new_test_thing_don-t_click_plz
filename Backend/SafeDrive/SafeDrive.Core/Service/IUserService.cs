@@ -10,7 +10,8 @@ namespace SafeDrive.Core.Service
     public interface IUserService
     {
         Task<bool> EditProfileAsync(int userId, EditUserRequestDto editUserRequestDto); //for all useres
-
+        Task<string> UploadProfileImageAsync(int userId, UploadUserImageDto dto);
+        Task<string> UploadUserImageAsync(UploadUserImageDto dto);
         Task<UserResponseDto> AddUserAsync(CreateUserRequestDto createUserRequestDto); //for admin
 
 
@@ -24,6 +25,8 @@ namespace SafeDrive.Core.Service
         Task<List<UserResponseDto>> GetUsersByRoleAsync(string role);
 
         Task<UserResponseDto> ChangUserRole(int id, string role);
+        Task<UserResponseDto> ChangeUserRoleRequestAsync(int id, ChangeUserRoleDto dto);
+        Task<UserResponseDto> DeactivateUserAsync(int id, int currentUserId);
         Task<UserResponseDto> ChangeUserStatus(int userId , int statusId);
         Task<PagedResultDto<DriverResponseDto>> GetPagedDriversAsync(DriverFilterDto filter);
 

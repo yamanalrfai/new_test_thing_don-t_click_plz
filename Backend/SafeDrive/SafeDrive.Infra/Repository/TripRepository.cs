@@ -10,9 +10,13 @@ namespace SafeDrive.Infra.Repository;
 
 public class TripRepository(AppDbContext db) : ITripRepository
 {
-    public async Task<PagedResultDto<TripResponseDto>> GetPagedAsync(TripFilterDto filter)
+    public async Task<PagedResultDto<Trip>> GetPagedAsync(TripFilterDto filter)
     {
-        var query = db.Trips.AsNoTracking().AsQueryable();
+        var query = db.Trips.AsNoTracking()
+           .Include(t => t.Driver)
+           .Include(t => t.Vehicle)
+           .AsQueryable();
+
 
         if (filter.DriverId.HasValue)
             query = query.Where(t => t.DriverId == filter.DriverId.Value);
@@ -37,32 +41,20 @@ public class TripRepository(AppDbContext db) : ITripRepository
 
         var totalCount = await query.CountAsync();
 
-        bool desc = filter.SortDirection?.ToLower() != "asc";
-        query = filter.SortBy?.ToLower() switch
+        bool desc = !string.Equals(filter.SortDirection, "asc", StringComparison.OrdinalIgnoreCase);
+        var sorted = filter.SortBy?.Trim().ToLowerInvariant() switch
         {
             "score" => desc ? query.OrderByDescending(t => t.Score) : query.OrderBy(t => t.Score),
             "distancekm" => desc ? query.OrderByDescending(t => t.DistanceKm) : query.OrderBy(t => t.DistanceKm),
             _ => desc ? query.OrderByDescending(t => t.StartedAt) : query.OrderBy(t => t.StartedAt)
         };
 
-        var items = await query
+        var items = await sorted.ThenBy(t => t.Id)
             .Skip((filter.PageNumber - 1) * filter.PageSize)
             .Take(filter.PageSize)
-            .Select(t => new TripResponseDto(
-                t.Id,
-                t.DriverId,
-                t.Driver != null ? t.Driver.FullName : string.Empty,
-                t.VehicleId,
-                t.Vehicle != null ? t.Vehicle.PlateNumber : string.Empty,
-                t.Vehicle != null ? t.Vehicle.Model : string.Empty,
-                t.StartedAt,
-                t.EndedAt,
-                t.DistanceKm,
-                t.Score,
-                t.Status))
             .ToListAsync();
 
-        return new PagedResultDto<TripResponseDto>(items, totalCount, filter.PageNumber, filter.PageSize);
+        return new PagedResultDto<Trip>(items, totalCount, filter.PageNumber, filter.PageSize);
     }
 
     public Task<Trip?> GetByIdWithDetailsAsync(int id) =>
@@ -78,14 +70,9 @@ public class TripRepository(AppDbContext db) : ITripRepository
         db.Trips.FirstOrDefaultAsync(t => t.DriverId == driverId && t.Status == TripStatus.InProgress);
 
     public Task<Dictionary<EventType, decimal>> GetActivePenaltyMapAsync() =>
-        Task.FromResult(new Dictionary<EventType, decimal>
-        {
-            [EventType.Speeding] = 5m,
-            [EventType.HarshBraking] = 4m,
-            [EventType.HarshAcceleration] = 3m,
-            [EventType.SharpTurn] = 3m,
-            [EventType.PhoneUse] = 10m
-        });
+        db.ScoreRules.AsNoTracking()
+            .Where(rule => rule.IsActive)
+            .ToDictionaryAsync(rule => rule.EventType, rule => (decimal)rule.PenaltyPoints);
 
     public async Task<Trip> AddAsync(Trip trip)
     {
