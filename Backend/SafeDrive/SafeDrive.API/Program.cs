@@ -109,7 +109,9 @@ builder.Services.AddScoped<
     ICoachingService,
     CoachingService>();
 
-builder.Services.AddScoped<IDrivingEventDisputeService, DrivingEventDisputeService>();
+builder.Services.AddScoped<
+    IDrivingEventDisputeService, 
+    DrivingEventDisputeService>();
 
 builder.Services.AddScoped<
     INotificationService,
@@ -280,6 +282,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseAuthentication();
+app.UseMiddleware<MustChangePasswordMiddleware>();
 
 app.UseAuthorization();
 

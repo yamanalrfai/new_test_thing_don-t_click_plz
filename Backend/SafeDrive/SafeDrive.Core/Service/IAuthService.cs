@@ -10,6 +10,7 @@ namespace SafeDrive.Core.Service
     {
       Task<LoginResponseDto> loginAsync(LogonRequestDto dto);
       Task ChangePasswordAsync( int userId,ChangePasswordDto dto);
+      Task EnsureAuthenticatedAccessAsync(int userId, bool isPasswordChangeRequest);
 
     }
 }

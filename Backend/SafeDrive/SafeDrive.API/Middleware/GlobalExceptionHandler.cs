@@ -14,6 +14,13 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
         var (status, title) = exception switch
         {
             NotFoundException => (StatusCodes.Status404NotFound, "Not Found"),
+            KeyNotFoundException => (StatusCodes.Status404NotFound, "Not Found"),
+            FluentValidation.ValidationException => (StatusCodes.Status400BadRequest, "Validation Failed"),
+            InvalidFileException => (StatusCodes.Status400BadRequest, "Invalid File"),
+            Microsoft.EntityFrameworkCore.DbUpdateException dbError
+                when dbError.InnerException is Npgsql.PostgresException
+                { SqlState: Npgsql.PostgresErrorCodes.UniqueViolation }
+                => (StatusCodes.Status409Conflict, "Conflict"),
             ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
             ForbiddenException => (StatusCodes.Status403Forbidden, "Forbidden"),
             UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
