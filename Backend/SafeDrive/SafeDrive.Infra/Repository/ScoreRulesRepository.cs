@@ -23,9 +23,6 @@ namespace SafeDrive.Infra.Repository
         {
             ArgumentNullException.ThrowIfNull(rule);
 
-            if (!await db.ScoreRules.AnyAsync(sr => sr.Id == rule.Id))
-                throw new KeyNotFoundException($"Score rule with id {rule.Id} was not found.");
-
             db.ScoreRules.Remove(rule);
             await db.SaveChangesAsync();
 
@@ -39,22 +36,16 @@ namespace SafeDrive.Infra.Repository
         public async Task<List<ScoreRule>> GetActiveScoreRuleByTripIdAsync(int tripId)
         {
 
-            var tripExist = await db.Trips.FirstOrDefaultAsync(t => t.Id == tripId);
+            var eventTypes = db.DrivingEvents.AsNoTracking()
+              .Where(ev => ev.TripId == tripId && ev.ReviewStatus != EventReviewStatus.Dismissed)
+              .Select(ev => ev.Type)
+              .Distinct();
 
-            if (tripExist == null)
-                throw new NotFoundException($"Trip with ID : {tripId} not found");
+            var activeScoreRules = await db.ScoreRules.AsNoTracking()
+                .Where(rule => rule.IsActive && eventTypes.Contains(rule.EventType))
+                .ToListAsync();
 
-            var activeScoreRules = await db.DrivingEvents
-           .Where(drivingEvent => drivingEvent.TripId == tripId)
-           .Join(
-            db.ScoreRules.Where(scoreRule => scoreRule.IsActive),
-            drivingEvent => drivingEvent.Type,
-            scoreRule => scoreRule.EventType,
-            (_, scoreRule) => scoreRule)
-            .AsNoTracking()
-            .ToListAsync();
-
-            return  activeScoreRules;
+            return activeScoreRules;
 
         }
 
@@ -72,10 +63,6 @@ namespace SafeDrive.Infra.Repository
         public async Task UpdateAsync(ScoreRule rule)
         {
             ArgumentNullException.ThrowIfNull(rule);
-
-            if (!await db.ScoreRules.AnyAsync(sr => sr.Id == rule.Id))
-                throw new KeyNotFoundException($"Score rule with id {rule.Id} was not found.");
-
             
             db.ScoreRules.Update(rule);
             await db.SaveChangesAsync();

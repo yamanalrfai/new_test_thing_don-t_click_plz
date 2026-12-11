@@ -12,7 +12,8 @@ namespace SafeDrive.Infra.Service
     public class ScoreRuleService(
         IScoreRuleRepository rep,
         IValidator<CreateScoreRuleDto> createValidator,
-        IValidator<UpdateScoreRuleDto> updateValidator) : IScoreRuleService
+        IValidator<UpdateScoreRuleDto> updateValidator,
+         ITripRepository? tripRepository = null) : IScoreRuleService
     {
         public async Task<ScoreRuleResponseDto> CreateAsync(CreateScoreRuleDto dto)
         {
@@ -81,7 +82,12 @@ namespace SafeDrive.Infra.Service
 
         public async Task<List<ScoreRuleResponseDto>> GetActiveScoreRuleByTripIdAsync(int tripId)
         {
-            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(tripId);
+            if (tripId <= 0)
+                throw new ValidationException("Trip ID must be greater than zero.");
+
+            var tripRepo = tripRepository ?? throw new InvalidOperationException("Trip repository is not configured.");
+            if (await tripRepo.GetByIdWithDriverAsync(tripId) is null)
+                throw new NotFoundException($"Trip with ID {tripId} was not found.");
 
             var activeScoreRules = await rep.GetActiveScoreRuleByTripIdAsync(tripId);
 
