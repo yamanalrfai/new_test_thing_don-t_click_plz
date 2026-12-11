@@ -7,6 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Moq;
 using SafeDrive.API.Controllers;
 using SafeDrive.API.Jobs;
+using SafeDrive.Infra.Jobs;
 using Xunit;
 
 namespace SafeDrive.Tests.Jobs;
@@ -54,6 +55,23 @@ public class AdminJobsManualTriggerTests
 
         Assert.NotNull(attribute);
         Assert.Equal("Admin", attribute.Roles);
+    }
+
+    [Fact]
+    public void RecalculateScores_QueuesNightlyRecalculationAndReturnsAccepted()
+    {
+        var jobs = new Mock<IBackgroundJobClient>();
+        jobs.Setup(j => j.Create(It.IsAny<Job>(), It.IsAny<IState>()))
+            .Returns("score-job-123");
+        var controller = new AdminJobsController();
+
+        var result = controller.RecalculateScores(jobs.Object);
+
+        Assert.IsType<AcceptedResult>(result);
+        jobs.Verify(j => j.Create(
+            It.Is<Job>(job => job.Type == typeof(NightlyScoreRecalculationJob)),
+            It.Is<IState>(state => state.Name == EnqueuedState.StateName)),
+            Times.Once);
     }
 
     private static IConfiguration Config(bool enabled) =>

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SafeDrive.API.Jobs;
+using SafeDrive.Infra.Jobs;
 
 namespace SafeDrive.API.Controllers
 {
@@ -11,8 +12,18 @@ namespace SafeDrive.API.Controllers
     public class AdminJobsController : ControllerBase
     {
         [HttpPost("recalculate-scores")]
-        public Task<IActionResult> RecalculateScores()
-       => throw new NotImplementedException();
+        public IActionResult RecalculateScores(
+            [FromServices] IBackgroundJobClient backgroundJobs)
+        {
+            var jobId = backgroundJobs.Enqueue<NightlyScoreRecalculationJob>(
+                job => job.ExecuteAsync());
+
+            return Accepted(new
+            {
+                JobId = jobId,
+                Message = "Score recalculation job queued successfully."
+            });
+        }
 
 
         [HttpPost("weekly-scorecards")]

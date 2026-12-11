@@ -16,6 +16,7 @@ using SafeDrive.Core.Service;
 using SafeDrive.Core.Storage;
 using SafeDrive.Core.Validators;
 using SafeDrive.Infra.Data;
+using SafeDrive.Infra.Jobs;
 using SafeDrive.Infra.Repository;
 using SafeDrive.Infra.Security;
 using SafeDrive.Infra.Service;
@@ -134,6 +135,7 @@ builder.Services.AddScoped<
     WeeklyScorecardService>();
 
 builder.Services.AddScoped<WeeklyScorecardJob>();
+builder.Services.AddScoped<NightlyScoreRecalculationJob>();
 
 
 builder.Services.AddSingleton<IImageService>(
@@ -297,6 +299,16 @@ var recurringJobs =
     app.Services.GetRequiredService<IRecurringJobManager>();
 
 const string weeklyScorecardJobId = "weekly-scorecards";
+const string nightlyScoreRecalculationJobId = "nightly-score-recalculation";
+
+recurringJobs.AddOrUpdate<NightlyScoreRecalculationJob>(
+    nightlyScoreRecalculationJobId,
+    job => job.ExecuteAsync(),
+    Cron.Daily(0),
+    new RecurringJobOptions
+    {
+        TimeZone = TimeZoneInfo.Utc
+    });
 
 var enableWeeklyScorecards =
     app.Configuration.GetValue<bool>(

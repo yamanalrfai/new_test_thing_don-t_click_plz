@@ -4,13 +4,15 @@ using SafeDrive.Core.Enums;
 using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
+using SafeDrive.Core.Entities.User;
 
 namespace SafeDrive.Infra.Service
 {
     public class ScoringService(
         ITripRepository tripRepo,
         IDrivingEventRepository drivingEventsRepo,
-        IUserRepository userRepo) : IScoringService
+        IUserRepository userRepo,
+        IScoreHistoryRepository? scoreHistoryRepo = null) : IScoringService
     {
         public async Task<decimal?> CalculateDriverScoreAsync(int driverId)
         {
@@ -67,11 +69,6 @@ namespace SafeDrive.Infra.Service
             throw new NotImplementedException();
         }
 
-        public Task RecalculateAllDriversAsync()
-        {
-            throw new NotImplementedException();
-        }
-
         public async Task RecalculateDriverAsync(int driverId)
         {
             var score = await CalculateDriverScoreAsync(driverId);
@@ -84,6 +81,37 @@ namespace SafeDrive.Infra.Service
                         : RiskLevel.High;
 
             await userRepo.UpdateScoreAndRiskLevelAsync(driverId, score, riskLevel);
+
+            if (scoreHistoryRepo is not null)
+            {
+                var todayUtc = DateTime.SpecifyKind(DateTime.UtcNow.Date, DateTimeKind.Utc);
+                var history = await scoreHistoryRepo.GetByDriverAndDateAsync(driverId, todayUtc);
+
+                if (history is null)
+                {
+                    await scoreHistoryRepo.AddAsync(new DriverScoreHistory
+                    {
+                        DriverId = driverId,
+                        Date = todayUtc,
+                        Score = score ?? 0m,
+                        RiskLevel = riskLevel
+                    });
+                }
+                else
+                {
+                    history.Score = score ?? 0m;
+                    history.RiskLevel = riskLevel;
+                    await scoreHistoryRepo.UpdateAsync(history);
+                }
+            }
+        }
+
+        public async Task RecalculateAllDriversAsync()
+        {
+            var drivers = await userRepo.GetUsersByRoleAsync(UserRoles.Driver);
+
+            foreach (var driver in drivers)
+                await RecalculateDriverAsync(driver.Id);
         }
 
         public async Task RecalculateTripAndDriverAsync(int tripId)

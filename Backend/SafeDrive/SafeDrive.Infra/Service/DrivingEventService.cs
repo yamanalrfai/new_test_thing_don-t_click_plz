@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using Hangfire;
 using Microsoft.Extensions.Logging;
 using SafeDrive.Core.DTOs.DrivingEvents;
 using SafeDrive.Core.Entities;
@@ -20,7 +21,8 @@ public class DrivingEventService(
     IUserRepository userRepo,
     IDrivingEventPublisher publisher,
     ILogger<DrivingEventService> logger,
-    IValidator<CreateDrivingEventDto>? eventValidator = null) : IDrivingEventService
+    IValidator<CreateDrivingEventDto>? eventValidator = null,
+    IBackgroundJobClient? backgroundJobs = null) : IDrivingEventService
 {
     private static readonly TimeSpan ClockTolerance = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan DisputeWindow = TimeSpan.FromDays(7);
@@ -157,7 +159,12 @@ public class DrivingEventService(
 
         StampReview(ev, EventReviewStatus.Dismissed, managerId, dto.Note.Trim());
         await eventRepo.UpdateAsync(ev);
-        await scoringService.RecalculateTripAndDriverAsync(ev.TripId);
+
+        if (backgroundJobs is not null)
+        {
+            backgroundJobs.Enqueue<IScoringService>(service =>
+                service.RecalculateTripAndDriverAsync(ev.TripId));
+        }
 
         await NotifyDriverAsync(ev, "Dispute dismissed",
             $"Your dispute on event #{ev.Id} was accepted: the event was removed from your score.");
