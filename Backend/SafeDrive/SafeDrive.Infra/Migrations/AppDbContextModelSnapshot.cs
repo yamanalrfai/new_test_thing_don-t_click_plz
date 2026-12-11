@@ -276,7 +276,9 @@ namespace SafeDrive.Infra.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DriverId");
+                    b.HasIndex("DriverId")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'InProgress'");
 
                     b.HasIndex("VehicleId");
 
