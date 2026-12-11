@@ -64,7 +64,7 @@ public class TripService(
 
         await tripRepo.UpdateAsync(trip);
 
-        await scoringService.RecalculateDriverAsync(driverId);
+        await scoringService.RecalculateTripAndDriverAsync(tripId);
         return trip.ToDto();
     }
 

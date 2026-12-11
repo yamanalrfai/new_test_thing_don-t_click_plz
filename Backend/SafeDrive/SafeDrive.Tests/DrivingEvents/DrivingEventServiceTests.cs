@@ -1,4 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
+using Hangfire;
+using Hangfire.Common;
+using Hangfire.States;
 using Moq;
 using SafeDrive.Core.DTOs.DrivingEvents;
 using SafeDrive.Core.Entities;
@@ -21,6 +24,7 @@ public class DrivingEventServiceTests
     private readonly Mock<IUserRepository> _userRepo = new();
     private readonly Mock<IDrivingEventPublisher> _publisher = new();
     private readonly Mock<ILogger<DrivingEventService>> _logger = new();
+    private readonly Mock<IBackgroundJobClient> _backgroundJobs = new();
 
     private DrivingEventService CreateService() => new(
         _eventRepo.Object,
@@ -29,7 +33,8 @@ public class DrivingEventServiceTests
         _notificationService.Object,
         _userRepo.Object,
         _publisher.Object,
-        _logger.Object);
+        _logger.Object,
+        backgroundJobs: _backgroundJobs.Object);
 
     [Fact]
     public async Task Create_ValidEvent_SavesAndPublishes()
@@ -109,5 +114,33 @@ public class DrivingEventServiceTests
 
         await Assert.ThrowsAsync<ArgumentException>(() =>
             CreateService().CreateAsync(20, 10, dto));
+    }
+
+    [Fact]
+    public async Task Dismiss_QueuesTripAndDriverRecalculation()
+    {
+        var trip = new Trip
+        {
+            Id = 20,
+            DriverId = 10,
+            Driver = new DriverUser { Id = 10, FullName = "Ahmad" }
+        };
+        var drivingEvent = new DrivingEvent
+        {
+            Id = 77,
+            TripId = 20,
+            Trip = trip,
+            ReviewStatus = EventReviewStatus.Disputed
+        };
+        _eventRepo.Setup(r => r.GetWithTripAsync(77)).ReturnsAsync(drivingEvent);
+        _backgroundJobs.Setup(j => j.Create(It.IsAny<Job>(), It.IsAny<IState>()))
+            .Returns("recalculation-job-123");
+
+        await CreateService().DismissAsync(77, 5, new DismissEventDto("Confirmed false positive."));
+
+        _scoringService.Verify(s => s.RecalculateTripAndDriverAsync(20), Times.Never);
+        _backgroundJobs.Verify(j => j.Create(
+            It.Is<Job>(job => job.Type == typeof(IScoringService)),
+            It.Is<IState>(state => state.Name == EnqueuedState.StateName)), Times.Once);
     }
 }
