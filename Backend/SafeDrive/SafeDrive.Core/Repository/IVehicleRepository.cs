@@ -6,7 +6,7 @@ namespace SafeDrive.Core.Repository;
 
 public interface IVehicleRepository
 {
-    Task<PagedResultDto<VehicleResponseDto>> GetPagedAsync(VehicleFilterDto filter);
+    Task<PagedResultDto<Vehicle>> GetPagedAsync(VehicleFilterDto filter);
     Task<Vehicle?> GetByIdAsync(int id);
     Task<bool> ExistsByPlateAsync(string plateNumber, int? excludeId = null);
     Task<Vehicle> AddAsync(Vehicle vehicle);
