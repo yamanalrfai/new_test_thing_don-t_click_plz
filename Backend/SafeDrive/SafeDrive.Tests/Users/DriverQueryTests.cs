@@ -291,12 +291,14 @@ public class DriverQueryTests : IDisposable
     {
         var repo = new Mock<IUserRepository>();
         var filter = Filter(risk: RiskLevel.Low);
-        var expected = new PagedResultDto<DriverResponseDto>([], 0, 1, 10);
+        var expected = new PagedResultDto<User>([], 0, 1, 10);
         repo.Setup(r => r.GetPagedDriversAsync(filter)).ReturnsAsync(expected);
 
         var result = await MakeService(repo.Object).GetPagedDriversAsync(filter);
 
-        Assert.Same(expected, result);
+        Assert.Equal(expected.TotalCount, result.TotalCount);
+        Assert.Equal(expected.PageNumber, result.PageNumber);
+        Assert.Empty(result.Items);
         repo.Verify(r => r.GetPagedDriversAsync(filter), Times.Once);
     }
 

@@ -20,10 +20,11 @@ namespace SafeDrive.Core.Mappings
                    user.Email,
                    user.PhoneNumber,
                    user?.ImageURL,
-                   user.Role.Name,
+                   user.Role.Name ?? string.Empty,
                    user.Status.ToString(),
                    user?.LicenceNumber ,
-                   user?.JoinedAt
+                   user?.JoinedAt,
+                   user.MustChangePassword
                 );
         }
 
@@ -62,11 +63,6 @@ namespace SafeDrive.Core.Mappings
         public static User ToEntity(this ChangeUserRoleDto dto, User user,
     Role role)
         {
-            if (user.Id != dto.userId)
-            {
-                throw new ArgumentException(
-                    "User ID mismatch.");
-            }
 
             user.RoleId = role.Id;
             user.Role = role;
@@ -76,19 +72,6 @@ namespace SafeDrive.Core.Mappings
 
         public static User ToEntity(this ChangeUserStatusDto dto ,User user)
         {
-            if (user.Id != dto.userId)
-            {
-                throw new ArgumentException(
-                    "User ID mismatch.");
-            }
-
-            if (!Enum.IsDefined(
-                typeof(UserStatus),
-                dto.statusId))
-            {
-                throw new ArgumentException(
-                    "Invalid user status.");
-            }
 
             user.Status = (UserStatus)dto.statusId;
             user.IsActive =

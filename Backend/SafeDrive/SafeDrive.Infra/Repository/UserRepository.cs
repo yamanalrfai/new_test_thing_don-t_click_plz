@@ -20,28 +20,6 @@ namespace SafeDrive.Infra.Repository
 
         public async Task<int> AddUserAsync(User user)
         {
-            if (await IsEmailExist(user.Email))
-            {
-                throw new ConflictException(
-                    "Email already exists.");
-            }
-
-            if (!string.IsNullOrWhiteSpace(user.LicenceNumber))
-            {
-                var isDriver =
-                    user.Role?.Name == UserRoles.Driver ||
-                    await db.Roles.AnyAsync(r =>
-                        r.Id == user.RoleId &&
-                        r.Name == UserRoles.Driver);
-
-                if (isDriver &&
-                    await db.Users.AnyAsync(u =>
-                        u.LicenceNumber == user.LicenceNumber))
-                {
-                    throw new ConflictException(
-                        "Driver licence number already exists.");
-                }
-            }
 
             await db.Users.AddAsync(user);
             await db.SaveChangesAsync();
@@ -154,10 +132,14 @@ namespace SafeDrive.Infra.Repository
 
         public async Task<List<User>> GetAllUsersAsync(string? search, int? roleId, bool? isActive, string? sortBy, bool descending, int pageNumber, int pageSize)
         {
-           IQueryable<User> query = db.Users
-            .Include(u => u.Role)
-            .AsNoTracking();
-            return await UserFilterQuery.Apply(query, search, roleId, isActive, sortBy, descending, pageNumber, pageSize).ToListAsync();
+            IQueryable<User> query = db.Users
+         .Include(u => u.Role)
+         .AsNoTracking();
+
+            return await UserFilterQuery.Apply(
+                query, search, roleId, isActive,
+                sortBy, descending, pageNumber, pageSize)
+                .ToListAsync();
         }
 
         public async Task<User?> GetUserByEmailAsync(string email)
@@ -207,17 +189,12 @@ namespace SafeDrive.Infra.Repository
                  u.Id != excludeId.Value));
         }
 
-        private async Task<bool> IsDrivingLicenceValid(string? drivingLicence)
-        {
-            if (string.IsNullOrWhiteSpace(drivingLicence))
-                return false;
-
-            return !await db.Users.AnyAsync(u => u.LicenceNumber == drivingLicence);
-        }
+        public Task<bool> IsLicenceNumberExistAsync(string licenceNumber) =>
+              db.Users.AsNoTracking().AnyAsync(u => u.LicenceNumber == licenceNumber);
 
 
-        public async Task<PagedResultDto<DriverResponseDto>> GetPagedDriversAsync(
-            DriverFilterDto filter)
+        public async Task<PagedResultDto<User>> GetPagedDriversAsync(
+             DriverFilterDto filter)
         {
             var query = db.Users
                 .AsNoTracking()
@@ -269,25 +246,16 @@ namespace SafeDrive.Infra.Repository
             var items = await query
                 .Skip((filter.PageNumber - 1) * filter.PageSize)
                 .Take(filter.PageSize)
-                .Select(u => new DriverResponseDto(
-                    u.Id,
-                    u.FullName,
-                    u.Email,
-                    u.PhoneNumber,
-                    u.ImageURL,
-                    u.LicenceNumber,
-                    u.JoinedAt,
-                    u.CurrentScore,
-                    u.RiskLevel,
-                    u.IsActive))
                 .ToListAsync();
 
-            return new PagedResultDto<DriverResponseDto>(
+            return new PagedResultDto<User>(
                 items,
                 totalCount,
                 filter.PageNumber,
                 filter.PageSize);
         }
+
+
 
     }
 }

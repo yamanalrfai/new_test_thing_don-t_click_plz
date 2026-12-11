@@ -10,9 +10,12 @@ using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
 using SafeDrive.Core.Service;
+using SafeDrive.Core.Storage;
+using SafeDrive.Core.Validators;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Transactions;
 
 namespace SafeDrive.Infra.Service
 {
@@ -24,7 +27,9 @@ namespace SafeDrive.Infra.Service
      IValidator<EditUserRequestDto> profileValidator,
      IValidator<ChangeUserRoleDto> roleValidator,
      IValidator<ChangeUserStatusDto> statusValidator, 
-     IValidator<DriverFilterDto> driverFilterValidator
+     IValidator<DriverFilterDto> driverFilterValidator,
+      IImageService? imageService = null,
+     IValidator<UploadUserImageDto>? uploadImageValidator = null
  ) : IUserService
     {
         // FR-01: Create User
@@ -48,15 +53,22 @@ namespace SafeDrive.Infra.Service
                 ?? throw new KeyNotFoundException(
                     "Role not found.");
 
+            if (dto.role == UserRoles.Driver &&
+               !string.IsNullOrWhiteSpace(dto.licenceNumber) &&
+               await userRepo.IsLicenceNumberExistAsync(dto.licenceNumber.Trim()))
+                throw new ConflictException("Driver licence number is already registered.");
+
             var passwordHash = passwordHasher.Hash(dto.password);
 
-            var user = dto.ToEntity(role.Id, passwordHash);
+            var user = (dto with
+            {
+                fullName = dto.fullName.Trim(),
+                email = email,
+                phoneNumber = dto.phoneNumber.Trim(),
+                licenceNumber = dto.licenceNumber?.Trim()
+            }).ToEntity(role.Id, passwordHash);
 
-            user.FullName = dto.fullName.Trim();
-            user.Email = email;
-            user.PhoneNumber = dto.phoneNumber.Trim();
             user.Role = role;
-            user.MustChangePassword = true;
 
             user.Id = await userRepo.AddUserAsync(user);
 
@@ -83,17 +95,59 @@ namespace SafeDrive.Infra.Service
                 throw new ConflictException(
                     "This email is already registered.");
 
-            user.FullName = dto.fullName.Trim();
-            user.Email = email;
-            user.PhoneNumber = dto.phoneNumber.Trim();
-
-            // Update the profile photo only if a new one is provided.
-            if (dto.imageURL is not null)
+            var normalized = dto with
             {
-                user.ImageURL = dto.imageURL;
+                fullName = dto.fullName.Trim(),
+                email = email,
+                phoneNumber = dto.phoneNumber.Trim()
+            };
+
+            normalized.ToEntity(user); // Mapping is invoked only by the Service.
+            if (!await userRepo.EditProfileAsync(user))
+                throw new InvalidOperationException("Profile update failed.");
+            return true;
+        }
+        // FR-05: authenticated user's image. Validation and business orchestration live in Service.
+        public async Task<string> UploadProfileImageAsync(int userId, UploadUserImageDto dto)
+        {
+            ArgumentNullException.ThrowIfNull(dto);
+            await (uploadImageValidator ?? new UploadUserImageDtoValidator()).ValidateAndThrowAsync(dto);
+
+            var user = await userRepo.GetUserByIdAsync(userId)
+                ?? throw new NotFoundException("User not found.");
+            if (!user.IsActive || user.Status != UserStatus.Active)
+                throw new UnauthorizedAccessException("Account is deactivated.");
+
+            var storage = imageService ?? throw new InvalidOperationException("Image storage is not configured.");
+            var oldUrl = user.ImageURL;
+            var newUrl = storage.CreateUserImageUrl(dto.FileName!);
+
+            // Database first, file second. The ambient SQL transaction is not
+            // committed until the file has been written successfully.
+            using (var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
+            {
+                user.ImageURL = newUrl;
+                if (!await userRepo.EditProfileAsync(user))
+                    throw new InvalidOperationException("Profile photo update failed.");
+
+                await storage.SaveUserImageAtUrlAsync(dto.Content!, newUrl, dto.Length);
+                transaction.Complete();
             }
 
-            return await userRepo.EditProfileAsync(user);
+            if (!string.IsNullOrEmpty(oldUrl) &&
+                oldUrl.StartsWith("/images/users/", StringComparison.Ordinal))
+                storage.DeleteUserImage(oldUrl);
+
+            return newUrl;
+        }
+
+        // Original Admin-only standalone upload remains separate for existing admin UI contracts.
+        public async Task<string> UploadUserImageAsync(UploadUserImageDto dto)
+        {
+            ArgumentNullException.ThrowIfNull(dto);
+            await (uploadImageValidator ?? new UploadUserImageDtoValidator()).ValidateAndThrowAsync(dto);
+            var storage = imageService ?? throw new InvalidOperationException("Image storage is not configured.");
+            return await storage.SaveUserImageAsync(dto.Content!, dto.FileName!, dto.Length);
         }
 
         // FR-06: Get All Users
@@ -168,6 +222,23 @@ namespace SafeDrive.Infra.Service
             return users.Select(u => u.ToDto()).ToList();
         }
 
+        public async Task<UserResponseDto> ChangeUserRoleRequestAsync(int id, ChangeUserRoleDto dto)
+        {
+            ArgumentNullException.ThrowIfNull(dto);
+            await roleValidator.ValidateAndThrowAsync(dto);
+            if (id != dto.userId)
+                throw new FluentValidation.ValidationException("User ID mismatch.");
+            return await ChangUserRole(id, dto.role);
+        }
+
+
+        public Task<UserResponseDto> DeactivateUserAsync(int id, int currentUserId)
+        {
+            if (id == currentUserId)
+                throw new FluentValidation.ValidationException("You cannot deactivate your own account.");
+            return ChangeUserStatus(id, (int)UserStatus.Deactive);
+        }
+
         // FR-06: Change User Role
         public async Task<UserResponseDto> ChangUserRole( int id, string role)
         {
@@ -188,8 +259,7 @@ namespace SafeDrive.Infra.Service
                 throw new InvalidOperationException(
                     "Failed to update user role.");
 
-            user.RoleId = selectedRole.Id;
-            user.Role = selectedRole;
+            dto.ToEntity(user, selectedRole);
 
             return user.ToDto();
         }
@@ -215,8 +285,7 @@ namespace SafeDrive.Infra.Service
                 throw new InvalidOperationException(
                     "Failed to update user status.");
 
-            user.Status = newStatus;
-            user.IsActive = isActive;
+            dto.ToEntity(user);
 
             return user.ToDto();
         }
@@ -224,7 +293,10 @@ namespace SafeDrive.Infra.Service
         {
             await driverFilterValidator.ValidateAndThrowAsync(filter);
 
-            return await userRepo.GetPagedDriversAsync(filter);
+            var page = await userRepo.GetPagedDriversAsync(filter);
+            return new PagedResultDto<DriverResponseDto>(
+                page.Items.Select(user => user.ToDriverDto()).ToList(),
+                page.TotalCount, page.PageNumber, page.PageSize);
         }
     }
 }
