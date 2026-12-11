@@ -2,6 +2,7 @@ using SafeDrive.Core.DTOs.DrivingEvents;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
 using SafeDrive.Core.Exceptions;
+using SafeDrive.Core.Mappings;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Service;
 
@@ -45,40 +46,12 @@ public class DrivingEventDisputeService(
                 CreatedAt = DateTime.UtcNow
             });
         }
-
-        return ToResponse(drivingEvent);
+        return drivingEvent.ToResponseDto(drivingEvent.Trip);
     }
 
     public async Task<List<DrivingEventDetailsDto>> GetDisputedEventsAsync() =>
-        (await eventRepository.GetDisputedEventsAsync()).Select(drivingEvent => new DrivingEventDetailsDto(
-            drivingEvent.Id,
-            drivingEvent.TripId,
-            drivingEvent.Trip.DriverId,
-            drivingEvent.Trip.Driver?.FullName ?? string.Empty,
-            drivingEvent.Type,
-            drivingEvent.Severity,
-            drivingEvent.SpeedKmh,
-            drivingEvent.Latitude,
-            drivingEvent.Longitude,
-            drivingEvent.OccurredAt,
-            drivingEvent.ReviewStatus,
-            drivingEvent.DisputeReason,
-            drivingEvent.ReviewNote,
-            drivingEvent.ReviewedById,
-            drivingEvent.ReviewedBy?.FullName,
-            drivingEvent.ReviewedAt)).ToList();
+        (await eventRepository.GetDisputedEventsAsync())
+            .Select(drivingEvent => drivingEvent.ToDetailsDto())
+            .ToList();
 
-    private static DrivingEventResponseDto ToResponse(DrivingEvent drivingEvent) => new(
-        drivingEvent.Id,
-        drivingEvent.TripId,
-        drivingEvent.Trip.DriverId,
-        drivingEvent.Trip.Driver?.FullName ?? string.Empty,
-        drivingEvent.Type,
-        drivingEvent.Severity,
-        drivingEvent.Severity == SeverityLevel.High,
-        drivingEvent.SpeedKmh,
-        drivingEvent.Latitude,
-        drivingEvent.Longitude,
-        drivingEvent.OccurredAt,
-        drivingEvent.ReviewStatus);
 }

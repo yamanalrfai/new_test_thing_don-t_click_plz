@@ -20,4 +20,22 @@ public static class DrivingEventMappings
         ev.OccurredAt,
         ev.ReviewStatus
     );
+
+    public static DrivingEventDetailsDto ToDetailsDto(this DrivingEvent drivingEvent) => new(
+       drivingEvent.Id,
+       drivingEvent.TripId,
+       drivingEvent.Trip.DriverId,
+       drivingEvent.Trip.Driver?.FullName ?? string.Empty,
+       drivingEvent.Type,
+       drivingEvent.Severity,
+       drivingEvent.SpeedKmh,
+       drivingEvent.Latitude,
+       drivingEvent.Longitude,
+       drivingEvent.OccurredAt,
+       drivingEvent.ReviewStatus,
+       drivingEvent.DisputeReason,
+       drivingEvent.ReviewNote,
+       drivingEvent.ReviewedById,
+       drivingEvent.ReviewedBy?.FullName,
+       drivingEvent.ReviewedAt);
 }

@@ -15,8 +15,7 @@ namespace SafeDrive.API.Controllers;
 [Authorize]
 public class DrivingEventsController(
     IDrivingEventService eventService,
-    IDrivingEventDisputeService disputeService,
-    IValidator<CreateDrivingEventDto> createValidator)
+    IDrivingEventDisputeService disputeService)
     : ControllerBase
 {
     // Create Driving Event
@@ -26,18 +25,6 @@ public class DrivingEventsController(
         [FromQuery] int tripId,
         [FromBody] CreateDrivingEventDto dto)
     {
-        if (tripId <= 0)
-            return BadRequest(new
-            {
-                message = "tripId must be greater than 0."
-            });
-
-        var validation = await createValidator.ValidateAsync(dto);
-
-        if (!validation.IsValid)
-            return ValidationProblem(
-                new ValidationProblemDetails(validation.ToDictionary()));
-
         var created = await eventService.CreateAsync(
             tripId,
             GetCurrentUserId(),
@@ -84,31 +71,8 @@ public class DrivingEventsController(
         int eventId,
         [FromBody] DisputeEventDto dto)
     {
-        try
-        {
-            return Ok(await disputeService.DisputeAsync(
-                eventId,
-                GetCurrentUserId(),
-                dto));
-        }
-        catch (ArgumentException exception)
-        {
-            return BadRequest(new
-            {
-                message = exception.Message
-            });
-        }
-        catch (NotFoundException exception)
-        {
-            return NotFound(new
-            {
-                message = exception.Message
-            });
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Forbid();
-        }
+        return Ok(await disputeService.DisputeAsync(
+            eventId, GetCurrentUserId(), dto));
     }
 
     // Get Disputed Events
