@@ -7,7 +7,7 @@ namespace SafeDrive.Core.Repository;
 
 public interface ITripRepository
 {
-    Task<PagedResultDto<TripResponseDto>> GetPagedAsync(TripFilterDto filter);
+    Task<PagedResultDto<Trip>> GetPagedAsync(TripFilterDto filter);
     Task<Trip?> GetByIdWithDetailsAsync(int id);
     Task<Trip?> GetActiveTripByDriverIdAsync(int driverId);
     Task<Dictionary<EventType, decimal>> GetActivePenaltyMapAsync();

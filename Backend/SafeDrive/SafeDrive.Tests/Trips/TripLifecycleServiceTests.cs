@@ -147,7 +147,7 @@ public class TripLifecycleServiceTests
         TripFilterDto? captured = null;
         _tripRepo.Setup(r => r.GetPagedAsync(It.IsAny<TripFilterDto>()))
             .Callback<TripFilterDto>(f => captured = f)
-            .ReturnsAsync(new PagedResultDto<TripResponseDto>([], 0, 1, 10));
+            .ReturnsAsync(new PagedResultDto<Trip>([], 0, 1, 10));
 
         var filter = new TripFilterDto(DriverId: 999, null, null, null, null, null, null);
         await CreateService().GetTripsAsync(filter, currentUserId: 10, currentUserRole: "Driver");
@@ -162,7 +162,7 @@ public class TripLifecycleServiceTests
         TripFilterDto? captured = null;
         _tripRepo.Setup(r => r.GetPagedAsync(It.IsAny<TripFilterDto>()))
             .Callback<TripFilterDto>(f => captured = f)
-            .ReturnsAsync(new PagedResultDto<TripResponseDto>([], 0, 1, 10));
+            .ReturnsAsync(new PagedResultDto<Trip>([], 0, 1, 10));
 
         var filter = new TripFilterDto(DriverId: 999, null, null, null, null, null, null);
         await CreateService().GetTripsAsync(filter, currentUserId: 1, currentUserRole: "Admin");
