@@ -1,6 +1,5 @@
 ﻿
 using SafeDrive.Core.Enums;
-﻿using SafeDrive.Core.Enums;
 using SafeDrive.Simulator.Behaviors;
 using SafeDrive.Simulator.Models;
 

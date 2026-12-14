@@ -1,4 +1,5 @@
 ﻿using System.Net.Http;
+using System.Net;
 using SafeDrive.Simulator.Api;
 using SafeDrive.Simulator.Behaviors;
 using SafeDrive.Simulator.MissionControl;
@@ -103,7 +104,8 @@ public sealed class SimulationRunner
         var successfulRequests = 0;
         var completedEvents = 0;
         var wasCancelled = false;
-        TripResponseDto completedTrip;
+        TripResponseDto? completedTrip = null;
+        Exception? simulationFailure = null;
 
         try
         {
@@ -125,12 +127,28 @@ public sealed class SimulationRunner
                         cancellationToken);
                     successfulRequests++;
                 }
+
+                catch (HttpRequestException exception)
+                    when (exception.StatusCode is
+                        HttpStatusCode.BadRequest or
+                        HttpStatusCode.Unauthorized or
+                        HttpStatusCode.Forbidden or
+                        HttpStatusCode.NotFound or
+                        HttpStatusCode.Conflict)
+                {
+                    // Stop simulation for non-recoverable API errors.
+                    throw;
+                }
                 catch (HttpRequestException exception)
                 {
-                    failures.Add(new(
+                    // Record temporary network or server errors
+                    // and continue sending the remaining events.
+                    failures.Add(new SimulationRequestFailure(
                         drivingEvent.OccurredAt,
-                        exception.StatusCode?.ToString() ?? nameof(HttpRequestException)));
+                        exception.StatusCode?.ToString()
+                            ?? nameof(HttpRequestException)));
                 }
+
                 catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
                 {
                     failures.Add(new(drivingEvent.OccurredAt, "Request timed out."));
@@ -154,21 +172,49 @@ public sealed class SimulationRunner
         {
             wasCancelled = true;
         }
-        finally
+        catch (Exception exception)
         {
-            completedTrip = await _apiClient.EndTripAsync(
-                activeTrip.Id,
-                distanceKm,
-                CancellationToken.None);
+            simulationFailure = exception;
+            throw;
         }
 
+        finally
+        {
+            using var endTripTimeout = new CancellationTokenSource(
+                TimeSpan.FromSeconds(30));
+
+            try
+            {
+                completedTrip = await _apiClient.EndTripAsync(
+                    activeTrip.Id,
+                    distanceKm,
+                    endTripTimeout.Token);
+            }
+            catch (Exception exception)
+                when (simulationFailure is not null)
+            {
+                _output.WriteLine(
+                    $"Failed to end trip {activeTrip.Id}: " +
+                    $"{exception.GetType().Name}");
+            }
+        }
+        if (completedTrip is null)
+        {
+            throw new InvalidOperationException(
+                "The trip could not be completed.");
+        }
+
+        // Report final progress
         progress?.Report(new SimulationProgress(
             generatedEvents.Count,
             completedEvents,
             successfulRequests,
             failures.Count,
-            completedEvents == 0 ? null : generatedEvents[completedEvents - 1].OccurredAt));
+            completedEvents == 0
+                ? null
+                : generatedEvents[completedEvents - 1].OccurredAt));
 
+        // Create simulation result
         var result = new SimulationResult(
             scenario,
             completedTrip,
@@ -176,11 +222,16 @@ public sealed class SimulationRunner
             successfulRequests,
             failures.AsReadOnly(),
             wasCancelled);
+
+        // Print summary
         var scenarioName = scenario?.ToString() ?? "Custom";
         var finalStatus = wasCancelled ? "cancelled" : "completed";
+
         _output.WriteLine(
-            $"{scenarioName} simulation {finalStatus}. Trip {result.Trip.Id}, score {result.Trip.Score}; " +
-            $"events generated: {result.GeneratedEvents}, uploaded: {result.SuccessfulEventRequests}, " +
+            $"{scenarioName} simulation {finalStatus}. " +
+            $"Trip {result.Trip.Id}, score {result.Trip.Score}; " +
+            $"events generated: {result.GeneratedEvents}, " +
+            $"uploaded: {result.SuccessfulEventRequests}, " +
             $"failed uploads: {result.FailedEventRequests.Count}.");
 
         return result;
