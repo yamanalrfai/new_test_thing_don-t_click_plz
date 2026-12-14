@@ -205,6 +205,23 @@ public class ReportServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ExportPdfAsync_ReturnsValidPdfBytes()
+    {
+        var pdf = await _service.ExportPdfAsync(
+            7,
+            new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc),
+            new DateTime(2026, 12, 10, 0, 0, 0, DateTimeKind.Utc));
+
+        Assert.NotNull(pdf);
+        Assert.True(pdf.Length > 100);
+        Assert.Equal((byte)'%', pdf[0]);
+        Assert.Equal((byte)'P', pdf[1]);
+        Assert.Equal((byte)'D', pdf[2]);
+        Assert.Equal((byte)'F', pdf[3]);
+        Assert.Equal((byte)'-', pdf[4]);
+    }
+
+    [Fact]
     public async Task GetDriverScorecardAsync_OutOfRangeDates_ThrowsArgumentException()
     {
         await Assert.ThrowsAsync<ArgumentException>(() => _service.GetDriverScorecardAsync(

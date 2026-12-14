@@ -1,4 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
 using SafeDrive.Core.DTOs.Reports;
 using SafeDrive.Core.Enums;
 using SafeDrive.Core.Exceptions;
@@ -94,12 +97,123 @@ public class ReportService(AppDbContext db) : IReportService
             coachingSessions);
     }
 
-    public Task<byte[]> ExportPdfAsync(
+    public async Task<byte[]> ExportPdfAsync(
         int driverId,
         DateTime fromDate,
         DateTime toDate)
     {
-        throw new NotImplementedException();
+        var report = await GetDriverScorecardAsync(driverId, fromDate, toDate);
+
+        QuestPDF.Settings.License = LicenseType.Community;
+
+        var document = Document.Create(container =>
+        {
+            container.Page(page =>
+            {
+                page.Size(PageSizes.A4);
+                page.Margin(40);
+                page.DefaultTextStyle(x => x.FontSize(10));
+
+                page.Header()
+                    .Text("Driver Scorecard")
+                    .SemiBold()
+                    .FontSize(20)
+                    .FontColor(Colors.Blue.Darken2);
+
+                page.Content().Column(column =>
+                {
+                    column.Spacing(10);
+
+                    column.Item().Text(text =>
+                    {
+                        text.Span("Driver: ").SemiBold();
+                        text.Span(report.DriverName);
+                    });
+                    column.Item().Text(text =>
+                    {
+                        text.Span("Date range: ").SemiBold();
+                        text.Span($"{report.FromDate:yyyy-MM-dd} to {report.ToDate:yyyy-MM-dd}");
+                    });
+                    column.Item().Text(text =>
+                    {
+                        text.Span("Score: ").SemiBold();
+                        text.Span(report.Score.HasValue ? report.Score.Value.ToString("0.00") : "No data");
+                        text.Span("  |  Risk level: ").SemiBold();
+                        text.Span(report.RiskLevel);
+                        text.Span("  |  Total distance: ").SemiBold();
+                        text.Span($"{report.TotalDistanceKm:0.00} km");
+                    });
+
+                    column.Item().Text("Trips").SemiBold().FontSize(14);
+                    column.Item().Table(table =>
+                    {
+                        table.ColumnsDefinition(columns =>
+                        {
+                            columns.ConstantColumn(45);
+                            columns.RelativeColumn(2);
+                            columns.RelativeColumn(2);
+                            columns.RelativeColumn(1);
+                            columns.RelativeColumn(1);
+                        });
+
+                        table.Header(header =>
+                        {
+                            header.Cell().Text("ID").SemiBold();
+                            header.Cell().Text("Started").SemiBold();
+                            header.Cell().Text("Ended").SemiBold();
+                            header.Cell().Text("Distance").SemiBold();
+                            header.Cell().Text("Score").SemiBold();
+                        });
+
+                        foreach (var trip in report.Trips)
+                        {
+                            table.Cell().Text(trip.TripId.ToString());
+                            table.Cell().Text(trip.StartedAt.ToString("yyyy-MM-dd HH:mm"));
+                            table.Cell().Text(trip.EndedAt?.ToString("yyyy-MM-dd HH:mm") ?? "In progress");
+                            table.Cell().Text($"{trip.DistanceKm:0.00} km");
+                            table.Cell().Text(trip.Score.ToString("0.00"));
+                        }
+
+                        if (report.Trips.Count == 0)
+                            table.Cell().ColumnSpan(5).Text("No trips in this date range.");
+                    });
+
+                    column.Item().Text("Driving Events by Type").SemiBold().FontSize(14);
+                    foreach (var eventSummary in report.EventsByType)
+                    {
+                        column.Item().Text($"{eventSummary.EventType}: {eventSummary.Count}");
+                    }
+                    if (report.EventsByType.Count == 0)
+                        column.Item().Text("No driving events in this date range.");
+
+                    column.Item().Text("Coaching Sessions").SemiBold().FontSize(14);
+                    foreach (var session in report.CoachingSessions)
+                    {
+                        column.Item().Text(text =>
+                        {
+                            text.Span($"{session.ScheduledAt:yyyy-MM-dd HH:mm} - ").SemiBold();
+                            text.Span($"{session.Topic} ({session.Status})");
+                            if (!string.IsNullOrWhiteSpace(session.Notes))
+                                text.Span($" - {session.Notes}");
+                        });
+                    }
+                    if (report.CoachingSessions.Count == 0)
+                        column.Item().Text("No coaching sessions in this date range.");
+                });
+
+                page.Footer()
+                    .AlignCenter()
+                    .Text(text =>
+                    {
+                        text.Span("SafeDrive - Page ");
+                        text.CurrentPageNumber();
+                        text.Span(" / ");
+                        text.TotalPages();
+                    });
+            });
+        });
+
+        return await Task.FromResult(document.GeneratePdf());
     }
 
     public Task<byte[]> ExportExcelAsync(
