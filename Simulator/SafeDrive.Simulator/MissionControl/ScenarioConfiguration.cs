@@ -1,16 +1,60 @@
 ﻿
 using SafeDrive.Core.Enums;
+﻿using SafeDrive.Core.Enums;
+using SafeDrive.Simulator.Behaviors;
 using SafeDrive.Simulator.Models;
 
 namespace SafeDrive.Simulator.MissionControl;
+public enum DrivingScenario
+{
+    Safe,
+    Risky,
+    Clean,
+    HeavyTraffic,
+    DistractedDriver
+    }
 
 public static class ScenarioConfiguration
 {
-    private static readonly TimeSpan DefaultDuration =
-        TimeSpan.FromMinutes(3);
+        private static readonly TimeSpan DefaultDuration =
+           TimeSpan.FromMinutes(3);
 
-    private static readonly TimeSpan DefaultInterval =
-        TimeSpan.FromSeconds(3);
+        private static readonly TimeSpan DefaultInterval =
+            TimeSpan.FromSeconds(3);
+
+        private static readonly IReadOnlyDictionary<EventType, double>
+            DefaultEventWeights = Enum.GetValues<EventType>()
+                .Distinct()
+                .ToDictionary(eventType => eventType, _ => 1.0);
+
+
+        // Create options for any scenario
+        public static SimulationOptions CreateOptions(
+        DrivingScenario scenario,
+        double startLatitude,
+        double startLongitude,
+        int randomSeed,
+        DateTime? startedAtUtc = null,
+        TimeSpan? duration = null,
+        TimeSpan? eventCheckInterval = null)
+    {
+        var profile = GetProfile(scenario);
+
+        return new SimulationOptions(
+             StartedAtUtc: startedAtUtc ?? DateTime.UtcNow,
+            Duration: duration ?? DefaultDuration,
+            EventCheckInterval: eventCheckInterval ?? DefaultInterval,
+            StartLatitude: startLatitude,
+            StartLongitude: startLongitude,
+            RandomSeed: randomSeed,
+            ViolationProbability: profile.ViolationProbability,
+            LowSeverityProbability: profile.LowSeverityProbability,
+            MediumSeverityProbability: profile.MediumSeverityProbability,
+            HighSeverityProbability: profile.HighSeverityProbability,
+            MinSpeedKmh: profile.MinSpeedKmh,
+            MaxSpeedKmh: profile.MaxSpeedKmh,
+            EventTypeWeights: DefaultEventWeights);
+    }
 
     // 1. Normal Drive
     public static SimulationOptions CreateNormalDrive(
@@ -19,16 +63,10 @@ public static class ScenarioConfiguration
         int randomSeed = 42)
     {
         return CreateOptions(
+            DrivingScenario.Safe,
             startLatitude,
             startLongitude,
-            randomSeed,
-            violationProbability: 0.10,
-            lowSeverityProbability: 0.85,
-            mediumSeverityProbability: 0.15,
-            highSeverityProbability: 0.00,
-            minSpeedKmh: 35,
-            maxSpeedKmh: 110
-        );
+            randomSeed);
     }
 
     // 2. Heavy Traffic
@@ -38,16 +76,10 @@ public static class ScenarioConfiguration
         int randomSeed = 42)
     {
         return CreateOptions(
+            DrivingScenario.HeavyTraffic,
             startLatitude,
             startLongitude,
-            randomSeed,
-            violationProbability: 0.35,
-            lowSeverityProbability: 0.40,
-            mediumSeverityProbability: 0.50,
-            highSeverityProbability: 0.10,
-            minSpeedKmh: 5,
-            maxSpeedKmh: 45
-        );
+            randomSeed);
     }
 
     // 3. Distracted Driver
@@ -57,16 +89,10 @@ public static class ScenarioConfiguration
         int randomSeed = 42)
     {
         return CreateOptions(
+            DrivingScenario.DistractedDriver,
             startLatitude,
             startLongitude,
-            randomSeed,
-            violationProbability: 0.55,
-            lowSeverityProbability: 0.10,
-            mediumSeverityProbability: 0.50,
-            highSeverityProbability: 0.40,
-            minSpeedKmh: 40,
-            maxSpeedKmh: 120
-        );
+            randomSeed);
     }
 
     // 4. Clean Drive
@@ -76,56 +102,67 @@ public static class ScenarioConfiguration
         int randomSeed = 42)
     {
         return CreateOptions(
+            DrivingScenario.Clean,
             startLatitude,
             startLongitude,
-            randomSeed,
-            violationProbability: 0.00,
-            lowSeverityProbability: 1.00,
-            mediumSeverityProbability: 0.00,
-            highSeverityProbability: 0.00,
-            minSpeedKmh: 35,
-            maxSpeedKmh: 85
-        );
+            randomSeed);
     }
 
-    // Shared configuration for all scenarios
-    private static SimulationOptions CreateOptions(
-        double startLatitude,
-        double startLongitude,
-        int randomSeed,
-        double violationProbability,
-        double lowSeverityProbability,
-        double mediumSeverityProbability,
-        double highSeverityProbability,
-        double minSpeedKmh,
-        double maxSpeedKmh)
+
+    // Apply scenario settings to existing options
+    public static SimulationOptions ApplyProfile(
+        DrivingScenario scenario,
+        SimulationOptions options)
     {
-        return new SimulationOptions(
-            StartedAtUtc: DateTime.UtcNow,
-            Duration: DefaultDuration,
-            EventCheckInterval: DefaultInterval,
-            StartLatitude: startLatitude,
-            StartLongitude: startLongitude,
-            RandomSeed: randomSeed,
-            ViolationProbability: violationProbability,
-            LowSeverityProbability: lowSeverityProbability,
-            MediumSeverityProbability: mediumSeverityProbability,
-            HighSeverityProbability: highSeverityProbability,
-            MinSpeedKmh: minSpeedKmh,
-            MaxSpeedKmh: maxSpeedKmh,
-            EventTypeWeights: CreateEventWeights()
-        );
+        ArgumentNullException.ThrowIfNull(options);
+        var profile = GetProfile(scenario);
+
+        return options with
+        {
+            ViolationProbability = profile.ViolationProbability,
+            LowSeverityProbability = profile.LowSeverityProbability,
+            MediumSeverityProbability = profile.MediumSeverityProbability,
+            HighSeverityProbability = profile.HighSeverityProbability,
+            MinSpeedKmh = profile.MinSpeedKmh,
+            MaxSpeedKmh = profile.MaxSpeedKmh
+        };
     }
 
-    // Equal weights for all defined event types
-    private static IReadOnlyDictionary<EventType, double>
-        CreateEventWeights()
+
+    // Select the appropriate driving behavior
+    public static IDrivingBehavior CreateBehavior(DrivingScenario scenario) =>
+        scenario switch
+        {
+            DrivingScenario.Safe or DrivingScenario.Clean => new SafeDrivingBehavior(),
+            DrivingScenario.Risky
+                  or DrivingScenario.HeavyTraffic
+                  or DrivingScenario.DistractedDriver
+                  => new RiskyDrivingBehavior(),
+
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(scenario),
+                scenario,
+                "Unknown driving scenario.")
+        };
+
+    // Driving profiles
+    private static ScenarioProfile GetProfile(DrivingScenario scenario)
     {
-        return Enum.GetValues<EventType>()
-            .Distinct()
-            .ToDictionary(
-                eventType => eventType,
-                eventType => 1.0
-            );
+        return scenario switch
+        {
+            DrivingScenario.Safe => new(0.10, 0.85, 0.15, 0, 35, 110),
+            DrivingScenario.Risky => new(0.50, 0.05, 0.55, 0.40, 40, 150),
+            DrivingScenario.HeavyTraffic => new(0.35, 0.40, 0.50, 0.10, 5, 45),
+            DrivingScenario.DistractedDriver =>new(0.55, 0.10, 0.50, 0.40, 40, 120),
+            DrivingScenario.Clean => new(0.00, 1.00, 0.00, 0.00, 35, 85),
+            _ => throw new ArgumentOutOfRangeException(nameof(scenario), scenario, "Unknown driving scenario.")
+        };
     }
+    private sealed record ScenarioProfile(
+        double ViolationProbability,
+        double LowSeverityProbability,
+        double MediumSeverityProbability,
+        double HighSeverityProbability,
+        double MinSpeedKmh,
+        double MaxSpeedKmh);
 }

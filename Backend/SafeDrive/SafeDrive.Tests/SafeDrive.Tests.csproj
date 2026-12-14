@@ -17,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Simulator\SafeDrive.Simulator\SafeDrive.Simulator.csproj" />
     <ProjectReference Include="..\SafeDrive.API\SafeDrive.API.csproj" />
     <ProjectReference Include="..\SafeDrive.Core\SafeDrive.Core.csproj" />
     <ProjectReference Include="..\SafeDrive.Infra\SafeDrive.Infra.csproj" />
