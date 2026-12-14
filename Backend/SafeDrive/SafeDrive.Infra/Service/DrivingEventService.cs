@@ -63,7 +63,14 @@ public class DrivingEventService(
         var response = saved.ToResponseDto(trip);
 
         await publisher.PublishNewEventAsync(response);
-
+        if (saved.Severity == SeverityLevel.High)
+{
+    await notificationService.CreateAsync(
+        trip.DriverId,
+        "High-severity driving event detected",
+        $"A high-severity {saved.Type} event (#{saved.Id}) was recorded on your trip.",
+        $"/events/{saved.Id}");
+}
         return response;
     }
 
@@ -176,6 +183,15 @@ public class DrivingEventService(
     {
         var events = await eventRepo.GetByReviewStatusAsync(EventReviewStatus.Disputed);
         return events.Select(e => e.ToResponseDto(e.Trip)).ToList();
+    }
+    private static bool IsHighSeverity(object? severity)
+    {
+        if (severity is null)
+            return false;
+
+        return string.
+        Equals(severity.ToString(), 
+        "High", StringComparison.OrdinalIgnoreCase);
     }
 
     private async Task<DrivingEvent> LoadWithTripAsync(int eventId) =>
