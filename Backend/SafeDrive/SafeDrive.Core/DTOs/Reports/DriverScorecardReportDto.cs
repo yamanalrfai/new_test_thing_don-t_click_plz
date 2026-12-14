@@ -11,6 +11,7 @@ public record DriverScorecardReportDto(
     DateTime ToDate,
     decimal? Score,
     string RiskLevel,
+    decimal TotalDistanceKm,
     List<ReportTripDto> Trips,
     List<ReportEventSummaryDto> EventsByType,
     List<ReportCoachingSessionDto> CoachingSessions

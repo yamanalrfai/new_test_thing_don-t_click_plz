@@ -111,6 +111,7 @@ public class ReportsControllerAuthorizationAndValidationTests
             new DateTime(2026, 12, 10),
             88m,
             "Low",
+            0m,
             new List<ReportTripDto>(),
             new List<ReportEventSummaryDto>(),
             new List<ReportCoachingSessionDto>());
