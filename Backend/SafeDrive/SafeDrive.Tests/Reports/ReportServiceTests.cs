@@ -222,6 +222,28 @@ public class ReportServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ExportExcelAsync_ReturnsValidXlsxBytes()
+    {
+        var xlsx = await _service.ExportExcelAsync(
+            7,
+            new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc),
+            new DateTime(2026, 12, 10, 0, 0, 0, DateTimeKind.Utc));
+
+        Assert.NotNull(xlsx);
+        Assert.True(xlsx.Length > 100);
+        Assert.Equal((byte)'P', xlsx[0]);
+        Assert.Equal((byte)'K', xlsx[1]);
+        Assert.Equal((byte)3, xlsx[2]);
+        Assert.Equal((byte)4, xlsx[3]);
+
+        using var workbook = new ClosedXML.Excel.XLWorkbook(new MemoryStream(xlsx));
+        Assert.Contains(workbook.Worksheets, sheet => sheet.Name == "Summary");
+        Assert.Contains(workbook.Worksheets, sheet => sheet.Name == "Trips");
+        Assert.Contains(workbook.Worksheets, sheet => sheet.Name == "Events by Type");
+        Assert.Contains(workbook.Worksheets, sheet => sheet.Name == "Coaching Sessions");
+    }
+
+    [Fact]
     public async Task GetDriverScorecardAsync_OutOfRangeDates_ThrowsArgumentException()
     {
         await Assert.ThrowsAsync<ArgumentException>(() => _service.GetDriverScorecardAsync(

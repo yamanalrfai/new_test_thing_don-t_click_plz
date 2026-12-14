@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using ClosedXML.Excel;
+using Microsoft.EntityFrameworkCore;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -216,11 +217,94 @@ public class ReportService(AppDbContext db) : IReportService
         return await Task.FromResult(document.GeneratePdf());
     }
 
-    public Task<byte[]> ExportExcelAsync(
+    public async Task<byte[]> ExportExcelAsync(
         int driverId,
         DateTime fromDate,
         DateTime toDate)
     {
-        throw new NotImplementedException();
+        var report = await GetDriverScorecardAsync(driverId, fromDate, toDate);
+
+        using var workbook = new XLWorkbook();
+
+        var summary = workbook.Worksheets.Add("Summary");
+        summary.Cell("A1").Value = "Driver Scorecard";
+        summary.Range("A1:F1").Merge();
+        summary.Cell("A1").Style.Font.Bold = true;
+        summary.Cell("A1").Style.Font.FontSize = 16;
+
+        summary.Cell("A3").Value = "Driver";
+        summary.Cell("B3").Value = report.DriverName;
+        summary.Cell("A4").Value = "Date Range";
+        summary.Cell("B4").Value = $"{report.FromDate:yyyy-MM-dd} to {report.ToDate:yyyy-MM-dd}";
+        summary.Cell("A5").Value = "Score";
+        summary.Cell("B5").Value = report.Score.HasValue ? (double)report.Score.Value : (double?)null;
+        summary.Cell("A6").Value = "Risk Level";
+        summary.Cell("B6").Value = report.RiskLevel;
+        summary.Cell("A7").Value = "Total Distance (km)";
+        summary.Cell("B7").Value = (double)report.TotalDistanceKm;
+
+        summary.Range("A3:A7").Style.Font.Bold = true;
+        summary.Columns().AdjustToContents();
+
+        var trips = workbook.Worksheets.Add("Trips");
+        string[] tripHeaders = ["Trip ID", "Started At", "Ended At", "Distance (km)", "Score"];
+        for (var i = 0; i < tripHeaders.Length; i++)
+            trips.Cell(1, i + 1).Value = tripHeaders[i];
+
+        for (var i = 0; i < report.Trips.Count; i++)
+        {
+            var trip = report.Trips[i];
+            var row = i + 2;
+            trips.Cell(row, 1).Value = trip.TripId;
+            trips.Cell(row, 2).Value = trip.StartedAt;
+            if (trip.EndedAt.HasValue)
+                trips.Cell(row, 3).Value = trip.EndedAt.Value;
+            trips.Cell(row, 4).Value = (double)trip.DistanceKm;
+            trips.Cell(row, 5).Value = (double)trip.Score;
+        }
+
+        StyleHeaderRow(trips, tripHeaders.Length);
+        trips.Columns().AdjustToContents();
+
+        var events = workbook.Worksheets.Add("Events by Type");
+        events.Cell("A1").Value = "Event Type";
+        events.Cell("B1").Value = "Count";
+        for (var i = 0; i < report.EventsByType.Count; i++)
+        {
+            events.Cell(i + 2, 1).Value = report.EventsByType[i].EventType;
+            events.Cell(i + 2, 2).Value = report.EventsByType[i].Count;
+        }
+        StyleHeaderRow(events, 2);
+        events.Columns().AdjustToContents();
+
+        var coaching = workbook.Worksheets.Add("Coaching Sessions");
+        string[] coachingHeaders = ["Session ID", "Scheduled At", "Topic", "Status", "Notes"];
+        for (var i = 0; i < coachingHeaders.Length; i++)
+            coaching.Cell(1, i + 1).Value = coachingHeaders[i];
+
+        for (var i = 0; i < report.CoachingSessions.Count; i++)
+        {
+            var session = report.CoachingSessions[i];
+            var row = i + 2;
+            coaching.Cell(row, 1).Value = session.Id;
+            coaching.Cell(row, 2).Value = session.ScheduledAt;
+            coaching.Cell(row, 3).Value = session.Topic;
+            coaching.Cell(row, 4).Value = session.Status.ToString();
+            coaching.Cell(row, 5).Value = session.Notes ?? string.Empty;
+        }
+        StyleHeaderRow(coaching, coachingHeaders.Length);
+        coaching.Columns().AdjustToContents();
+
+        using var stream = new MemoryStream();
+        workbook.SaveAs(stream);
+        return await Task.FromResult(stream.ToArray());
+    }
+
+    private static void StyleHeaderRow(IXLWorksheet worksheet, int columnCount)
+    {
+        var header = worksheet.Range(1, 1, 1, columnCount);
+        header.Style.Font.Bold = true;
+        header.Style.Fill.BackgroundColor = XLColor.LightBlue;
+        worksheet.Row(1).Height = 20;
     }
 }
