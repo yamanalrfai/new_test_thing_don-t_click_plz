@@ -9,6 +9,7 @@ using Microsoft.OpenApi;
 using SafeDrive.API.Jobs;
 using SafeDrive.API.Middleware;
 using SafeDrive.Core.DTOs.Auth;
+using SafeDrive.Core.DTOs.Reports;
 using SafeDrive.Core.DTOs.User;
 using SafeDrive.Core.Repository;
 using SafeDrive.Core.Security;
@@ -163,6 +164,10 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IValidator<ChangeUserStatusDto>,
     ChangeUserStatusDtoValidator>();
+
+builder.Services.AddScoped<
+    IValidator<DriverScorecardFilterDto>,
+    DriverScorecardFilterDtoValidator>();
 
 
 // Email (SMTP settings come from the "Smtp" section of appsettings)
