@@ -12,7 +12,8 @@ public class DashboardService(
     IScoreHistoryRepository scoreHistoryRepository,
     IDrivingEventRepository drivingEventRepository,
     TimeProvider? timeProvider = null,
-    IDashboardKpiRepository? kpiRepository = null) : IDashboardService
+    IDashboardKpiRepository? kpiRepository = null,
+    IUserRepository? userRepository = null) : IDashboardService
 {
     private DateTime UtcNow => (timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime;
 
@@ -47,9 +48,43 @@ public class DashboardService(
         throw new NotImplementedException();
     }
 
-    public Task<DriverScorecardDto> GetDriverScorecardAsync(int driverId)
+    // FR-27: a driver's own scorecard (current score, 8 weekly scores, events by type).
+    public async Task<DriverScorecardDto> GetDriverScorecardAsync(int driverId)
     {
-        throw new NotImplementedException();
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(driverId);
+
+        var users = userRepository ?? throw new InvalidOperationException(
+            "User repository is not configured.");
+
+        var driver = await users.GetUserByIdAsync(driverId);
+        if (driver is null ||
+            !string.Equals(driver.Role?.Name, UserRoles.Driver, StringComparison.OrdinalIgnoreCase))
+            throw new NotFoundException($"Driver {driverId} was not found.");
+
+        var (fromUtc, toUtc) = DriverWeeklyScoreHistoryQuery.ResolveDateRange(
+            UtcNow,
+            DriverWeeklyScoreHistoryQuery.DefaultWeeks);
+
+        // Days without completed trips are stored with score 0 and risk level NoData.
+        // They are left out so they do not pull the weekly averages down.
+        var histories = (await scoreHistoryRepository.GetByDriverIdAsync(driverId, fromUtc, toUtc))
+            .Where(h => h.RiskLevel != SafeDrive.Core.Enums.RiskLevel.NoData);
+
+        var weeklyScores = DriverWeeklyScoreHistoryQuery.AggregateDriverWeeklyHistory(
+            histories,
+            fromUtc,
+            toUtc,
+            driverId);
+
+        var eventsByType = await GetDriverEventsByTypeAsync(driverId);
+
+        return new DriverScorecardDto(
+            driver.Id,
+            driver.FullName,
+            driver.CurrentScore,
+            driver.RiskLevel,
+            weeklyScores,
+            eventsByType);
     }
 
     public Task<List<FleetScoreHistoryDto>> GetFleetScoreHistoryAsync()

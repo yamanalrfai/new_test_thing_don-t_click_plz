@@ -48,8 +48,12 @@ public class DashboardController(
 
     [HttpGet("driver")]
     [Authorize(Roles = UserRoles.Driver)]
-    public Task<IActionResult> GetDriverDashboard()
-        => throw new NotImplementedException();
+    public async Task<ActionResult<DriverScorecardDto>> GetDriverDashboard()
+    {
+        // FR-27: the driver id always comes from the token, never from the request.
+        var result = await dashboardService.GetDriverScorecardAsync(GetCurrentUserId());
+        return Ok(result);
+    }
 
     /// <summary>
     /// Gets fleet average score per week (default: last 8 weeks).
