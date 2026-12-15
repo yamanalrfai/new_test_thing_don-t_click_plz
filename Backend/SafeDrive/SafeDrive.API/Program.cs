@@ -170,6 +170,7 @@ builder.Services.Configure<SmtpSettings>(
     builder.Configuration.GetSection(SmtpSettings.SectionName));
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 builder.Services.AddScoped<WeeklyScorecardEmailJob>();
+builder.Services.AddScoped<NotificationEmailJob>();
 
 // SignalR
 builder.Services.AddSignalR();

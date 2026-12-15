@@ -12,7 +12,8 @@ namespace SafeDrive.Infra.Service
         ITripRepository tripRepo,
         IDrivingEventRepository drivingEventsRepo,
         IUserRepository userRepo,
-        IScoreHistoryRepository? scoreHistoryRepo = null) : IScoringService
+        IScoreHistoryRepository? scoreHistoryRepo = null,
+        INotificationRepository? notificationRepo = null) : IScoringService
     {
         public async Task<decimal?> CalculateDriverScoreAsync(int driverId)
         {
@@ -80,6 +81,10 @@ namespace SafeDrive.Infra.Service
                         ? RiskLevel.Medium
                         : RiskLevel.High;
 
+            // FR-24: the previous risk level is needed to tell if the driver just became High risk.
+            var driver = notificationRepo is null ? null : await userRepo.GetUserByIdAsync(driverId);
+            var previousRisk = driver?.RiskLevel;
+
             await userRepo.UpdateScoreAndRiskLevelAsync(driverId, score, riskLevel);
 
             if (scoreHistoryRepo is not null)
@@ -103,6 +108,27 @@ namespace SafeDrive.Infra.Service
                     history.RiskLevel = riskLevel;
                     await scoreHistoryRepo.UpdateAsync(history);
                 }
+            }
+
+            if (driver is not null && riskLevel == RiskLevel.High && previousRisk != RiskLevel.High)
+                await NotifyManagersDriverBecameHighRiskAsync(driver.Id, driver.FullName, score);
+        }
+
+        // FR-24: tell every active Safety Manager. Saving through INotificationRepository also
+        // queues the notification email (see NotificationRepository.CreateAsync).
+        private async Task NotifyManagersDriverBecameHighRiskAsync(
+            int driverId, string driverName, decimal? score)
+        {
+            var managers = await userRepo.GetUsersByRoleAsync(UserRoles.SafetyManger);
+
+            foreach (var manager in managers.Where(m => m.IsActive))
+            {
+                await notificationRepo!.CreateAsync(
+                    SafeDrive.Core.Mappings.NotificationMappings.ToEntity(
+                        manager.Id,
+                        "Driver became High risk",
+                        $"{driverName} is now High risk (score {score:0.##}).",
+                        $"/drivers/{driverId}"));
             }
         }
 

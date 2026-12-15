@@ -64,6 +64,23 @@ public class DrivingEventService(
 
         await publisher.PublishNewEventAsync(response);
 
+        // FR-24: high-severity events notify the safety managers (the notification is also emailed).
+        // A notification problem must never fail the event the simulator just reported.
+        if (response.IsHighSeverity)
+        {
+            try
+            {
+                await NotifySafetyManagersAsync(
+                    "High-severity driving event",
+                    $"{response.DriverName} had a high-severity {response.Type} event (#{response.Id}).",
+                    response.Id);
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Could not notify managers about high-severity event {EventId}.", response.Id);
+            }
+        }
+
         return response;
     }
 
