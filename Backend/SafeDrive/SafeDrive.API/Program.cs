@@ -16,6 +16,7 @@ using SafeDrive.Core.Service;
 using SafeDrive.Core.Storage;
 using SafeDrive.Core.Validators;
 using SafeDrive.Infra.Data;
+using SafeDrive.Infra.Email;
 using SafeDrive.Infra.Jobs;
 using SafeDrive.Infra.Repository;
 using SafeDrive.Infra.Security;
@@ -163,6 +164,12 @@ builder.Services.AddScoped<
     IValidator<ChangeUserStatusDto>,
     ChangeUserStatusDtoValidator>();
 
+
+// Email (SMTP settings come from the "Smtp" section of appsettings)
+builder.Services.Configure<SmtpSettings>(
+    builder.Configuration.GetSection(SmtpSettings.SectionName));
+builder.Services.AddScoped<IEmailService, SmtpEmailService>();
+builder.Services.AddScoped<WeeklyScorecardEmailJob>();
 
 // SignalR
 builder.Services.AddSignalR();
