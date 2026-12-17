@@ -5,6 +5,9 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
+using System.Security.Claims;
 using Microsoft.OpenApi;
 using SafeDrive.API.Jobs;
 using SafeDrive.API.Middleware;
@@ -156,6 +159,7 @@ builder.Services.AddScoped<
     IDrivingEventService,
     DrivingEventService>();
 
+
 //Validators
 builder.Services.AddScoped<
     IValidator<ChangeUserRoleDto>,
@@ -168,6 +172,52 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IValidator<DriverScorecardFilterDto>,
     DriverScorecardFilterDtoValidator>();
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<PasswordRecoveryQueue>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<PasswordRecoveryQueue>());
+var allowDevelopmentSmtp = builder.Environment.IsDevelopment();
+builder.Services.AddOptions<PasswordRecoveryOptions>()
+    .BindConfiguration("PasswordRecovery")
+    .Validate(o =>
+    {
+        if (!Uri.TryCreate(
+            o.ResetPasswordUrl,
+            UriKind.Absolute,
+            out var url))
+        {
+            return false;
+        }
+
+        var secureUrl = url.Scheme == Uri.UriSchemeHttps;
+
+        var localDevelopmentUrl =
+            builder.Environment.IsDevelopment() &&
+            url.Scheme == Uri.UriSchemeHttp &&
+            url.IsLoopback;
+
+        return (secureUrl || localDevelopmentUrl)
+            && url.UserInfo.Length == 0
+            && url.Fragment.Length == 0;
+    }, "Configure a valid password reset URL.")
+    .Validate<Microsoft.Extensions.Options.IOptions<SmtpSettings>>((options, smtp) =>
+        !string.IsNullOrWhiteSpace(smtp.Value.Host) && smtp.Value.Port is > 0 and <= 65535
+        && System.Net.Mail.MailAddress.TryCreate(smtp.Value.FromAddress, out _)
+        && (allowDevelopmentSmtp || smtp.Value.Security is
+            MailKit.Security.SecureSocketOptions.StartTls or MailKit.Security.SecureSocketOptions.SslOnConnect),
+        "Configure SMTP host, port, sender and required TLS for password recovery.");
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("password-recovery", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+});
+builder.Services.AddScoped<IPasswordRecoveryService, PasswordRecoveryService>();
+
+builder.Services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
+
+builder.Services.AddScoped<IPasswordResetEmailSender, MailKitPasswordResetEmailSender>();
 
 
 // Email (SMTP settings come from the "Smtp" section of appsettings)
@@ -209,6 +259,7 @@ builder.Services
 
         option.Events = new JwtBearerEvents
         {
+            OnTokenValidated = JwtVersionValidation.ValidateAsync,
             OnMessageReceived = ctx =>
             {
                 var token = ctx.Request.Query["access_token"];
@@ -259,7 +310,7 @@ builder.Services.AddSwaggerGen(options =>
 
 
 // Scoring and Dashboard
-builder.Services.AddSingleton(TimeProvider.System);
+
 
 builder.Services.AddScoped<
     IScoringService,
@@ -270,6 +321,16 @@ builder.Services.AddScoped<
     DashboardService>();
 
 // Add services to the container.
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AngularClient", policy =>
+        policy
+            .WithOrigins(
+                "http://localhost:4200",
+                "https://localhost:4200")
+            .AllowAnyHeader()
+            .AllowAnyMethod());
+});
 
 builder.Services.AddControllers();
 
@@ -295,9 +356,11 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.UseRouting();
+app.UseCors("AngularClient");
+app.UseRateLimiter();
 
-app.UseAuthentication();
-app.UseMiddleware<MustChangePasswordMiddleware>();
+app.UseAuthentication(); app.UseMiddleware<MustChangePasswordMiddleware>();
 
 app.UseAuthorization();
 

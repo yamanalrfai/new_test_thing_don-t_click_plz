@@ -12,6 +12,8 @@ namespace SafeDrive.Infra.Security
 {
     public class JwtTokenService (IOptions<JWTsetting> options): ITokenService
     {
+        public const string VersionClaim = "token_version";
+
         public (string Token, DateTime ExpireAt) CreateToken(User user)
         {
             var jwt = options.Value;
@@ -26,7 +28,8 @@ namespace SafeDrive.Infra.Security
                 ([
                     new Claim(ClaimTypes.NameIdentifier , user.Id.ToString()),
                     new Claim(ClaimTypes.Email , user.Email),
-                    new Claim(ClaimTypes.Role, user.Role.Name)
+                    new Claim(ClaimTypes.Role, user.Role.Name),
+                    new Claim(VersionClaim, user.TokenVersion.ToString(System.Globalization.CultureInfo.InvariantCulture))
 
                 ]),
 

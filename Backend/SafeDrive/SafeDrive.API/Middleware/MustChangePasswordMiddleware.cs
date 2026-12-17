@@ -12,7 +12,10 @@ public sealed class MustChangePasswordMiddleware(RequestDelegate next)
         var isLoginRequest = context.Request.Path.Equals(
             "/api/auth/login", StringComparison.OrdinalIgnoreCase)
             && HttpMethods.IsPost(context.Request.Method);
-        if (!isLoginRequest && context.User.Identity?.IsAuthenticated == true)
+        var isRecovery = context.GetEndpoint()?.Metadata
+            .GetMetadata<Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor>()?.ControllerTypeInfo
+            .AsType() == typeof(SafeDrive.API.Controllers.PasswordRecoveryController);
+        if (!isLoginRequest && !isRecovery && context.User.Identity?.IsAuthenticated == true)
         {
             var userClaim = context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value
                 ?? context.User.FindFirst("sub")?.Value

@@ -57,6 +57,7 @@ public class DriverQueryTests : IDisposable
                 "RiskLevel" TEXT NOT NULL,
                 "IsActive" INTEGER NOT NULL,
                 "MustChangePassword" INTEGER NOT NULL,
+                "TokenVersion" INTEGER NOT NULL DEFAULT 0,
                 "Status" INTEGER NOT NULL,
                 FOREIGN KEY ("RoleId") REFERENCES "Roles" ("Id")
             );
