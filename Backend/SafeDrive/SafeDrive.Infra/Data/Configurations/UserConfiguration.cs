@@ -33,6 +33,8 @@ namespace SafeDrive.Infra.Data.Configurations
             builder.Property(u => u.PasswordHash)
                 .IsRequired();
 
+            builder.Property(u => u.TokenVersion).HasDefaultValue(0).IsRequired();
+
             builder.Property(u => u.MustChangePassword)
                 .IsRequired();
 
