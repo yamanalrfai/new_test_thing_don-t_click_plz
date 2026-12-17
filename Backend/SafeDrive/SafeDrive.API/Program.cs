@@ -138,6 +138,7 @@ builder.Services.AddScoped<
 
 builder.Services.AddScoped<WeeklyScorecardJob>();
 builder.Services.AddScoped<NightlyScoreRecalculationJob>();
+builder.Services.AddScoped<HighRiskFlaggingJob>();
 
 
 builder.Services.AddSingleton<IImageService>(

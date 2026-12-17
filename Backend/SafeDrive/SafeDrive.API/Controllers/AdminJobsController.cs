@@ -54,7 +54,17 @@ namespace SafeDrive.API.Controllers
 
 
         [HttpPost("flag-high-risk")]
-        public Task<IActionResult> FlagHighRisk()
-            => throw new NotImplementedException();
+        public IActionResult FlagHighRisk(
+     [FromServices] IBackgroundJobClient backgroundJobs)
+        {
+            var jobId = backgroundJobs.Enqueue<HighRiskFlaggingJob>(
+                job => job.ExecuteAsync());
+
+            return Accepted(new
+            {
+                JobId = jobId,
+                Message = "High-risk flagging job queued successfully."
+            });
+        }
     }
 }
