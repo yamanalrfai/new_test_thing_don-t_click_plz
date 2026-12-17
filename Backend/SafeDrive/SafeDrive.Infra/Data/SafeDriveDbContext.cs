@@ -21,6 +21,7 @@ public class AppDbContext : DbContext
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<DriverScoreHistory> DriverScoreHistories => Set<DriverScoreHistory>();
     public DbSet<CoachingSessionEvent> CoachingSessionEvents => Set<CoachingSessionEvent>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

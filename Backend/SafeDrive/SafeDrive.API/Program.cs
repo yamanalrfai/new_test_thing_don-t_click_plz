@@ -170,6 +170,12 @@ builder.Services.AddScoped<
     DriverScorecardFilterDtoValidator>();
 
 
+// Audit log
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserAccessor, SafeDrive.API.Services.CurrentUserAccessor>();
+builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+
 // Email (SMTP settings come from the "Smtp" section of appsettings)
 builder.Services.Configure<SmtpSettings>(
     builder.Configuration.GetSection(SmtpSettings.SectionName));
