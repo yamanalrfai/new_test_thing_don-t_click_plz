@@ -14,11 +14,13 @@ public interface INotificationService
         string? link = null);
 
     Task<List<NotificationResponseDto>> GetMineAsync(
-        int userId);
+        int userId , bool unreadonly = false);
 
     Task<int> GetUnreadCountAsync(int userId);
 
     Task MarkAsReadAsync(
         int notificationId,
         int userId);
+    Task MarkAllAsReadAsync(int userId);
+    
 }

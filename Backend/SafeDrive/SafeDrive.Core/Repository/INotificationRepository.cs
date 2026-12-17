@@ -10,11 +10,13 @@ public interface INotificationRepository
     Task<Notification> CreateAsync(
         Notification notification);
 
-    Task<List<Notification>> GetByUserIdAsync(int userId);
+    Task<List<Notification>> GetByUserIdAsync(int userId , bool unreadOnly);
 
     Task<Notification?> GetByIdAsync(int id);
 
     Task<int> GetUnreadCountAsync(int userId);
 
     Task UpdateAsync(Notification notification);
+    Task MarkAllAsReadAsync(int userId);
+Task AddAsync(Notification notification, CancellationToken cancellationToken = default);
 }

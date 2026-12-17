@@ -10,7 +10,7 @@ namespace SafeDrive.Infra.Service;
 
 public class CoachingService(
     ICoachingSessionRepository repository,
-    INotificationRepository notificationRepository,
+    INotificationService notificationService,
     IUserRepository userRepository,
     IAuditLogService? auditLog = null) : ICoachingService
 {
@@ -129,7 +129,6 @@ public class CoachingService(
             throw new ArgumentException("A coaching session can be completed or marked missed after its scheduled time.");
     }
 
-    private Task<Notification> NotifyDriverAsync(int driverId, string title, string message, int sessionId) =>
-        notificationRepository.CreateAsync(NotificationMappings.ToEntity(
-            driverId, title, message, $"/coaching/{sessionId}"));
+    private Task NotifyDriverAsync(int driverId, string title, string message, int sessionId) =>
+        notificationService.CreateAsync( driverId, title, message, $"/coaching/{sessionId}");
 }

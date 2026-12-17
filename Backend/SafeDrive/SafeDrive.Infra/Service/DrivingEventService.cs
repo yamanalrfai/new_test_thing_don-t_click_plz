@@ -63,26 +63,45 @@ public class DrivingEventService(
 
         var response = saved.ToResponseDto(trip);
 
-        await publisher.PublishNewEventAsync(response);
+     await publisher.PublishNewEventAsync(response);
 
-        // FR-24: high-severity events notify the safety managers (the notification is also emailed).
-        // A notification problem must never fail the event the simulator just reported.
-        if (response.IsHighSeverity)
-        {
-            try
-            {
-                await NotifySafetyManagersAsync(
-                    "High-severity driving event",
-                    $"{response.DriverName} had a high-severity {response.Type} event (#{response.Id}).",
-                    response.Id);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Could not notify managers about high-severity event {EventId}.", response.Id);
-            }
-        }
+// FR-24: Notify the driver and Safety Managers about high-severity events.
+// Notification failures must not fail an event that was already saved.
+if (IsHighSeverity(saved.Severity))
+{
+    try
+    {
+        await notificationService.CreateAsync(
+            trip.DriverId,
+            "High-severity driving event detected",
+            $"A high-severity {saved.Type} event (#{saved.Id}) was recorded on your trip.",
+            $"/events/{saved.Id}");
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(
+            ex,
+            "Could not notify driver about high-severity event {EventId}.",
+            saved.Id);
+    }
 
-        return response;
+    try
+    {
+        await NotifySafetyManagersAsync(
+            "High-severity driving event",
+            $"{response.DriverName} had a high-severity {response.Type} event (#{response.Id}).",
+            response.Id);
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(
+            ex,
+            "Could not notify managers about high-severity event {EventId}.",
+            response.Id);
+    }
+}
+
+return response;
     }
 
     public async Task<DrivingEventResponseDto> GetByIdAsync(int eventId, int currentUserId, bool canViewAll)
@@ -198,6 +217,15 @@ public class DrivingEventService(
     {
         var events = await eventRepo.GetByReviewStatusAsync(EventReviewStatus.Disputed);
         return events.Select(e => e.ToResponseDto(e.Trip)).ToList();
+    }
+    private static bool IsHighSeverity(object? severity)
+    {
+        if (severity is null)
+            return false;
+
+        return string.
+        Equals(severity.ToString(), 
+        "High", StringComparison.OrdinalIgnoreCase);
     }
 
     private async Task<DrivingEvent> LoadWithTripAsync(int eventId) =>

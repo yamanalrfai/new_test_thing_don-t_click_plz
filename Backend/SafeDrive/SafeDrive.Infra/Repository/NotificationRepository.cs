@@ -37,13 +37,20 @@ public class NotificationRepository(
 
         return notification;
     }
-
-    public Task<List<Notification>> GetByUserIdAsync(int userId) => db.Notifications
+//====================
+    public Task<List<Notification>> GetByUserIdAsync(int userId , bool unreadOnly = false)
+    {
+        var query = db.Notifications
         .AsNoTracking()
-        .Where(notification => notification.UserId == userId)
-        .OrderByDescending(notification => notification.CreatedAt)
+        .Where(n => n.UserId == userId);
+        if(unreadOnly)
+        query = query.Where(n => !n.IsRead);
+        return query.OrderByDescending(n => n.CreatedAt)
         .ToListAsync();
-
+    }
+        
+        
+//===============
     public Task<Notification?> GetByIdAsync(int id) =>
         db.Notifications.FirstOrDefaultAsync(notification => notification.Id == id);
 
@@ -52,6 +59,20 @@ public class NotificationRepository(
 
     public async Task UpdateAsync(Notification notification)
     {
+        db.Notifications.Update(notification);
         await db.SaveChangesAsync();
     }
+    public async Task MarkAllAsReadAsync(int userId)
+    {
+        await db.Notifications
+            .Where(n => n.UserId == userId && !n.IsRead)
+          .ExecuteUpdateAsync(
+            setters => setters.SetProperty(n => n.IsRead, true));
+             }
+
+     public async Task AddAsync(Notification notification, CancellationToken cancellationToken = default)
+{
+    await db.Notifications.AddAsync(notification, cancellationToken);
+    await db.SaveChangesAsync(cancellationToken);
+}
 }
