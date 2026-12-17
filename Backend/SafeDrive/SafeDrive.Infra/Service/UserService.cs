@@ -29,7 +29,8 @@ namespace SafeDrive.Infra.Service
      IValidator<ChangeUserStatusDto> statusValidator, 
      IValidator<DriverFilterDto> driverFilterValidator,
       IImageService? imageService = null,
-     IValidator<UploadUserImageDto>? uploadImageValidator = null
+     IValidator<UploadUserImageDto>? uploadImageValidator = null,
+     IAuditLogService? auditLog = null
  ) : IUserService
     {
         // FR-01: Create User
@@ -236,7 +237,16 @@ namespace SafeDrive.Infra.Service
         {
             if (id == currentUserId)
                 throw new FluentValidation.ValidationException("You cannot deactivate your own account.");
-            return ChangeUserStatus(id, (int)UserStatus.Deactive);
+            return DeactivateAndAuditAsync(id, currentUserId);
+        }
+
+        private async Task<UserResponseDto> DeactivateAndAuditAsync(int id, int currentUserId)
+        {
+            var result = await ChangeUserStatus(id, (int)UserStatus.Deactive);
+            if (auditLog is not null)
+                await auditLog.LogAsync("UserDeactivated", "User", id,
+                    $"Account of user #{id} was deactivated.", currentUserId);
+            return result;
         }
 
         // FR-06: Change User Role
@@ -252,6 +262,9 @@ namespace SafeDrive.Infra.Service
             var selectedRole = await roleRepo.GetByNameAsync(dto.role.Trim())
                 ?? throw new KeyNotFoundException("Role not found.");
 
+            // Read before the update: the repository changes the same tracked entity.
+            var previousRole = user.Role?.Name ?? "unknown";
+
             var updated = await userRepo.ChangUserRole(
                 dto.userId, selectedRole.Id);
 
@@ -260,6 +273,10 @@ namespace SafeDrive.Infra.Service
                     "Failed to update user role.");
 
             dto.ToEntity(user, selectedRole);
+
+            if (auditLog is not null)
+                await auditLog.LogAsync("UserRoleChanged", "User", dto.userId,
+                    $"Role changed from {previousRole} to {selectedRole.Name}.");
 
             return user.ToDto();
         }

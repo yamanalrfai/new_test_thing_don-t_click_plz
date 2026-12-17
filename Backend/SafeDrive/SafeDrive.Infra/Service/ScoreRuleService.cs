@@ -13,7 +13,8 @@ namespace SafeDrive.Infra.Service
         IScoreRuleRepository rep,
         IValidator<CreateScoreRuleDto> createValidator,
         IValidator<UpdateScoreRuleDto> updateValidator,
-         ITripRepository? tripRepository = null) : IScoreRuleService
+         ITripRepository? tripRepository = null,
+         IAuditLogService? auditLog = null) : IScoreRuleService
     {
         public async Task<ScoreRuleResponseDto> CreateAsync(CreateScoreRuleDto dto)
         {
@@ -27,6 +28,9 @@ namespace SafeDrive.Infra.Service
         "A score rule for this event type already exists.");
 
             scoreRule = await rep.CreateAsync(scoreRule);
+            if (auditLog is not null)
+                await auditLog.LogAsync("ScoreRuleCreated", "ScoreRule", scoreRule.Id,
+                    $"Created rule for {scoreRule.EventType}: {scoreRule.PenaltyPoints} points, active: {scoreRule.IsActive}.");
             return scoreRule.ToDto();
              
         }
@@ -38,6 +42,9 @@ namespace SafeDrive.Infra.Service
                 ?? throw new NotFoundException($"Score rule with id {id} was not found.");
 
             await rep.DeleteAsync(scoreRule);
+            if (auditLog is not null)
+                await auditLog.LogAsync("ScoreRuleDeleted", "ScoreRule", id,
+                    $"Deleted rule for {scoreRule.EventType}: {scoreRule.PenaltyPoints} points, active: {scoreRule.IsActive}.");
 
         }
 
@@ -65,10 +72,16 @@ namespace SafeDrive.Infra.Service
             var scoreRule = await rep.GetByIdAsync(id)
                 ?? throw new NotFoundException($"Score rule with id {id} was not found.");
 
+            var previousPoints = scoreRule.PenaltyPoints;
+            var previousActive = scoreRule.IsActive;
+
             scoreRule.PenaltyPoints = dto.PenaltyPoints;
             scoreRule.IsActive = dto.IsActive;
 
             await rep.UpdateAsync(scoreRule);
+            if (auditLog is not null)
+                await auditLog.LogAsync("ScoreRuleUpdated", "ScoreRule", id,
+                    $"Rule for {scoreRule.EventType}: points {previousPoints} -> {scoreRule.PenaltyPoints}, active {previousActive} -> {scoreRule.IsActive}.");
             return scoreRule.ToDto();
         }
 

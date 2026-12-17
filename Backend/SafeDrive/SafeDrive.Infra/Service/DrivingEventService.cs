@@ -22,7 +22,8 @@ public class DrivingEventService(
     IDrivingEventPublisher publisher,
     ILogger<DrivingEventService> logger,
     IValidator<CreateDrivingEventDto>? eventValidator = null,
-    IBackgroundJobClient? backgroundJobs = null) : IDrivingEventService
+    IBackgroundJobClient? backgroundJobs = null,
+    IAuditLogService? auditLog = null) : IDrivingEventService
 {
     private static readonly TimeSpan ClockTolerance = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan DisputeWindow = TimeSpan.FromDays(7);
@@ -157,6 +158,8 @@ public class DrivingEventService(
 
         StampReview(ev, EventReviewStatus.Accepted, managerId, note: null);
         await eventRepo.UpdateAsync(ev);
+        await AuditDisputeDecisionAsync(ev, "DisputeAccepted",
+            $"Dispute on event #{ev.Id} was reviewed and the event stays in the score.", managerId);
 
         await NotifyDriverAsync(ev, "Dispute accepted",
             $"Your dispute on event #{ev.Id} was reviewed and the event stays in your score.");
@@ -176,6 +179,8 @@ public class DrivingEventService(
 
         StampReview(ev, EventReviewStatus.Dismissed, managerId, dto.Note.Trim());
         await eventRepo.UpdateAsync(ev);
+        await AuditDisputeDecisionAsync(ev, "DisputeDismissed",
+            $"Event #{ev.Id} was dismissed and removed from the score. Note: {dto.Note.Trim()}", managerId);
 
         if (backgroundJobs is not null)
         {
@@ -213,6 +218,9 @@ public class DrivingEventService(
         if (note is not null)
             ev.ReviewNote = note;
     }
+
+    private Task AuditDisputeDecisionAsync(DrivingEvent ev, string action, string details, int managerId) =>
+        auditLog?.LogAsync(action, "DrivingEvent", ev.Id, details, managerId) ?? Task.CompletedTask;
 
     private async Task NotifyDriverAsync(DrivingEvent ev, string title, string message)
     {
