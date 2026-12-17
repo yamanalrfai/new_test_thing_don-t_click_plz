@@ -51,6 +51,7 @@ public sealed class DashboardKpiRepositoryTests : IAsyncLifetime
                 "RiskLevel" TEXT NOT NULL,
                 "IsActive" INTEGER NOT NULL,
                 "MustChangePassword" INTEGER NOT NULL,
+                "TokenVersion" INTEGER NOT NULL DEFAULT 0,
                 "Status" INTEGER NOT NULL
             );
             """);

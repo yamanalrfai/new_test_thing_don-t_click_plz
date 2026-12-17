@@ -15,6 +15,7 @@ namespace SafeDrive.Core.Entities.User
         public string Email { get; set; } = string.Empty;
         public string PhoneNumber { get; set; } = string.Empty;
         public string PasswordHash { get; set; } = string.Empty;
+        public int TokenVersion { get; set; } = 0;
 
         public string? LicenceNumber { get; set; }
         public string? ImageURL { get; set; }

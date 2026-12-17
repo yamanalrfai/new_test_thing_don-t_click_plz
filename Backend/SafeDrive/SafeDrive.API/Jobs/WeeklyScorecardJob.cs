@@ -1,10 +1,13 @@
-﻿using SafeDrive.Core.Service;
+﻿using Hangfire;
+using SafeDrive.Core.Service;
+using SafeDrive.Infra.Email;
 
 namespace SafeDrive.API.Jobs;
 
 public class WeeklyScorecardJob(
     IWeeklyScorecardService weeklyScorecardService,
-    ILogger<WeeklyScorecardJob> logger)
+    ILogger<WeeklyScorecardJob> logger,
+    IBackgroundJobClient? backgroundJobs = null)
 {
     public async Task ExecuteAsync()
     {
@@ -46,12 +49,23 @@ public class WeeklyScorecardJob(
         // 7. Log preparation result
         logger.LogInformation(
             "Prepared {Count} weekly scorecards for " +
-            "{FromUtc} to {ToUtc}. " +
-            "Emails have NOT been sent yet.",
+            "{FromUtc} to {ToUtc}.",
             scorecards.Count,
             fromUtc,
             toUtc);
 
-        // Email delivery will be added
+        // FR-27: queue one email job per driver (a failed address retries on its own).
+        if (backgroundJobs is null)
+            return;
+
+        foreach (var scorecard in scorecards)
+        {
+            backgroundJobs.Enqueue<WeeklyScorecardEmailJob>(
+                job => job.SendAsync(scorecard));
+        }
+
+        logger.LogInformation(
+            "Queued {Count} weekly scorecard emails.",
+            scorecards.Count);
     }
 }

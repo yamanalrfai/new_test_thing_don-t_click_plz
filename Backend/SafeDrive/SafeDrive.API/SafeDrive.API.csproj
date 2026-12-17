@@ -7,6 +7,7 @@
     <UserSecretsId>573d75b9-7c37-4b53-9b84-fc3201356825</UserSecretsId>
   </PropertyGroup>
 
+
   <ItemGroup>
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
     <PackageReference Include="Hangfire.AspNetCore" Version="1.8.25" />

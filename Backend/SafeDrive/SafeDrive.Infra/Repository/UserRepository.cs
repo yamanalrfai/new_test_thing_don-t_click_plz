@@ -37,6 +37,7 @@ namespace SafeDrive.Infra.Repository
 
             user.PasswordHash = passwordHash;
             user.MustChangePassword = false;
+            await InvalidateRecoveryLinksAsync(user.Id);
 
             
             await db.SaveChangesAsync();
@@ -68,6 +69,7 @@ namespace SafeDrive.Infra.Repository
             
             else
             user.Status = UserStatus.Deactive;
+            user.TokenVersion++;
 
             await db.SaveChangesAsync();
 
@@ -87,6 +89,8 @@ namespace SafeDrive.Infra.Repository
 
             user.RoleId = role.Id;
             user.Role = role;
+            user.TokenVersion++;
+
             await db.SaveChangesAsync();
             return true;
 
@@ -119,6 +123,10 @@ namespace SafeDrive.Infra.Repository
 
             
             
+            var originalEmail = db.Entry(targetUser).Property(u => u.Email).OriginalValue;
+            if (!string.Equals(originalEmail, user.Email, StringComparison.OrdinalIgnoreCase))
+                await InvalidateRecoveryLinksAsync(user.Id);
+
             targetUser.FullName = user.FullName;
             targetUser.Email = user.Email;
             targetUser.PhoneNumber = user.PhoneNumber;
@@ -129,6 +137,16 @@ namespace SafeDrive.Infra.Repository
             return true;
         }
 
+
+        // Save these changes together with the email or password update.
+        private async Task InvalidateRecoveryLinksAsync(int userId)
+        {
+            var now = DateTime.UtcNow;
+            var links = await db.Set<PasswordResetToken>()
+                .Where(t => t.UserId == userId && t.UsedAtUtc == null && t.ExpiresAtUtc > now)
+                .ToListAsync();
+            foreach (var link in links) link.UsedAtUtc = now;
+        }
 
         public async Task<List<User>> GetAllUsersAsync(string? search, int? roleId, bool? isActive, string? sortBy, bool descending, int pageNumber, int pageSize)
         {

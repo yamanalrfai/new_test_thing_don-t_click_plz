@@ -1,0 +1,167 @@
+
+<div class="login-page" data-bs-theme="dark">
+
+  <div class="login-overlay"></div>
+
+  <div class="container-fluid login-container">
+
+    <div class="row align-items-center min-vh-100">
+
+      <!-- Left Side: Login Form -->
+      <div class="col-lg-5 login-form-section">
+
+        <div class="card glass-card">
+
+          <div class="card-body">
+
+            <!-- Logo -->
+            <div class="text-center mb-4">
+              <img
+                src="assets/logos/logo.png"
+                alt="SafeDrive Logo"
+                class="login-logo"
+              />
+            </div>
+
+            <!-- Heading -->
+            <div class="text-center mb-4">
+              <h1 class="login-title">Welcome Captain!</h1>
+
+              <p class="login-subtitle">
+                Sign in to your account
+              </p>
+            </div>
+
+            <!-- Login Form -->
+            <form
+              [formGroup]="loginForm"
+              (ngSubmit)="onSubmit()"
+            >
+
+              <!-- Email -->
+              <div class="mb-3">
+
+                <label for="email" class="form-label">
+                  Email address
+                </label>
+
+                <input
+                  id="email"
+                  type="email"
+                  class="form-control glass-input"
+                  placeholder="Enter your email"
+                  formControlName="email"
+                  autocomplete="username"
+                />
+
+                @if (email.invalid && email.touched) {
+                  <small class="validation-error">
+                    Please enter a valid email address.
+                  </small>
+                }
+
+              </div>
+
+              <!-- Password -->
+              <div class="mb-4">
+
+                <label for="password" class="form-label">
+                  Password
+                </label>
+
+                <div class="password-container">
+
+                  <input
+                    id="password"
+                    [type]="showPassword ? 'text' : 'password'"
+                    class="form-control glass-input password-input"
+                    placeholder="Enter your password"
+                    formControlName="password"
+                    autocomplete="current-password"
+                  />
+
+                  <button
+                    type="button"
+                    class="password-toggle"
+                    (click)="togglePassword()"
+                    [attr.aria-label]="showPassword
+                      ? 'Hide password'
+                      : 'Show password'"
+                  >
+                    {{ showPassword ? 'Hide' : 'Show' }}
+                  </button>
+
+                </div>
+
+                @if (password.invalid && password.touched) {
+                  <small class="validation-error">
+                    Password is required.
+                  </small>
+                }
+
+              </div>
+
+              <!-- Submit Button -->
+              <button
+                type="submit"
+                class="btn login-btn w-100"
+              >
+                Sign In
+              </button>
+
+              @if (message) {
+                <p class="login-message mt-3" role="status">
+                  {{ message }}
+                </p>
+              }
+
+            </form>
+
+            <!-- Slogan -->
+            <div class="login-footer text-center mt-4">
+              Ready to Take Control?
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+     <!-- Right Side: Brand & Car -->
+<div class="col-lg-7 car-section">
+
+  <div class="brand-container">
+
+    <h1 class="brand-name">PILOT</h1>
+
+    <p class="brand-tagline">
+      Take the Wheel and Make Safety Real!
+    </p>
+
+  </div>
+<div class="car-motion">
+
+  <div class="speed-lines">
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <img
+    src="assets/illustrations/car.png"
+    alt="PILOT vehicle"
+    class="car-image"
+  />
+
+</div>
+
+</div>
+
+    </div>
+
+  </div>
+
+</div>

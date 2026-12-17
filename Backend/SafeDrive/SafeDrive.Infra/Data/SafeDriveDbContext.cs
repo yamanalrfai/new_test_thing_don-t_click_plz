@@ -12,6 +12,8 @@ public class AppDbContext : DbContext
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
     public DbSet<UserEntity> Users => Set<UserEntity>();
+    public DbSet<SafeDrive.Core.Entities.User.PasswordResetToken>
+    PasswordResetTokens => Set<SafeDrive.Core.Entities.User.PasswordResetToken>();
     public DbSet<RoleEntity> Roles => Set<RoleEntity>();
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
     public DbSet<Trip> Trips => Set<Trip>();
@@ -21,6 +23,7 @@ public class AppDbContext : DbContext
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<DriverScoreHistory> DriverScoreHistories => Set<DriverScoreHistory>();
     public DbSet<CoachingSessionEvent> CoachingSessionEvents => Set<CoachingSessionEvent>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

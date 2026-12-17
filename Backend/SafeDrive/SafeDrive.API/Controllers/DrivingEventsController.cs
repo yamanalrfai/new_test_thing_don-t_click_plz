@@ -83,6 +83,24 @@ public class DrivingEventsController(
         return Ok(await disputeService.GetDisputedEventsAsync());
     }
 
+    // Accept a Dispute Review (the event stays in the driver's score)
+    [HttpPost("{eventId:int}/accept")]
+    [Authorize(Roles = "Admin,SafetyManager")]
+    public async Task<ActionResult<DrivingEventResponseDto>> Accept(int eventId)
+    {
+        return Ok(await eventService.AcceptAsync(eventId, GetCurrentUserId()));
+    }
+
+    // Dismiss a Disputed Event (the event is removed from the driver's score)
+    [HttpPost("{eventId:int}/dismiss")]
+    [Authorize(Roles = "Admin,SafetyManager")]
+    public async Task<ActionResult<DrivingEventResponseDto>> Dismiss(
+        int eventId,
+        [FromBody] DismissEventDto dto)
+    {
+        return Ok(await eventService.DismissAsync(eventId, GetCurrentUserId(), dto));
+    }
+
     // Check Viewer Permissions
     private bool CanViewAllEvents()
     {

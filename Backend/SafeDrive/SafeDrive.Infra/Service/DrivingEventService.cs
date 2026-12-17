@@ -22,7 +22,8 @@ public class DrivingEventService(
     IDrivingEventPublisher publisher,
     ILogger<DrivingEventService> logger,
     IValidator<CreateDrivingEventDto>? eventValidator = null,
-    IBackgroundJobClient? backgroundJobs = null) : IDrivingEventService
+    IBackgroundJobClient? backgroundJobs = null,
+    IAuditLogService? auditLog = null) : IDrivingEventService
 {
     private static readonly TimeSpan ClockTolerance = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan DisputeWindow = TimeSpan.FromDays(7);
@@ -62,16 +63,45 @@ public class DrivingEventService(
 
         var response = saved.ToResponseDto(trip);
 
-        await publisher.PublishNewEventAsync(response);
-        if (saved.Severity == SeverityLevel.High)
+     await publisher.PublishNewEventAsync(response);
+
+// FR-24: Notify the driver and Safety Managers about high-severity events.
+// Notification failures must not fail an event that was already saved.
+if (IsHighSeverity(saved.Severity))
 {
-    await notificationService.CreateAsync(
-        trip.DriverId,
-        "High-severity driving event detected",
-        $"A high-severity {saved.Type} event (#{saved.Id}) was recorded on your trip.",
-        $"/events/{saved.Id}");
+    try
+    {
+        await notificationService.CreateAsync(
+            trip.DriverId,
+            "High-severity driving event detected",
+            $"A high-severity {saved.Type} event (#{saved.Id}) was recorded on your trip.",
+            $"/events/{saved.Id}");
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(
+            ex,
+            "Could not notify driver about high-severity event {EventId}.",
+            saved.Id);
+    }
+
+    try
+    {
+        await NotifySafetyManagersAsync(
+            "High-severity driving event",
+            $"{response.DriverName} had a high-severity {response.Type} event (#{response.Id}).",
+            response.Id);
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(
+            ex,
+            "Could not notify managers about high-severity event {EventId}.",
+            response.Id);
+    }
 }
-        return response;
+
+return response;
     }
 
     public async Task<DrivingEventResponseDto> GetByIdAsync(int eventId, int currentUserId, bool canViewAll)
@@ -147,6 +177,8 @@ public class DrivingEventService(
 
         StampReview(ev, EventReviewStatus.Accepted, managerId, note: null);
         await eventRepo.UpdateAsync(ev);
+        await AuditDisputeDecisionAsync(ev, "DisputeAccepted",
+            $"Dispute on event #{ev.Id} was reviewed and the event stays in the score.", managerId);
 
         await NotifyDriverAsync(ev, "Dispute accepted",
             $"Your dispute on event #{ev.Id} was reviewed and the event stays in your score.");
@@ -166,6 +198,8 @@ public class DrivingEventService(
 
         StampReview(ev, EventReviewStatus.Dismissed, managerId, dto.Note.Trim());
         await eventRepo.UpdateAsync(ev);
+        await AuditDisputeDecisionAsync(ev, "DisputeDismissed",
+            $"Event #{ev.Id} was dismissed and removed from the score. Note: {dto.Note.Trim()}", managerId);
 
         if (backgroundJobs is not null)
         {
@@ -212,6 +246,9 @@ public class DrivingEventService(
         if (note is not null)
             ev.ReviewNote = note;
     }
+
+    private Task AuditDisputeDecisionAsync(DrivingEvent ev, string action, string details, int managerId) =>
+        auditLog?.LogAsync(action, "DrivingEvent", ev.Id, details, managerId) ?? Task.CompletedTask;
 
     private async Task NotifyDriverAsync(DrivingEvent ev, string title, string message)
     {

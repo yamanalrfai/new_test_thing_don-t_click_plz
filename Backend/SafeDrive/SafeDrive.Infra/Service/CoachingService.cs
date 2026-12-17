@@ -11,7 +11,8 @@ namespace SafeDrive.Infra.Service;
 public class CoachingService(
     ICoachingSessionRepository repository,
     INotificationService notificationService,
-    IUserRepository userRepository) : ICoachingService
+    IUserRepository userRepository,
+    IAuditLogService? auditLog = null) : ICoachingService
 {
     public async Task<CoachingResponseDto> ScheduleAsync(int managerId, ScheduleCoachingDto dto)
     {
@@ -46,6 +47,8 @@ public class CoachingService(
             }).ToList()
         });
 
+        await AuditAsync("CoachingScheduled", session.Id,
+            $"Scheduled for driver #{dto.DriverId} at {session.ScheduledAt:u}. Topic: {session.Topic}", managerId);
         await NotifyDriverAsync(dto.DriverId, "Coaching session scheduled",
             $"A coaching session about {session.Topic} was scheduled for {session.ScheduledAt:u}.", session.Id);
         return session.ToDto();
@@ -69,8 +72,10 @@ public class CoachingService(
     {
         ValidateFutureUtc(dto.ScheduledAt, "New scheduled date");
         var session = await GetScheduledSessionAsync(id, "rescheduled");
+        var previousDate = session.ScheduledAt;
         session.ScheduledAt = dto.ScheduledAt;
         await repository.UpdateAsync(session);
+        await AuditAsync("CoachingRescheduled", id, $"Moved from {previousDate:u} to {session.ScheduledAt:u}.");
         await NotifyDriverAsync(session.DriverId, "Coaching session rescheduled",
             $"Your coaching session about {session.Topic} was moved to {session.ScheduledAt:u}.", session.Id);
         return session.ToDto();
@@ -86,6 +91,7 @@ public class CoachingService(
         session.Status = CoachingStatus.Completed;
         session.Notes = dto.Notes.Trim();
         await repository.UpdateAsync(session);
+        await AuditAsync("CoachingCompleted", id, $"Session for driver #{session.DriverId} was completed.");
         return session.ToDto();
     }
 
@@ -95,8 +101,12 @@ public class CoachingService(
         EnsureSessionTimeHasPassed(session);
         session.Status = CoachingStatus.Missed;
         await repository.UpdateAsync(session);
+        await AuditAsync("CoachingMissed", id, $"Session for driver #{session.DriverId} was marked missed.");
         return session.ToDto();
     }
+
+    private Task AuditAsync(string action, int sessionId, string details, int? userId = null) =>
+        auditLog?.LogAsync(action, "CoachingSession", sessionId, details, userId) ?? Task.CompletedTask;
 
     private async Task<CoachingSession> GetScheduledSessionAsync(int id, string action)
     {
