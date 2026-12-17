@@ -267,6 +267,10 @@ builder.Services.AddScoped<
     ScoringService>();
 
 builder.Services.AddScoped<
+    IDriverLeaderboardService,
+    DriverLeaderboardService>();
+
+builder.Services.AddScoped<
     IDashboardService,
     DashboardService>();
 
