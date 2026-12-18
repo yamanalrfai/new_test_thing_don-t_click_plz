@@ -29,6 +29,7 @@
   <ItemGroup>
     <ProjectReference Include="..\SafeDrive.Core\SafeDrive.Core.csproj" />
     <ProjectReference Include="..\SafeDrive.Infra\SafeDrive.Infra.csproj" />
+	  <ProjectReference Include="..\..\..\Simulator\SafeDrive.Simulator\SafeDrive.Simulator.csproj" />
   </ItemGroup>
 
   <ItemGroup>

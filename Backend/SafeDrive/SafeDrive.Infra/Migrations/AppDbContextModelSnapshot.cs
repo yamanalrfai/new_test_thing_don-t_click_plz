@@ -444,7 +444,9 @@ namespace SafeDrive.Infra.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int>("TokenVersion")
-                        .HasColumnType("integer");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.HasKey("Id");
 
