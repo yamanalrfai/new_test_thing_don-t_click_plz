@@ -41,10 +41,18 @@ namespace SafeDrive.Infra.Service
             var scoreRule = await rep.GetByIdAsync(id)
                 ?? throw new NotFoundException($"Score rule with id {id} was not found.");
 
-            await rep.DeleteAsync(scoreRule);
+            scoreRule.IsActive = false;
+
+            await rep.UpdateAsync(scoreRule);
+
             if (auditLog is not null)
-                await auditLog.LogAsync("ScoreRuleDeleted", "ScoreRule", id,
-                    $"Deleted rule for {scoreRule.EventType}: {scoreRule.PenaltyPoints} points, active: {scoreRule.IsActive}.");
+            {
+                await auditLog.LogAsync(
+                    "ScoreRuleDeactivated",
+                    "ScoreRule",
+                    id,
+                    $"Disabled rule for {scoreRule.EventType}.");
+            }
 
         }
 

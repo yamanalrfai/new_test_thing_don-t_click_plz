@@ -40,13 +40,13 @@ public async Task<IActionResult> GetMine([FromQuery] bool unreadOnly = false)
     {
         await notificationService.MarkAsReadAsync(id , GetCurrentUserId());
         return NoContent();
-    } 
-    
-    
-///    /// 
+    }
 
-[HttpPost("{id:int}/read-all")]
-public async Task<IActionResult> MarkAllAsRead()
+
+    ///    /// 
+
+    [HttpPost("read-all")]
+    public async Task<IActionResult> MarkAllAsRead()
 {
     await notificationService.MarkAllAsReadAsync(GetCurrentUserId());
     return NoContent();

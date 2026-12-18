@@ -26,7 +26,8 @@ using SafeDrive.Infra.Repository;
 using SafeDrive.Infra.Security;
 using SafeDrive.Infra.Service;
 using SafeDrive.Infra.Storage;
-//using SafeDrive.API.Hubs;
+using SafeDrive.API.Hubs;
+using SafeDrive.API.Services;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -151,10 +152,9 @@ builder.Services.AddSingleton<IImageService>(
             builder.Environment.ContentRootPath,
             "wwwroot")));
 
-
 builder.Services.AddScoped<
     IDrivingEventPublisher,
-    NoOpDrivingEventPublisher>();
+    SignalRDrivingEventPublisher>();
 
 builder.Services.AddScoped<
     IDrivingEventService,
@@ -377,6 +377,7 @@ app.UseAuthorization();
 
 
 app.MapControllers();
+app.MapHub<SafetyHub>("/hubs/safety");
 
 app.MapHangfireDashboardWithAuthorizationPolicy(
     "HangfireAdmin");

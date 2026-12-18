@@ -60,11 +60,13 @@ public class TripService(
         trip.EndedAt = DateTime.UtcNow;
         trip.DistanceKm = dto.DistanceKm;
         trip.Status = TripStatus.Completed;
-        trip.Score = await scoringService.CalculateTripScoreAsync(tripId);
 
         await tripRepo.UpdateAsync(trip);
 
+        // Calculates the trip score, updates the driver's
+        // 30-day score and risk level, and writes score history.
         await scoringService.RecalculateTripAndDriverAsync(tripId);
+
         return trip.ToDto();
     }
 
@@ -101,7 +103,7 @@ public class TripService(
             ?? throw new NotFoundException($"Trip {tripId} was not found.");
 
         if (currentUserRole == "Driver" && trip.DriverId != currentUserId)
-            throw new UnauthorizedAccessException("You can only view your own trips.");
+            throw new ForbiddenException("You can only view your own trips.");
 
         return trip.ToDetailsDto();
     }
@@ -112,7 +114,7 @@ public class TripService(
             ?? throw new NotFoundException($"Trip {tripId} was not found.");
 
         if (currentUserRole == "Driver" && trip.DriverId != currentUserId)
-            throw new UnauthorizedAccessException("You can only view your own trips.");
+            throw new ForbiddenException("You can only view your own trips.");
 
         return trip.DrivingEvents
             .OrderBy(e => e.OccurredAt)

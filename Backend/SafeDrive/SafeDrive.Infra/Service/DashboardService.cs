@@ -17,9 +17,19 @@ public class DashboardService(
 {
     private DateTime UtcNow => (timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime;
 
-    public Task<AdminDashboardDto> GetAdminDashboardAsync()
+    public async Task<AdminDashboardDto> GetAdminDashboardAsync()
     {
-        throw new NotImplementedException();
+        var kpis = await GetDashboardKpisAsync();
+        var fleetHistory = await GetFleetScoreHistoryAsync();
+        var eventsByType = await GetEventsByTypeAsync();
+
+        return new AdminDashboardDto(
+            kpis.ActiveDrivers,
+            kpis.FleetAverageScore,
+            kpis.HighRiskDrivers,
+            kpis.EventsThisWeek,
+            fleetHistory,
+            eventsByType);
     }
 
     public async Task<DashboardKpisDto> GetDashboardKpisAsync()
@@ -43,9 +53,20 @@ public class DashboardService(
             eventsThisWeek);
     }
 
-    public Task<SafetyManagerDashboardDto> GetSafetyManagerDashboardAsync()
+    public async Task<SafetyManagerDashboardDto>
+     GetSafetyManagerDashboardAsync()
     {
-        throw new NotImplementedException();
+        var kpis = await GetDashboardKpisAsync();
+        var fleetHistory = await GetFleetScoreHistoryAsync();
+        var eventsByType = await GetEventsByTypeAsync();
+
+        return new SafetyManagerDashboardDto(
+            kpis.ActiveDrivers,
+            kpis.FleetAverageScore,
+            kpis.HighRiskDrivers,
+            kpis.EventsThisWeek,
+            fleetHistory,
+            eventsByType);
     }
 
     // FR-27: a driver's own scorecard (current score, 8 weekly scores, events by type).

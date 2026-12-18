@@ -19,7 +19,7 @@ public class DrivingEventDisputeService(
             ?? throw new NotFoundException($"Driving event {eventId} was not found.");
 
         if (drivingEvent.Trip.DriverId != driverId)
-            throw new UnauthorizedAccessException("You can only dispute events from your own trips.");
+            throw new ForbiddenException("You can only dispute events from your own trips.");
 
         var now = DateTime.UtcNow;
         if (drivingEvent.OccurredAt > now || drivingEvent.OccurredAt < now.AddDays(-7))

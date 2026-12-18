@@ -65,9 +65,71 @@ namespace SafeDrive.Infra.Service
             return trip.Score;
         }
 
-        public Task FlagHighRiskDriversAsync()
+        public async Task FlagHighRiskDriversAsync()
         {
-            throw new NotImplementedException();
+            if (notificationRepo is null || scoreHistoryRepo is null)
+                throw new InvalidOperationException(
+                    "Score history and notification repositories are required.");
+
+            var now = DateTime.UtcNow;
+            var today = DateTime.SpecifyKind(now.Date, DateTimeKind.Utc);
+
+            // Compare the current level with the most recent historical
+            // observation before today. Existing High-risk drivers are not
+            // treated as newly High-risk.
+            var histories = await scoreHistoryRepo.GetByDateRangeAsync(
+                today.AddDays(-30),
+                today.AddTicks(-1));
+
+            var previousLevels = histories
+                .GroupBy(h => h.DriverId)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.OrderByDescending(h => h.Date)
+                          .First().RiskLevel);
+
+            var drivers = await userRepo.GetUsersByRoleAsync(UserRoles.Driver);
+
+            var newlyHighRisk = drivers
+                .Where(d =>
+                    d.IsActive &&
+                    d.RiskLevel == RiskLevel.High &&
+                    previousLevels.TryGetValue(d.Id, out var previous) &&
+                    previous != RiskLevel.High)
+                .ToList();
+
+            if (newlyHighRisk.Count == 0)
+                return;
+
+            var managers = await userRepo.GetUsersByRoleAsync(
+                UserRoles.SafetyManger);
+
+            foreach (var manager in managers.Where(m => m.IsActive))
+            {
+                var existing = await notificationRepo.GetByUserIdAsync(
+                    manager.Id, false);
+
+                foreach (var driver in newlyHighRisk)
+                {
+                    var link = $"/drivers/{driver.Id}";
+
+                    var alreadyNotified = existing.Any(n =>
+                        n.Title == "Driver became High risk" &&
+                        n.Link == link &&
+                        n.CreatedAt >= today);
+
+                    if (alreadyNotified)
+                        continue;
+
+                    await notificationRepo.CreateAsync(
+                        SafeDrive.Core.Mappings.NotificationMappings.ToEntity(
+                            manager.Id,
+                            "Driver became High risk",
+                            $"{driver.FullName} became High risk " +
+                            $"(score {driver.CurrentScore:0.##}).",
+                            link));
+                }
+            }
         }
 
         public async Task RecalculateDriverAsync(int driverId)
