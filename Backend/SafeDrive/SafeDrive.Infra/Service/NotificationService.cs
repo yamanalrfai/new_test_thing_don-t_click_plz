@@ -11,9 +11,9 @@ namespace SafeDrive.Infra.Service;
 
 public class NotificationService(
     INotificationRepository repository,
-    IUserRepository userRepo,
-    IEmailService emailService,
-    ILogger<NotificationService> logger) : INotificationService
+    IUserRepository? userRepo = null,
+    IEmailService? emailService = null,
+    ILogger<NotificationService>? logger = null) : INotificationService
 {
     public async Task<NotificationResponseDto> CreateAsync(
         int userId,
@@ -101,7 +101,7 @@ public class NotificationService(
 
         await repository.AddAsync(notification, cancellationToken);
 
-        if (sendEmail && !string.IsNullOrWhiteSpace(userEmail))
+        if (sendEmail && emailService is not null && !string.IsNullOrWhiteSpace(userEmail))
         {
             try
             {
@@ -113,7 +113,7 @@ public class NotificationService(
             }
             catch (Exception ex)
             {
-                logger.LogError(
+                logger?.LogError(
                     ex,
                     "Failed to send notification email to {Email}",
                     userEmail);
