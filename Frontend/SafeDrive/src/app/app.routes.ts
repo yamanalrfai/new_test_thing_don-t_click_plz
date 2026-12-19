@@ -4,7 +4,7 @@ import { Routes } from '@angular/router';
 import {
   roleGuard,
   signedInGuard
-} from './core/auth/auth.guards';
+} from './Core/Guards/auth-guard';
 
 export const routes: Routes = [
   {
@@ -16,7 +16,7 @@ export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () =>
-      import('./features/auth/login/login')
+      import('./Pages/Auth/login/login')
         .then(m => m.Login)
   },
 
@@ -24,7 +24,7 @@ export const routes: Routes = [
     path: 'change-password',
     canActivate: [signedInGuard],
     loadComponent: () =>
-      import('./features/auth/change-password/change-password')
+      import('./Pages/Auth/change-password/change-password')
         .then(m => m.ChangePassword)
   },
 
@@ -33,13 +33,13 @@ export const routes: Routes = [
     canActivate: [roleGuard],
     data: { roles: ['Admin', 'SafetyManager', 'Driver'] },
     loadComponent: () =>
-      import('./layouts/dashboard-layout/dashboard-layout')
+      import('./Layout/dashboard-layout/dashboard-layout')
         .then(m => m.DashboardLayout),
     children: [
       {
         path: '',
         loadComponent: () =>
-          import('./features/auth/profile/profile')
+          import('./Pages/Auth/profile/profile')
             .then(m => m.Profile)
       }
     ]
@@ -50,13 +50,13 @@ export const routes: Routes = [
     canActivate: [roleGuard],
     data: { roles: ['Admin', 'SafetyManager', 'Driver'] },
     loadComponent: () =>
-      import('./layouts/dashboard-layout/dashboard-layout')
+      import('./Layout/dashboard-layout/dashboard-layout')
         .then(m => m.DashboardLayout),
     children: [
       {
         path: '',
         loadComponent: () =>
-          import('./features/support/contact-us/contact-us')
+          import('./Pages/Support/contact-us/contact-us')
             .then(m => m.ContactUs)
       }
     ]
@@ -67,7 +67,7 @@ export const routes: Routes = [
     canActivate: [roleGuard],
     data: { roles: ['Admin'] },
     loadComponent: () =>
-      import('./layouts/dashboard-layout/dashboard-layout')
+      import('./Layout/dashboard-layout/dashboard-layout')
         .then(m => m.DashboardLayout),
     children: [
       {
@@ -78,7 +78,7 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         loadComponent: () =>
-          import('./features/dashboard/dashboard-home/dashboard-home')
+          import('./Pages/Dashboard/dashboard-home/dashboard-home')
             .then(m => m.DashboardHome)
       }
     ]
@@ -89,7 +89,7 @@ export const routes: Routes = [
     canActivate: [roleGuard],
     data: { roles: ['SafetyManager'] },
     loadComponent: () =>
-      import('./layouts/dashboard-layout/dashboard-layout')
+      import('./Layout/dashboard-layout/dashboard-layout')
         .then(m => m.DashboardLayout),
     children: [
       {
@@ -100,7 +100,7 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         loadComponent: () =>
-          import('./features/dashboard/dashboard-home/dashboard-home')
+          import('./Pages/Dashboard/dashboard-home/dashboard-home')
             .then(m => m.DashboardHome)
       }
     ]
@@ -111,7 +111,7 @@ export const routes: Routes = [
     canActivate: [roleGuard],
     data: { roles: ['Driver'] },
     loadComponent: () =>
-      import('./layouts/dashboard-layout/dashboard-layout')
+      import('./Layout/dashboard-layout/dashboard-layout')
         .then(m => m.DashboardLayout),
     children: [
       {
@@ -122,7 +122,7 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         loadComponent: () =>
-          import('./features/dashboard/dashboard-home/dashboard-home')
+          import('./Pages/Dashboard/dashboard-home/dashboard-home')
             .then(m => m.DashboardHome)
       }
     ]

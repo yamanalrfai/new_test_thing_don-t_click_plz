@@ -27,7 +27,7 @@ import {
   LoginRequest,
   LoginResponse,
   SafeDriveRole
-} from './auth.models';
+} from '../../Models/auth.models';
 
 const SESSION_KEY = 'session';
 const PASSWORD_KEY = 'pilot.must-change-password';

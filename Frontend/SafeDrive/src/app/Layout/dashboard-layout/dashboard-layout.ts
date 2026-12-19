@@ -10,11 +10,11 @@ import {
 
 import {
   AuthService
-} from '../../core/auth/auth.service';
+} from '../../Core/Services/auth';
 
 import {
   SafeDriveRole
-} from '../../core/auth/auth.models';
+} from '../../Models/auth.models';
 
 import { Sidebar } from '../sidebar/sidebar';
 import { Header } from '../header/header';

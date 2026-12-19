@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 
 import {
   AuthService
-} from '../../../core/auth/auth.service';
+} from '../../../Core/Services/auth';
 
 @Component({
   selector: 'app-dashboard-home',

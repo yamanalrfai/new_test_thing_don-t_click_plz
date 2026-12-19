@@ -9,8 +9,8 @@ import {
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
-import { AuthService } from '../../../core/auth/auth.service';
-import { ToastService } from '../../../core/services/toast-service';
+import { AuthService } from '../../../Core/Services/auth';
+import { ToastService } from '../../../Core/Services/toast-service';
 
 @Component({
   selector: 'app-change-password',

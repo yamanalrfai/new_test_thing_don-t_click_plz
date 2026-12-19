@@ -3,7 +3,7 @@ import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 
 import { environment } from '../../../environments/environment';
-import { AuthService } from './auth.service';
+import { AuthService } from '../Services/auth';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);

@@ -14,8 +14,8 @@ import {
 import { provideClientHydration } from '@angular/platform-browser';
 
 import { routes } from './app.routes';
-import { authInterceptor } from './core/auth/auth.interceptor';
-import { errorInterceptor } from './core/interceptors/error-interceptor';
+import { authInterceptor } from './Core/Interceptor/auth-interceptor';
+import { errorInterceptor } from './Core/Interceptor/error-interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [

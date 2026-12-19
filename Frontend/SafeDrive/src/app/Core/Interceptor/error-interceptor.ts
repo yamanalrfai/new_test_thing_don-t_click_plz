@@ -7,8 +7,8 @@ import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { AuthService } from '../auth/auth.service';
-import { ToastService } from '../services/toast-service';
+import { AuthService } from '../Services/auth';
+import { ToastService } from '../Services/toast-service';
 
 const FIRST_LOGIN_FORBIDDEN =
   'Change your temporary password before using SafeDrive.';

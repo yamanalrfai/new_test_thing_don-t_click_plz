@@ -3,8 +3,8 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 
-import { AuthService } from './auth.service';
-import { SafeDriveRole } from './auth.models';
+import { AuthService } from '../Services/auth';
+import { SafeDriveRole } from '../../Models/auth.models';
 
 export const signedInGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
