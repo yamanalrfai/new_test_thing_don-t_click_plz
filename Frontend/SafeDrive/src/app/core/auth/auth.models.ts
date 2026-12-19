@@ -1,7 +1,5 @@
-export type SafeDriveRole =
-  | 'Admin'
-  | 'SafetyManager'
-  | 'Driver';
+
+export type SafeDriveRole = 'Admin' | 'SafetyManager' | 'Driver';
 
 export interface LoginRequest {
   email: string;

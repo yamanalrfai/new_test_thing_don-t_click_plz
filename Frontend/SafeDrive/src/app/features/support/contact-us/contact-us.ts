@@ -6,8 +6,7 @@ import {
   Validators
 } from '@angular/forms';
 import { finalize } from 'rxjs';
-
-import { API_BASE_URL } from '../../../core/config/api.config';
+import { environment } from '../../../../environments/environment';
 
 interface ContactResponse {
   message: string;
@@ -68,7 +67,7 @@ export class ContactUs {
     };
 
     this.http.post<ContactResponse>(
-      `${API_BASE_URL}/api/contact`,
+     `${environment.apiUrl}/contact`,
       body
     ).pipe(
       finalize(() => this.loading = false)

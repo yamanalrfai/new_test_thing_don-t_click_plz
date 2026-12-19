@@ -13,14 +13,13 @@ import { jwtDecode } from 'jwt-decode';
 import {
   catchError,
   map,
-  Observable,
   of,
   switchMap,
   tap,
   throwError
 } from 'rxjs';
 
-import { API_BASE_URL } from '../config/api.config';
+import { environment } from '../../../environments/environment';
 import {
   AccessStatus,
   ChangePasswordRequest,
@@ -30,7 +29,7 @@ import {
   SafeDriveRole
 } from './auth.models';
 
-const SESSION_KEY = 'pilot.session';
+const SESSION_KEY = 'session';
 const PASSWORD_KEY = 'pilot.must-change-password';
 
 const FIRST_LOGIN_FORBIDDEN =
@@ -38,120 +37,104 @@ const FIRST_LOGIN_FORBIDDEN =
 
 @Service()
 export class AuthService {
-  private readonly http = inject(HttpClient);
-  private readonly router = inject(Router);
+  private http = inject(HttpClient);
+  private router = inject(Router);
+  private platformId = inject(PLATFORM_ID);
 
-  private readonly browser = isPlatformBrowser(
-    inject(PLATFORM_ID)
-  );
+  private readonly baseUrl = `${environment.apiUrl}/auth`;
 
-  private readonly baseUrl = `${API_BASE_URL}/api/auth`;
-
-  // Same session-based Signal pattern used in Dalil.
-  private readonly session = signal<LoginResponse | null>(
-    this.restoreSession()
+  private session = signal<LoginResponse | null>(
+    this.readSession()
   );
 
   readonly currentSession = this.session.asReadonly();
 
-  private readonly currentUserState =
-    signal<CurrentUser | null>(null);
+  private currentUser = signal<CurrentUser | null>(null);
+  readonly user = this.currentUser.asReadonly();
 
-  readonly user = this.currentUserState.asReadonly();
-
-  private readonly passwordRequiredState = signal(false);
-
-  readonly requiresPasswordChange =
-    this.passwordRequiredState.asReadonly();
-
-  constructor() {
-    if (this.browser) {
-      this.passwordRequiredState.set(
-        sessionStorage.getItem(PASSWORD_KEY) === 'true'
-      );
-    }
-  }
-
-  // Decode the token reactively.
-  readonly payload = computed<Record<string, unknown> | null>(
-    () => {
-      const session = this.session();
-
-      if (!this.isValidSession(session)) {
-        return null;
-      }
-
-      try {
-        return jwtDecode<Record<string, unknown>>(
-          session.token
-        );
-      } catch {
-        return null;
-      }
-    }
+  private passwordRequired = signal(
+    isPlatformBrowser(this.platformId) &&
+    localStorage.getItem(PASSWORD_KEY) === 'true'
   );
 
-  // Support both short and Microsoft claim names.
+  readonly requiresPasswordChange =
+    this.passwordRequired.asReadonly();
+
+  // Same computed JWT pattern as Dalil Academy.
+  readonly payload = computed(() => {
+    const token = this.session()?.token;
+
+    if (!token || !this.isLoggedIn()) {
+      return null;
+    }
+
+    try {
+      return jwtDecode<Record<string, unknown>>(token);
+    } catch {
+      return null;
+    }
+  });
+
   readonly role = computed<SafeDriveRole | null>(() => {
     const claims = this.payload();
 
-    const claimRole =
+    const value =
       claims?.['role'] ??
       claims?.[
         'http://schemas.microsoft.com/ws/2008/06/identity/claims/role'
       ];
 
-    return this.toRole(claimRole)
-      ?? this.user()?.role
-      ?? null;
+    const role = Array.isArray(value) ? value[0] : value;
+
+    if (
+      role === 'Admin' ||
+      role === 'SafetyManager' ||
+      role === 'Driver'
+    ) {
+      return role;
+    }
+
+    return this.user()?.role ?? null;
   });
 
-  readonly isAdmin = computed(
-    () => this.role() === 'Admin'
-  );
+  readonly isAdmin = computed(() => this.role() === 'Admin');
 
   readonly isSafetyManager = computed(
     () => this.role() === 'SafetyManager'
   );
 
-  readonly isDriver = computed(
-    () => this.role() === 'Driver'
-  );
+  readonly isDriver = computed(() => this.role() === 'Driver');
 
-  get token(): string | null {
-    const current = this.session();
-
-    return this.isValidSession(current)
-      ? current.token
-      : null;
-  }
-
-  get isLoggedIn(): boolean {
-    return this.token !== null;
-  }
-
-  login(credentials: LoginRequest): Observable<AccessStatus> {
+  login(body: LoginRequest) {
     this.clearSession();
 
     return this.http
-      .post<LoginResponse>(`${this.baseUrl}/login`, credentials)
+      .post<LoginResponse>(`${this.baseUrl}/login`, body)
       .pipe(
         tap(response => {
-          if (!this.isValidSession(response)) {
-            throw new Error(
-              'Invalid login response or expired token.'
-            );
+          if (
+            !response.token ||
+            !response.expireAt ||
+            Date.parse(response.expireAt) <= Date.now()
+          ) {
+            throw new Error('Invalid login response.');
           }
 
-          this.saveSession(response);
+          this.session.set(response);
+
+          if (isPlatformBrowser(this.platformId)) {
+            localStorage.setItem(
+              SESSION_KEY,
+              JSON.stringify(response)
+            );
+          }
         }),
 
+        // SafeDrive requires /me for account verification.
         switchMap(() => this.ensureAccess()),
 
         catchError(error => {
-          // Keep the token when a temporary password
-          // must be changed before accessing the app.
-          if (!this.passwordRequiredState()) {
+          if (!this.passwordRequired()) {
             this.clearSession();
           }
 
@@ -160,37 +143,55 @@ export class AuthService {
       );
   }
 
-  loadCurrentUser(): Observable<CurrentUser> {
+  isLoggedIn(): boolean {
+    const value = this.session();
+
+    return !!value &&
+      !!value.token &&
+      Number.isFinite(Date.parse(value.expireAt)) &&
+      Date.parse(value.expireAt) > Date.now();
+  }
+
+  getToken(): string | null {
+    return this.isLoggedIn()
+      ? this.session()!.token
+      : null;
+  }
+
+  loadCurrentUser() {
     return this.http
       .get<CurrentUser>(`${this.baseUrl}/me`)
       .pipe(
-        tap(user => this.currentUserState.set(user))
+        tap(user => this.currentUser.set(user))
       );
   }
 
-  ensureAccess(): Observable<AccessStatus> {
-    if (!this.isLoggedIn) {
+  ensureAccess() {
+    if (!this.isLoggedIn()) {
       return throwError(
         () => new Error('Unauthenticated')
       );
     }
 
-    if (this.passwordRequiredState()) {
-      return of('change-password');
+    if (this.passwordRequired()) {
+      return of('change-password' as AccessStatus);
     }
 
     return this.loadCurrentUser().pipe(
-      map(() => 'ready' as const),
+      map(() => 'ready' as AccessStatus),
 
       catchError((error: HttpErrorResponse) => {
-        if (this.isFirstLoginForbidden(error)) {
-          this.passwordRequiredState.set(true);
+        if (
+          error.status === 403 &&
+          error.error?.detail === FIRST_LOGIN_FORBIDDEN
+        ) {
+          this.passwordRequired.set(true);
 
-          if (this.browser) {
-            sessionStorage.setItem(PASSWORD_KEY, 'true');
+          if (isPlatformBrowser(this.platformId)) {
+            localStorage.setItem(PASSWORD_KEY, 'true');
           }
 
-          return of('change-password' as const);
+          return of('change-password' as AccessStatus);
         }
 
         if (error.status === 401) {
@@ -202,17 +203,15 @@ export class AuthService {
     );
   }
 
-  changePassword(
-    data: ChangePasswordRequest
-  ): Observable<CurrentUser> {
+  changePassword(body: ChangePasswordRequest) {
     return this.http
-      .post<void>(`${this.baseUrl}/changepassword`, data)
+      .post<void>(`${this.baseUrl}/changepassword`, body)
       .pipe(
         tap(() => {
-          this.passwordRequiredState.set(false);
+          this.passwordRequired.set(false);
 
-          if (this.browser) {
-            sessionStorage.removeItem(PASSWORD_KEY);
+          if (isPlatformBrowser(this.platformId)) {
+            localStorage.removeItem(PASSWORD_KEY);
           }
         }),
 
@@ -223,115 +222,69 @@ export class AuthService {
   homeUrl(): string {
     const role = this.user()?.role ?? this.role();
 
-    const paths: Record<SafeDriveRole, string> = {
-      Admin: '/admin/dashboard',
-      SafetyManager: '/safety/dashboard',
-      Driver: '/driver/dashboard'
-    };
+    if (role === 'Admin') {
+      return '/admin/dashboard';
+    }
 
-    return role ? paths[role] : '/login';
+    if (role === 'SafetyManager') {
+      return '/safety/dashboard';
+    }
+
+    if (role === 'Driver') {
+      return '/driver/dashboard';
+    }
+
+    return '/login';
   }
 
   logout(): void {
     this.clearSession();
-    void this.router.navigateByUrl('/login');
+
+    if (isPlatformBrowser(this.platformId)) {
+      void this.router.navigate(['/login']);
+    }
   }
 
   clearSession(): void {
     this.session.set(null);
-    this.currentUserState.set(null);
-    this.passwordRequiredState.set(false);
+    this.currentUser.set(null);
+    this.passwordRequired.set(false);
 
-    if (!this.browser) return;
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(PASSWORD_KEY);
 
-    sessionStorage.removeItem(SESSION_KEY);
-    sessionStorage.removeItem(PASSWORD_KEY);
-
-    // Remove old keys used by yesterday's AuthService.
-    sessionStorage.removeItem('pilot.token');
-    sessionStorage.removeItem('pilot.expiry');
+      // Old SafeDrive Auth storage.
+      sessionStorage.removeItem('pilot.session');
+      sessionStorage.removeItem('pilot.token');
+      sessionStorage.removeItem('pilot.expiry');
+      sessionStorage.removeItem(PASSWORD_KEY);
+    }
   }
 
-  private saveSession(response: LoginResponse): void {
-    this.session.set(response);
-
-    if (!this.browser) return;
-
-    sessionStorage.setItem(
-      SESSION_KEY,
-      JSON.stringify(response)
-    );
-
-    sessionStorage.removeItem('pilot.token');
-    sessionStorage.removeItem('pilot.expiry');
-  }
-
-  private restoreSession(): LoginResponse | null {
-    if (!this.browser) return null;
-
-    let stored: LoginResponse | null = null;
-
-    try {
-      const raw = sessionStorage.getItem(SESSION_KEY);
-
-      if (raw) {
-        stored = JSON.parse(raw) as LoginResponse;
-      }
-    } catch {
-      stored = null;
-    }
-
-    // Migrate a valid session from yesterday's format.
-    if (!stored) {
-      const token = sessionStorage.getItem('pilot.token');
-      const expireAt = sessionStorage.getItem('pilot.expiry');
-
-      if (token && expireAt) {
-        stored = { token, expireAt };
-      }
-    }
-
-    if (!this.isValidSession(stored)) {
+  private readSession(): LoginResponse | null {
+    if (!isPlatformBrowser(this.platformId)) {
       return null;
     }
 
-    sessionStorage.setItem(
-      SESSION_KEY,
-      JSON.stringify(stored)
-    );
+    try {
+      const stored = localStorage.getItem(SESSION_KEY);
 
-    return stored;
-  }
+      if (!stored) return null;
 
-  private isValidSession(
-    value: LoginResponse | null
-  ): value is LoginResponse {
-    return !!value &&
-      typeof value.token === 'string' &&
-      value.token.length > 0 &&
-      typeof value.expireAt === 'string' &&
-      Number.isFinite(Date.parse(value.expireAt)) &&
-      Date.parse(value.expireAt) > Date.now();
-  }
+      const session = JSON.parse(stored) as LoginResponse;
 
-  private toRole(value: unknown): SafeDriveRole | null {
-    const role = Array.isArray(value) ? value[0] : value;
-
-    if (
-      role === 'Admin' ||
-      role === 'SafetyManager' ||
-      role === 'Driver'
-    ) {
-      return role;
+      if (
+        session.token &&
+        Number.isFinite(Date.parse(session.expireAt)) &&
+        Date.parse(session.expireAt) > Date.now()
+      ) {
+        return session;
+      }
+    } catch {
+      return null;
     }
 
     return null;
-  }
-
-  private isFirstLoginForbidden(
-    error: HttpErrorResponse
-  ): boolean {
-    return error.status === 403 &&
-      error.error?.detail === FIRST_LOGIN_FORBIDDEN;
   }
 }

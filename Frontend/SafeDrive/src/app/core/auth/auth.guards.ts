@@ -4,45 +4,47 @@ import { CanActivateFn, Router } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 
 import { AuthService } from './auth.service';
-import type { SafeDriveRole } from './auth.models';
+import { SafeDriveRole } from './auth.models';
 
 export const signedInGuard: CanActivateFn = () => {
-  const auth = inject(AuthService);
+  const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (!auth.isLoggedIn) {
-    return router.parseUrl('/login');
+  if (!authService.isLoggedIn()) {
+    return router.createUrlTree(['/login']);
   }
 
   return true;
 };
 
-export const roleGuard: CanActivateFn = (route) => {
-  const auth = inject(AuthService);
+export const roleGuard: CanActivateFn = route => {
+  const authService = inject(AuthService);
   const router = inject(Router);
 
-  const allowedRoles: SafeDriveRole[] =
-    route.data['roles'] ?? [];
-
-  if (!auth.isLoggedIn) {
-    return router.parseUrl('/login');
+  if (!authService.isLoggedIn()) {
+    return router.createUrlTree(['/login']);
   }
 
-  return auth.ensureAccess().pipe(
-    map((status) => {
+  const allowedRoles =
+    route.data['roles'] as SafeDriveRole[] ?? [];
+
+  return authService.ensureAccess().pipe(
+    map(status => {
       if (status === 'change-password') {
-        return router.parseUrl('/change-password');
+        return router.createUrlTree(['/change-password']);
       }
 
-      const currentRole = auth.user()?.role;
+      const role = authService.role();
 
-      if (currentRole && allowedRoles.includes(currentRole)) {
+      if (role && allowedRoles.includes(role)) {
         return true;
       }
 
-      return router.parseUrl(auth.homeUrl());
+      return router.createUrlTree([authService.homeUrl()]);
     }),
 
-    catchError(() => of(router.parseUrl('/login')))
+    catchError(() =>
+      of(router.createUrlTree(['/login']))
+    )
   );
 };

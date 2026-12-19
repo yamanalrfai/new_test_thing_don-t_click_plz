@@ -1,51 +1,26 @@
-import {
-  HttpErrorResponse,
-  HttpInterceptorFn
-} from '@angular/common/http';
 
+import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 
-import { catchError, throwError } from 'rxjs';
-
-import { API_BASE_URL } from '../config/api.config';
+import { environment } from '../../../environments/environment';
 import { AuthService } from './auth.service';
 
-export const authInterceptor: HttpInterceptorFn = (
-  request,
-  next
-) => {
-  if (!request.url.startsWith(`${API_BASE_URL}/`)) {
-    return next(request);
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const authService = inject(AuthService);
+  const token = authService.getToken();
+
+  if (
+    !token ||
+    !req.url.startsWith(environment.apiUrl + '/')
+  ) {
+    return next(req);
   }
 
-  const auth = inject(AuthService);
-  const token = auth.token;
+  const clonedRequest = req.clone({
+    setHeaders: {
+      Authorization: `Bearer ${token}`
+    }
+  });
 
-  const loginRequest =
-    request.url === `${API_BASE_URL}/api/auth/login`;
-
-  const changePasswordRequest =
-    request.url === `${API_BASE_URL}/api/auth/changepassword`;
-
-  const authorizedRequest = token && !loginRequest
-    ? request.clone({
-        setHeaders: {
-          Authorization: `Bearer ${token}`
-        }
-      })
-    : request;
-
-  return next(authorizedRequest).pipe(
-    catchError((error: HttpErrorResponse) => {
-      if (
-        error.status === 401 &&
-        !loginRequest &&
-        !changePasswordRequest
-      ) {
-        auth.logout();
-      }
-
-      return throwError(() => error);
-    })
-  );
+  return next(clonedRequest);
 };

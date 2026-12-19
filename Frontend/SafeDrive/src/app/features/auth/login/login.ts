@@ -1,53 +1,37 @@
+
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
-
-import {
-  HttpErrorResponse
-} from '@angular/common/http';
-
 import {
   FormBuilder,
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-
-import {
-  Router,
-  RouterLink
-} from '@angular/router';
-
+import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
-import {
-  AuthService
-} from '../../../core/auth/auth.service';
+import { AuthService } from '../../../core/auth/auth.service';
+import { ToastService } from '../../../core/services/toast-service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    RouterLink
-  ],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
 export class Login {
-  private readonly fb = inject(FormBuilder);
-  private readonly auth = inject(AuthService);
-  private readonly router = inject(Router);
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private toast = inject(ToastService);
 
   showPassword = false;
   loading = false;
   message = '';
 
   loginForm = this.fb.nonNullable.group({
-    email: ['', [
-      Validators.required,
-      Validators.email
-    ]],
-    password: ['', [
-      Validators.required
-    ]]
+    email: ['', [Validators.required, Validators.email]],
+    password: ['', [Validators.required]]
   });
 
   get email() {
@@ -63,8 +47,6 @@ export class Login {
   }
 
   onSubmit(): void {
-    this.message = '';
-
     if (this.loading) return;
 
     if (this.loginForm.invalid) {
@@ -72,32 +54,45 @@ export class Login {
       return;
     }
 
+    this.message = '';
     this.loading = true;
 
-    this.auth.login(this.loginForm.getRawValue())
-      .pipe(
-        finalize(() => this.loading = false)
-      )
+    const body = this.loginForm.getRawValue();
+
+    this.authService.login(body)
+      .pipe(finalize(() => this.loading = false))
       .subscribe({
         next: status => {
-          const route = status === 'change-password'
-            ? '/change-password'
-            : this.auth.homeUrl();
+          if (status === 'change-password') {
+            this.toast.warning(
+              'Please change your temporary password.'
+            );
 
-          void this.router.navigateByUrl(route);
+            void this.router.navigate(['/change-password']);
+            return;
+          }
+
+          this.toast.success('Welcome back!', 'Logged in');
+
+          void this.router.navigateByUrl(
+            this.authService.homeUrl()
+          );
         },
 
         error: (error: HttpErrorResponse | Error) => {
           if (error instanceof HttpErrorResponse) {
-            this.message = error.status === 0
-              ? 'Cannot reach SafeDrive API. Check the API server.'
-              : error.status === 401
-                ? 'Incorrect email or password.'
-                : error.error?.detail ||
-                  'Sign in failed. Please try again.';
-          } else {
-            this.message =
-              error.message || 'Sign in failed.';
+            if (error.status === 401) {
+              this.message = 'Invalid email or password.';
+            }
+            else if (error.status === 400) {
+              this.message = 'Please check your login details.';
+            }
+
+            // Network/server errors are handled
+            // globally by errorInterceptor.
+          }
+          else {
+            this.message = 'Sign in failed. Please try again.';
           }
         }
       });

@@ -1,3 +1,4 @@
+
 import { Routes } from '@angular/router';
 
 import {
@@ -30,9 +31,7 @@ export const routes: Routes = [
   {
     path: 'profile',
     canActivate: [roleGuard],
-    data: {
-      roles: ['Admin', 'SafetyManager', 'Driver']
-    },
+    data: { roles: ['Admin', 'SafetyManager', 'Driver'] },
     loadComponent: () =>
       import('./layouts/dashboard-layout/dashboard-layout')
         .then(m => m.DashboardLayout),
@@ -47,11 +46,26 @@ export const routes: Routes = [
   },
 
   {
+    path: 'contact',
+    canActivate: [roleGuard],
+    data: { roles: ['Admin', 'SafetyManager', 'Driver'] },
+    loadComponent: () =>
+      import('./layouts/dashboard-layout/dashboard-layout')
+        .then(m => m.DashboardLayout),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/support/contact-us/contact-us')
+            .then(m => m.ContactUs)
+      }
+    ]
+  },
+
+  {
     path: 'admin',
     canActivate: [roleGuard],
-    data: {
-      roles: ['Admin']
-    },
+    data: { roles: ['Admin'] },
     loadComponent: () =>
       import('./layouts/dashboard-layout/dashboard-layout')
         .then(m => m.DashboardLayout),
@@ -73,9 +87,7 @@ export const routes: Routes = [
   {
     path: 'safety',
     canActivate: [roleGuard],
-    data: {
-      roles: ['SafetyManager']
-    },
+    data: { roles: ['SafetyManager'] },
     loadComponent: () =>
       import('./layouts/dashboard-layout/dashboard-layout')
         .then(m => m.DashboardLayout),
@@ -97,9 +109,7 @@ export const routes: Routes = [
   {
     path: 'driver',
     canActivate: [roleGuard],
-    data: {
-      roles: ['Driver']
-    },
+    data: { roles: ['Driver'] },
     loadComponent: () =>
       import('./layouts/dashboard-layout/dashboard-layout')
         .then(m => m.DashboardLayout),
@@ -117,26 +127,6 @@ export const routes: Routes = [
       }
     ]
   },
-
-{
-  path: 'contact',
-  canActivate: [roleGuard],
-  data: {
-    roles: ['Admin', 'SafetyManager', 'Driver']
-  },
-  loadComponent: () =>
-    import('./layouts/dashboard-layout/dashboard-layout')
-      .then(m => m.DashboardLayout),
-
-  children: [
-    {
-      path: '',
-      loadComponent: () =>
-        import('./features/support/contact-us/contact-us')
-          .then(m => m.ContactUs)
-    }
-  ]
-},
 
   {
     path: '**',
