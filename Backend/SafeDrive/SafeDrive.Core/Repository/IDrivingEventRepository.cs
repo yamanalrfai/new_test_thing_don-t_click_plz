@@ -1,4 +1,6 @@
 
+using SafeDrive.Core.DTOs.Common;
+using SafeDrive.Core.DTOs.DrivingEvents;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
 
@@ -21,4 +23,6 @@ public interface IDrivingEventRepository
     Task<DrivingEvent> CreateAsync(DrivingEvent drivingEvent);
     Task<List<DrivingEvent>> GetDisputedEventsAsync();
     Task UpdateAsync(DrivingEvent drivingEvent);
+    Task<PagedResultDto<DrivingEvent>> GetFilteredAsync(
+    DrivingEventFilterDto filter);
 }

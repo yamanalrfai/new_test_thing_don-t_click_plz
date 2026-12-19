@@ -14,7 +14,7 @@ namespace SafeDrive.Core.DTOs.User
         string role,
         string status,
         string? LicenceNumber,
-        DateTime? JoinedAtو,
+        DateTime? JoinedAt,
         bool MustChangePassword = false
 
         );

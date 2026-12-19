@@ -18,5 +18,4 @@ public interface INotificationRepository
 
     Task UpdateAsync(Notification notification);
     Task MarkAllAsReadAsync(int userId);
-Task AddAsync(Notification notification, CancellationToken cancellationToken = default);
 }

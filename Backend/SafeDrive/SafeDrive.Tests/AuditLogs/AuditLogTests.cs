@@ -350,8 +350,12 @@ public class AuditLogHookTests
     private CoachingService Coaching(CoachingSession session, Mock<ICoachingSessionRepository> repo)
     {
         repo.Setup(r => r.GetByIdAsync(session.Id)).ReturnsAsync(session);
-        return new CoachingService(repo.Object, new Mock<INotificationService>().Object,
-            new Mock<IUserRepository>().Object, _audit.Object);
+        return new CoachingService(
+     repo.Object,
+     new Mock<INotificationService>().Object,
+     new Mock<IUserRepository>().Object,
+     _audit.Object
+ );
     }
 
     [Fact]
@@ -367,8 +371,12 @@ public class AuditLogHookTests
         {
             Id = 10, Role = new() { Name = "Driver" }
         });
-        var service = new CoachingService(repo.Object,
-            new Mock<INotificationService>().Object, users.Object, _audit.Object);
+        var service = new CoachingService(
+      repo.Object,
+      new Mock<INotificationService>().Object,
+      users.Object,
+      _audit.Object
+  );
 
         await service.ScheduleAsync(5, new(10, DateTime.UtcNow.AddDays(1), "Speeding", [77]));
 

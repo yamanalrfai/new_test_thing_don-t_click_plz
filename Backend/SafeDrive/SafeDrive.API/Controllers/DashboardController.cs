@@ -38,13 +38,19 @@ public class DashboardController(
 
     [HttpGet("admin")]
     [Authorize(Roles = UserRoles.Admin)]
-    public Task<IActionResult> GetAdminDashboard()
-        => throw new NotImplementedException();
+    public async Task<ActionResult<AdminDashboardDto>>
+     GetAdminDashboard()
+    {
+        return Ok(await dashboardService.GetAdminDashboardAsync());
+    }
 
     [HttpGet("safety-manager")]
     [Authorize(Roles = UserRoles.SafetyManger)]
-    public Task<IActionResult> GetSafetyManagerDashboard()
-        => throw new NotImplementedException();
+    public async Task<ActionResult<SafetyManagerDashboardDto>>
+        GetSafetyManagerDashboard()
+    {
+        return Ok(await dashboardService.GetSafetyManagerDashboardAsync());
+    }
 
     [HttpGet("driver")]
     [Authorize(Roles = UserRoles.Driver)]

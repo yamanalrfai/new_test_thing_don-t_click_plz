@@ -1,5 +1,7 @@
 
 using Microsoft.EntityFrameworkCore;
+using SafeDrive.Core.DTOs.Common;
+using SafeDrive.Core.DTOs.DrivingEvents;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Enums;
 using SafeDrive.Core.Repository;
@@ -125,4 +127,51 @@ public class DrivingEventRepository(AppDbContext db)
             DateTimeKind.Local => value.ToUniversalTime(),
             _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
         };
+
+    public async Task<PagedResultDto<DrivingEvent>> GetFilteredAsync(
+    DrivingEventFilterDto filter)
+    {
+        var query = WithTrip().AsNoTracking();
+
+        if (filter.TripId.HasValue)
+            query = query.Where(e => e.TripId == filter.TripId.Value);
+
+        if (filter.DriverId.HasValue)
+            query = query.Where(e =>
+                e.Trip.DriverId == filter.DriverId.Value);
+
+        if (filter.Type.HasValue)
+            query = query.Where(e => e.Type == filter.Type.Value);
+
+        if (filter.Severity.HasValue)
+            query = query.Where(e => e.Severity == filter.Severity.Value);
+
+        if (filter.ReviewStatus.HasValue)
+            query = query.Where(e =>
+                e.ReviewStatus == filter.ReviewStatus.Value);
+
+        if (filter.From.HasValue)
+        {
+            var from = ToUtc(filter.From.Value);
+            query = query.Where(e => e.OccurredAt >= from);
+        }
+
+        if (filter.To.HasValue)
+        {
+            var to = ToUtc(filter.To.Value);
+            query = query.Where(e => e.OccurredAt <= to);
+        }
+
+        var total = await query.CountAsync();
+
+        var items = await query
+            .OrderByDescending(e => e.OccurredAt)
+            .ThenByDescending(e => e.Id)
+            .Skip((filter.PageNumber - 1) * filter.PageSize)
+            .Take(filter.PageSize)
+            .ToListAsync();
+
+        return new PagedResultDto<DrivingEvent>(
+            items, total, filter.PageNumber, filter.PageSize);
+    }
 }
