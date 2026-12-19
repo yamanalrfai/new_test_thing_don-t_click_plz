@@ -1,0 +1,50 @@
+<section class="account-page">
+
+  <h1>My Profile</h1>
+  <p>Account details &amp; security</p>
+
+  <div class="card account-card">
+    <div class="card-body">
+
+      <h2>Personal Information</h2>
+
+      <dl>
+        <dt>Full Name</dt>
+        <dd>{{ auth.user()?.fullName }}</dd>
+
+        <dt>Email</dt>
+        <dd>{{ auth.user()?.email }}</dd>
+
+        <dt>Phone Number</dt>
+        <dd>{{ auth.user()?.phoneNumber }}</dd>
+
+        <dt>Role</dt>
+        <dd>{{ auth.user()?.role }}</dd>
+
+        @if (auth.user()?.role === 'Driver') {
+          <dt>Licence Number</dt>
+          <dd>
+            {{ auth.user()?.licenceNumber || '—' }}
+          </dd>
+
+          <dt>Joined At</dt>
+          <dd>
+            {{ auth.user()?.joinedAt || '—' }}
+          </dd>
+        }
+      </dl>
+
+      <h2 class="mt-4">Security</h2>
+
+      <a
+        routerLink="/change-password"
+        class="btn btn-primary">
+
+        Change Password
+
+      </a>
+
+    </div>
+  </div>
+
+</section>
