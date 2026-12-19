@@ -101,6 +101,14 @@ builder.Services.AddScoped<
     IWeeklyScorecardRepository,
     WeeklyScorecardRepository>();
 
+builder.Services.AddScoped<
+    IBadgeRepository,
+    BadgeRepository>();
+
+builder.Services.AddScoped<
+    IDriverBadgeRepository,
+    DriverBadgeRepository>();
+
 
 
 // Services
@@ -143,6 +151,7 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<WeeklyScorecardJob>();
 builder.Services.AddScoped<NightlyScoreRecalculationJob>();
 builder.Services.AddScoped<HighRiskFlaggingJob>();
+builder.Services.AddScoped<BadgeEvaluationJob>();
 
 
 builder.Services.AddSingleton<IImageService>(
@@ -326,6 +335,10 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IDriverLeaderboardService,
     DriverLeaderboardService>();
+
+builder.Services.AddScoped<
+    IBadgeService,
+    BadgeService>();
 
 builder.Services.AddScoped<
     IDashboardService,

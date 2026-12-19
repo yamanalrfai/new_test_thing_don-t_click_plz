@@ -1,4 +1,4 @@
-﻿using Hangfire;
+using Hangfire;
 using Hangfire.Common;
 using Hangfire.States;
 using Microsoft.AspNetCore.Authorization;
@@ -70,6 +70,23 @@ public class AdminJobsManualTriggerTests
         Assert.IsType<AcceptedResult>(result);
         jobs.Verify(j => j.Create(
             It.Is<Job>(job => job.Type == typeof(NightlyScoreRecalculationJob)),
+            It.Is<IState>(state => state.Name == EnqueuedState.StateName)),
+            Times.Once);
+    }
+
+    [Fact]
+    public void EvaluateBadges_QueuesBadgeEvaluationJobAndReturnsAccepted()
+    {
+        var jobs = new Mock<IBackgroundJobClient>();
+        jobs.Setup(j => j.Create(It.IsAny<Job>(), It.IsAny<IState>()))
+            .Returns("badge-job-123");
+        var controller = new AdminJobsController();
+
+        var result = controller.EvaluateBadges(jobs.Object);
+
+        Assert.IsType<AcceptedResult>(result);
+        jobs.Verify(j => j.Create(
+            It.Is<Job>(job => job.Type == typeof(BadgeEvaluationJob)),
             It.Is<IState>(state => state.Name == EnqueuedState.StateName)),
             Times.Once);
     }

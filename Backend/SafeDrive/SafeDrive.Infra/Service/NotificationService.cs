@@ -11,9 +11,9 @@ namespace SafeDrive.Infra.Service;
 
 public class NotificationService(
     INotificationRepository repository,
-    IUserRepository userRepo,
-    IEmailService emailService,
-    ILogger<NotificationService> logger) : INotificationService
+    IUserRepository? userRepo = null,
+    IEmailService? emailService = null,
+    ILogger<NotificationService>? logger = null) : INotificationService
 {
     public async Task<NotificationResponseDto> CreateAsync(
         int userId,
