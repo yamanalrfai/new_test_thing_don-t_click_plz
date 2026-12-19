@@ -1,4 +1,4 @@
-﻿using Hangfire;
+using Hangfire;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SafeDrive.API.Jobs;
@@ -64,6 +64,20 @@ namespace SafeDrive.API.Controllers
             {
                 JobId = jobId,
                 Message = "High-risk flagging job queued successfully."
+            });
+        }
+
+        [HttpPost("evaluate-badges")]
+        public IActionResult EvaluateBadges(
+            [FromServices] IBackgroundJobClient backgroundJobs)
+        {
+            var jobId = backgroundJobs.Enqueue<BadgeEvaluationJob>(
+                job => job.ExecuteAsync());
+
+            return Accepted(new
+            {
+                JobId = jobId,
+                Message = "Badge evaluation job queued successfully."
             });
         }
     }

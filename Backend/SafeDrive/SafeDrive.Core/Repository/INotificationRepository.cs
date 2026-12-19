@@ -1,4 +1,4 @@
-﻿using SafeDrive.Core.Entities;
+using SafeDrive.Core.Entities;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -10,7 +10,7 @@ public interface INotificationRepository
     Task<Notification> CreateAsync(
         Notification notification);
 
-    Task<List<Notification>> GetByUserIdAsync(int userId , bool unreadOnly);
+    Task<List<Notification>> GetByUserIdAsync(int userId , bool unreadOnly = false);
 
     Task<Notification?> GetByIdAsync(int id);
 
