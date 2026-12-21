@@ -1,0 +1,393 @@
+/* PILOT • SafeDrive — compact, center-aligned Command Deck
+   Built over Tabler Core 1.8.2 (Bootstrap 5 utilities/components). */
+:host { display:block; min-height:100dvh; }
+
+.cockpit-page {
+  --accent:#55b5f5;
+  --muted:#a9c1d7;
+  --line:rgba(126,180,224,.26);
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:100vh;
+  height:100dvh;
+  padding:clamp(10px,2.5vh,24px);
+  overflow:hidden;
+  color:#f3f9ff;
+  background:#050d19;
+}
+.cockpit-page::before {
+  content:""; position:absolute; z-index:-2; inset:0;
+  background:
+    radial-gradient(ellipse 53% 72% at 82% 39%,rgba(36,101,168,.29),transparent 77%),
+    radial-gradient(ellipse 43% 60% at 0% 96%,rgba(13,65,118,.21),transparent 78%),
+    linear-gradient(135deg,#050d18,#0b1b30 52%,#050d19);
+}
+.ambient-light {
+  position:absolute; z-index:-1; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(132deg,transparent 0 136px,rgba(80,153,235,.02) 138px,transparent 242px);
+}
+
+/* Main frame stays centered and inside the viewport */
+.cockpit-page .cockpit-shell {
+  position:relative;
+  width:100%;
+  max-width:1350px;
+  height:min(700px,calc(100dvh - clamp(20px,5vh,48px)));
+  min-height:0;
+  padding:0;
+  overflow:hidden;
+  border:1px solid rgba(125,179,221,.24);
+  border-radius:26px;
+  background: linear-gradient(
+  112deg,
+  rgba(13, 31, 52, 0.40),
+  rgba(10, 30, 53, 0.35) 49%,
+  rgba(7, 21, 40, 0.30)
+);
+  box-shadow:0 25px 78px rgba(0,0,0,.40),inset 0 1px rgba(255,255,255,.055);
+}
+.cockpit-shell::before {
+  content:""; position:absolute; top:0; left:7%; z-index:3;
+  width:160px; height:2px;
+  background:linear-gradient(90deg,transparent,#67bfff,transparent);
+  box-shadow:0 0 16px rgba(63,165,255,.35);
+}
+.cockpit-grid { height:100%; min-height:0; }
+
+/* Login column: center the smaller panel horizontally AND vertically */
+.access-side {
+  position:relative; z-index:2;
+  display:flex; align-items:center; justify-content:center;
+  min-width:0;
+  padding:clamp(12px,2.5vw,32px);
+}
+.access-side::after {
+  content:""; position:absolute; right:0; top:15%; bottom:15%; width:1px;
+  background:linear-gradient(transparent,rgba(115,174,225,.26),transparent);
+}
+.cockpit-page .access-panel.card {
+  position:relative;
+  width:100%;
+  max-width:430px;
+  margin:0 auto;
+  border:1px solid rgba(145,187,227,.27);
+  border-radius:20px;
+  color:#f6fbff;
+  background:
+    radial-gradient(ellipse at 5% 0%,rgba(59,123,177,.13),transparent 57%),
+    linear-gradient(148deg,rgba(21,46,75,.95),rgba(9,25,46,.96));
+  box-shadow:0 18px 55px rgba(0,7,19,.25),inset 0 1px rgba(225,245,255,.07);
+  backdrop-filter:blur(18px);
+  
+}
+.access-panel::after {
+  content:""; position:absolute; left:14%; right:14%; top:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(157,224,255,.58),transparent);
+  pointer-events:none;
+}
+.cockpit-page .access-content.card-body { padding:clamp(19px,2.6vh,28px) clamp(20px,2.3vw,29px); }
+.mark-holder { display:flex; flex-direction:column; align-items:center; justify-content:center; margin:0 0 12px; }
+.mark-frame {
+  width:76px; height:76px;
+  display:grid; place-items:center;
+  border:1px solid rgba(144,199,246,.23);
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(63,136,200,.16),rgba(13,44,77,.40));
+  box-shadow:inset 0 1px rgba(255,255,255,.07),0 7px 18px rgba(0,0,0,.12);
+}
+.safe-logo { width:130px; height:150px; object-fit:contain; filter:drop-shadow(0 0 6px rgba(194,232,255,.15)); }
+.login-intro { text-align:center; margin:0 0 20px; }
+.login-intro h1 { margin:0; font-size:clamp(23px,2.35vw,30px); line-height:1.15; letter-spacing:-.045em; font-weight:800; color:#fff; }
+.login-intro em { color:#79c9ff; font-style:normal; }
+.login-intro p { margin:7px 0 0; font-size:13px; color:var(--muted); }
+
+/* Tabler / Bootstrap form controls, carefully scoped to this page */
+.cockpit-page .cockpit-label { margin:0 0 7px; font-size:12px; font-weight:700; color:#e0edf9; }
+.cockpit-page .mb-3 { margin-bottom:15px !important; }
+.cockpit-page .mb-4 { margin-bottom:19px !important; }
+.password-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:7px; }
+.password-heading .cockpit-label { margin:0; }
+.forgot-password { color:#87ceff; font-size:11px; font-weight:600; text-decoration:none; white-space:nowrap; }
+.forgot-password:hover { color:#d1efff; text-decoration:underline; }
+.control-wrap { position:relative; }
+.cockpit-page .control-wrap .cockpit-input.form-control {
+  height:46px;
+  padding:0 59px 0 44px;
+  border:1px solid #365a7c;
+  border-radius:10px;
+  font-size:13px;
+  background:#193651 !important;
+  color:#f8fbff !important;
+  box-shadow:inset 0 1px 4px rgba(0,0,0,.11);
+  transition:background-color .2s,border-color .2s,box-shadow .2s;
+}
+.cockpit-page .control-wrap .cockpit-input.form-control::placeholder { color:#aabfd3; opacity:1; }
+.cockpit-page .control-wrap .cockpit-input.form-control:focus {
+  background:#214361 !important;
+  border-color:#73c6fc;
+  box-shadow:0 0 0 3px rgba(77,171,241,.15);
+  outline:0;
+}
+.cockpit-page .control-wrap .cockpit-input.is-invalid { border-color:#f49aa7 !important; }
+.control-icon.input-icon-addon { position:absolute; top:50%; left:15px; right:auto; z-index:2; width:17px; padding:0; transform:translateY(-50%); color:#95bfdf; pointer-events:none; }
+.visibility-toggle { position:absolute; right:10px; top:50%; z-index:2; transform:translateY(-50%); background:transparent; border:0; border-radius:6px; padding:7px; color:#c7dced; font-size:11px; cursor:pointer; }
+.visibility-toggle:hover { color:white; background:rgba(255,255,255,.07); }
+.field-error { display:block; margin-top:5px; color:#ffc0cb; font-size:11px; }
+.cockpit-page .cockpit-submit.btn {
+  display:flex; justify-content:center; align-items:center; gap:10px;
+  height:47px;
+  border-radius:10px;
+  border:1px solid #67bfff;
+  background:linear-gradient(105deg,#166cb9,#3197e4 55%,#1877c7);
+  color:white; font-size:14px; font-weight:800;
+  box-shadow:0 9px 24px rgba(20,111,207,.25),inset 0 1px rgba(255,255,255,.18);
+  transition:filter .2s,box-shadow .2s;
+}
+.cockpit-page .cockpit-submit:hover { filter:brightness(1.08); box-shadow:0 12px 27px rgba(20,111,207,.34); }
+.cockpit-page .cockpit-submit:focus-visible { outline:3px solid #b8e6ff; outline-offset:2px; }
+.login-feedback { margin:10px 0 0; text-align:center; color:#d4ebff; font-size:12px; }
+.access-footer { display:flex; justify-content:center; align-items:center; gap:9px; border-top:1px solid rgba(130,185,233,.14); margin-top:17px; padding-top:15px; color:#a8c2d8; font-size:11px; letter-spacing:.04em; }
+.ready-light { width:6px; height:6px; border-radius:50%; background:#70d7bf; box-shadow:0 0 10px rgba(112,215,191,.54); }
+.mobile-identity { display:none; }
+
+/* Automotive hero: compact title, reduced-size vehicle, centered as one unit */
+.showcase-side {
+  position:relative; isolation:isolate;
+  display:flex; align-items:center; justify-content:center;
+  min-width:0; overflow:hidden;
+  padding:15px 25px 15px 0;
+  background:radial-gradient(ellipse 68% 62% at 53% 47%,rgba(30,108,179,.18),transparent 75%);
+}
+.hero-grid { position:absolute; z-index:-1; inset:10%; pointer-events:none; opacity:.38; background-image:linear-gradient(rgba(84,145,207,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(84,145,207,.11) 1px,transparent 1px); background-size:62px 62px; mask-image:radial-gradient(ellipse,#000,transparent 73%); }
+.orbit { position:absolute; z-index:-1; width:490px; height:490px; top:50%; left:50%; transform:translate(-50%,-48%); border:1px solid rgba(75,149,233,.16); border-radius:50%; pointer-events:none; }
+.orbit-one { box-shadow:inset 0 0 60px rgba(21,103,190,.035); }
+.orbit-two { width:610px; height:610px; transform:translate(-50%,-48%) rotate(22deg); border-style:dashed; border-color:rgba(85,159,229,.09); }
+.road-glow { position:absolute; width:72%; height:1px; top:76%; left:14%; z-index:-1; background:linear-gradient(90deg,transparent,rgba(81,183,255,.3),transparent); box-shadow:0 0 28px 8px rgba(47,122,197,.07); }
+.showcase-inner { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; max-width:650px; text-align:center; }
+.hero-heading { position:relative; z-index:3; width:100%; text-align:center; }
+.heading-rule { display:block; height:2px; width:33px; margin:0 auto 12px; background:#5bb6f9; box-shadow:0 0 13px rgba(54,157,240,.48); }
+.hero-heading h2 { margin:0; padding-left:.12em; font-size:clamp(52px,5vw,73px); line-height:1.05; letter-spacing:.12em; font-weight:900; font-style:italic; color:#f7fbff; text-shadow:0 0 27px rgba(175,223,255,.10); }
+.hero-heading p { margin:9px 0 0; font-size:clamp(9px,.8vw,11px); font-weight:600; letter-spacing:.21em; color:#bbd4e8; }
+.car-display { position:relative; width:min(100%,555px); margin:-65px auto 0; }
+.car-light { position:absolute; z-index:-1; inset:32% 12% 15%; background:radial-gradient(ellipse,rgba(45,151,242,.24),transparent 66%); filter:blur(27px); }
+.hero-car { display:block; width:100%; height:auto;  opacity: 0.85;
+  filter:
+    brightness(0.7)
+    drop-shadow(0 20px 25px rgba(0, 0, 0, 0.25)); object-fit:contain; filter:drop-shadow(0 19px 23px rgba(0,0,0,.32)); }
+.hero-footer { display:flex; align-items:center; justify-content:center; gap:12px; width:100%; margin-top:-25px; transform: translateX(15px); color:#7c9fbb; font-size:9px; letter-spacing:.21em; font-weight:700; }
+.footer-rule,.footer-dash { width:38px; height:1px; background:linear-gradient(90deg,transparent,#4385b4); }
+.footer-dash { transform:rotate(180deg); }
+.hero-footer b { color:#45afe9; }
+
+/* Autofill matches Tabler navy field instead of browser black/yellow */
+.cockpit-page input.cockpit-input:-webkit-autofill,
+.cockpit-page input.cockpit-input:-webkit-autofill:focus {
+  -webkit-text-fill-color:white !important;
+  -webkit-box-shadow:0 0 0 1000px #193651 inset !important;
+  caret-color:white;
+}
+
+@media (min-width:992px) and (max-width:1199.98px) {
+  .access-side { padding:15px; }
+  .access-content.card-body { padding:23px 18px; }
+  .hero-heading h2 { font-size:62px; }
+  .car-display { width:min(100%,485px); }
+}
+@media (max-height:720px) and (min-width:992px) {
+  .cockpit-page .cockpit-shell { height:calc(100dvh - 20px); }
+  .access-content.card-body { padding-top:18px; padding-bottom:18px; }
+  .mark-holder { margin-bottom:8px; }
+  .mark-frame { width:62px; height:62px; }
+  .safe-logo { width:60px; height:60px; }
+  .login-intro { margin-bottom:14px; }
+  .login-intro h1 { font-size:26px; }
+  .access-footer { margin-top:12px; padding-top:11px; }
+  .car-display { width:min(100%,460px); }
+}
+@media (max-width:991.98px) {
+  .cockpit-page { padding:10px; }
+  .cockpit-page .cockpit-shell { height:calc(100dvh - 20px); }
+  .cockpit-grid { justify-content:center; }
+  .access-side { height:100%; padding:15px; }
+  .access-side::after { display:none; }
+  .showcase-side { display:none; }
+  .mobile-identity { display:flex; flex-direction:column; align-items:center; gap:5px; margin-top:16px; text-align:center; }
+  .mobile-identity strong { font-size:22px; letter-spacing:.18em; font-style:italic; font-weight:900; }
+  .mobile-identity span { color:#a2bfd5; font-size:9px; letter-spacing:.14em; }
+}
+@media (max-width:480px) {
+  .cockpit-page { padding:6px; }
+  .cockpit-page .cockpit-shell { height:calc(100dvh - 12px); border-radius:18px; }
+  .access-side { padding:10px; }
+  .cockpit-page .access-content.card-body { padding:17px 17px; }
+  .mark-frame { height:65px; width:65px; }
+  .safe-logo { height:62px; width:62px; }
+  .login-intro { margin-bottom:16px; }
+  .login-intro h1 { font-size:25px; }
+}
+@media (max-height:600px) {
+  /* Compact mode for short viewports. Do not truncate functional controls. */
+  .cockpit-page .access-content.card-body { padding-top:12px; padding-bottom:12px; }
+  .mark-holder { margin-bottom:5px; }
+  .mark-frame { width:47px; height:47px; }
+  .safe-logo { width:45px; height:45px; }
+  .login-intro { margin-bottom:9px; }
+  .login-intro p { margin-top:3px; }
+  .cockpit-page .mb-3 { margin-bottom:8px !important; }
+  .cockpit-page .mb-4 { margin-bottom:12px !important; }
+  .access-footer { margin-top:10px; padding-top:8px; }
+  .mobile-identity { margin-top:9px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .cockpit-page *, .cockpit-page *::before, .cockpit-page *::after { animation:none !important; transition:none !important; }
+}
+/* Logo - Clean, Bigger, No Box */
+
+.cockpit-page .mark-holder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  margin: 0 0 2px;
+  padding: 0;
+
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.cockpit-page .safe-logo {
+  display: block;
+
+  width: 130px;
+  height: 150px;
+  object-fit: contain;
+
+  margin: 0 auto;
+  padding: 0;
+
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+
+  filter: drop-shadow(
+    0 5px 12px rgba(0, 0, 0, 0.12)
+  );
+}
+
+/* Keep Welcome Centered */
+
+.cockpit-page .login-intro {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+/* Short screens */
+
+@media (max-height: 720px) {
+  .cockpit-page .safe-logo {
+    width: 90px;
+    height: 90px;
+  }
+}
+
+/* Futuristic Outer Frame */
+
+.cockpit-page .cockpit-shell {
+  border-radius: 0 !important;
+
+  clip-path: polygon(
+    55px 0,
+    calc(100% - 140px) 0,
+    100% 75px,
+    100% calc(100% - 55px),
+    calc(100% - 95px) 100%,
+    100px 100%,
+    0 calc(100% - 75px),
+    0 45px
+  );
+}
+
+
+/* ================================
+   LOGIN CARD - GLASS SHINE EFFECT
+================================ */
+
+.cockpit-page .access-panel.card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+
+/* ==================================
+   LOGIN CARD - PREMIUM SHINE
+================================== */
+
+.cockpit-page .access-panel.card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Shine layer */
+.cockpit-page .access-panel.card::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  z-index: 5;
+  pointer-events: none;
+
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    rgba(130, 205, 255, 0.06) 38%,
+    rgba(180, 225, 255, 0.22) 48%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(180, 225, 255, 0.22) 52%,
+    rgba(130, 205, 255, 0.06) 62%,
+    transparent 75%
+  );
+
+  transform: translateX(-150%);
+  opacity: 0;
+
+  animation: pilot-shine 1.5s ease-in-out 0.5s 1 forwards;
+}
+
+/* One-time animation */
+@keyframes pilot-shine {
+  0% {
+    transform: translateX(-150%);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateX(150%);
+    opacity: 0;
+  }
+}
+
+
+
+
+

@@ -1,0 +1,27 @@
+
+<div class="toast-stack">
+  @for (toast of toastService.items(); track toast.id) {
+    <div
+      class="toast-box"
+      [class]="'toast-' + toast.type"
+      role="alert"
+    >
+      <div class="toast-text">
+        @if (toast.title) {
+          <strong>{{ toast.title }}</strong>
+        }
+
+        <p>{{ toast.message }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="toast-close"
+        aria-label="Close"
+        (click)="toastService.remove(toast.id)"
+      >
+        &times;
+      </button>
+    </div>
+  }
+</div>

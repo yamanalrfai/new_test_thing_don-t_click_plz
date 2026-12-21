@@ -1,0 +1,86 @@
+
+@if (mobileOpen) {
+  <button
+    type="button"
+    class="sd-sidebar-backdrop"
+    aria-label="Close sidebar"
+    (click)="closeMobile.emit()">
+  </button>
+}
+
+<aside
+  class="navbar navbar-vertical sd-sidebar"
+  data-bs-theme="dark"
+  [class.is-open]="mobileOpen"
+  aria-label="SafeDrive navigation">
+
+  <div class="container-fluid sd-sidebar-inner">
+
+    <!-- BRAND -->
+    <div class="sd-brand">
+        <div class="sd-brand-icon">
+          <img
+            src="/assets/logos/logo .png"
+            alt="PILOT Logo"
+            class="sd-brand-logo"
+          />
+        </div>
+
+        <span class="sd-brand-name">
+          PILOT
+        </span>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="sd-navigation" aria-label="Main menu">
+
+      <ul class="navbar-nav flex-column sd-nav-list">
+
+        @for (item of items; track item.route) {
+          <li class="nav-item">
+
+            <a
+              class="nav-link sd-nav-link"
+              [routerLink]="item.route"
+              routerLinkActive="sd-active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              ariaCurrentWhenActive="page"
+              (click)="closeMobile.emit()">
+
+              <span class="nav-link-icon sd-nav-icon">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.65"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true">
+
+                  <path [attr.d]="icons[item.icon]"></path>
+                </svg>
+              </span>
+
+              <span class="nav-link-title">
+                {{ item.label }}
+              </span>
+
+              @if (item.icon === 'live') {
+                <span class="sd-live-tag">LIVE</span>
+              }
+
+              @if (item.icon === 'mission') {
+                <span class="sd-sim-tag">SIM</span>
+              }
+
+            </a>
+          </li>
+        }
+
+      </ul>
+    </nav>
+  </div>
+</aside>
