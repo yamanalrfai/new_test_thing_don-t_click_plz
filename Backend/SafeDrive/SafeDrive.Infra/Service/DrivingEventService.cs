@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using Hangfire;
 using Microsoft.Extensions.Logging;
+using SafeDrive.Core.DTOs.Common;
 using SafeDrive.Core.DTOs.DrivingEvents;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Entities.User;
@@ -269,8 +270,31 @@ return response;
         _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
     };
 
-    public Task<DrivingEventResponseDto> CreateAsync(int driverId, CreateDrivingEventDto dto)
+    public async Task<DrivingEventResponseDto> CreateAsync(int driverId, CreateDrivingEventDto dto)
     {
-        throw new NotImplementedException();
+        var trip = await tripRepo.GetActiveTripByDriverIdAsync(driverId)
+        ?? throw new ConflictException(
+            "Driver has no active trip.");
+
+        return await CreateAsync(trip.Id, driverId, dto);
+    }
+
+    public async Task<PagedResultDto<DrivingEventResponseDto>>
+    GetFilteredAsync(DrivingEventFilterDto filter)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+
+        await new DrivingEventFilterDtoValidator()
+            .ValidateAndThrowAsync(filter);
+
+        var page = await eventRepo.GetFilteredAsync(filter);
+
+        return new PagedResultDto<DrivingEventResponseDto>(
+            page.Items
+                .Select(e => e.ToResponseDto(e.Trip))
+                .ToList(),
+            page.TotalCount,
+            page.PageNumber,
+            page.PageSize);
     }
 }

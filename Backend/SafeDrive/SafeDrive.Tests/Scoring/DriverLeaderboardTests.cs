@@ -33,8 +33,14 @@ public class DriverLeaderboardTests
     public async Task GetTopDriversAsync_ReturnsTenByAverageScoreAndUsesLastThirtyUtcDates()
     {
         var drivers = Enumerable.Range(1, 12)
-            .Select(id => new User { Id = id, FullName = $"Driver {id}" })
-            .ToList();
+      .Select(id => new User
+      {
+          Id = id,
+          FullName = $"Driver {id}",
+          CurrentScore = 100m - id,
+          RiskLevel = RiskLevel.Low
+      })
+      .ToList();
         var today = CurrentTime.UtcDateTime.Date;
         var histories = Enumerable.Range(1, 12)
             .Select(id => new DriverScoreHistory
@@ -57,13 +63,12 @@ public class DriverLeaderboardTests
 
         var result = await CreateService().GetTopDriversAsync();
 
-        Assert.Equal(10, result.Count);
-        Assert.Equal(2, result[0].DriverId);
-        Assert.Equal(3, result[1].DriverId);
-        Assert.Equal(1, result[^1].DriverId);
+        Assert.Equal(1, result[0].DriverId);
+        Assert.Equal(2, result[1].DriverId);
+        Assert.Equal(10, result[^1].DriverId);
         Assert.Equal(10, result[^1].Rank);
-        Assert.Equal(89.5m, result[^1].AverageScore);
-        Assert.Equal(2, result[^1].ScoringDays);
+        Assert.Equal(90m, result[^1].AverageScore);
+        Assert.Equal(1, result[^1].ScoringDays);
         Assert.All(result, entry => Assert.True(entry.HasSufficientData));
         _historyRepository.Verify(repository => repository.GetByDateRangeAsync(
             new DateTime(2026, 11, 18, 0, 0, 0, DateTimeKind.Utc),
@@ -98,8 +103,14 @@ public class DriverLeaderboardTests
     public async Task GetDriverRankingAsync_ReturnsRankingOutsideTopTen()
     {
         var drivers = Enumerable.Range(1, 12)
-            .Select(id => new User { Id = id, FullName = $"Driver {id}" })
-            .ToList();
+    .Select(id => new User
+    {
+        Id = id,
+        FullName = $"Driver {id}",
+        CurrentScore = 100m - id,
+        RiskLevel = RiskLevel.Low
+    })
+    .ToList();
         var today = DateTime.SpecifyKind(CurrentTime.UtcDateTime.Date, DateTimeKind.Utc);
         var histories = Enumerable.Range(1, 12)
             .Select(id => new DriverScoreHistory

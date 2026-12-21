@@ -11,9 +11,9 @@ namespace SafeDrive.Infra.Service;
 
 public class NotificationService(
     INotificationRepository repository,
-    IUserRepository userRepo,
-    IEmailService emailService,
-    ILogger<NotificationService> logger) : INotificationService
+    IUserRepository? userRepo = null,
+    IEmailService? emailService = null,
+    ILogger<NotificationService>? logger = null) : INotificationService
 {
     public async Task<NotificationResponseDto> CreateAsync(
         int userId,
@@ -43,10 +43,9 @@ public class NotificationService(
         int userId,
         bool unreadOnly)
     {
-        var notifications = await repository.GetByUserIdAsync(userId);
+        var notifications = await repository.GetByUserIdAsync(userId, unreadOnly);
 
         return notifications
-            .Where(n => !unreadOnly || !n.IsRead)
             .Select(n => n.ToDto())
             .ToList();
     }
@@ -80,44 +79,5 @@ public class NotificationService(
     public async Task MarkAllAsReadAsync(int userId)
     {
         await repository.MarkAllAsReadAsync(userId);
-    }
-
-    public async Task CreateAndNotifyAsync(
-        int userId,
-        string? userEmail,
-        string title,
-        string message,
-        bool sendEmail,
-        CancellationToken cancellationToken = default)
-    {
-        var notification = new Notification
-        {
-            UserId = userId,
-            Title = title,
-            Message = message,
-            IsRead = false,
-            CreatedAt = DateTime.UtcNow
-        };
-
-        await repository.AddAsync(notification, cancellationToken);
-
-        if (sendEmail && !string.IsNullOrWhiteSpace(userEmail))
-        {
-            try
-            {
-                await emailService.SendAsync(
-                    userEmail,
-                    title,
-                    $"<p>{System.Net.WebUtility.HtmlEncode(message)}</p>",
-                    cancellationToken);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(
-                    ex,
-                    "Failed to send notification email to {Email}",
-                    userEmail);
-            }
-        }
     }
 }

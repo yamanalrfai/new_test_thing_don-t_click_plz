@@ -1,9 +1,17 @@
-﻿using SafeDrive.Core.Service;
+using SafeDrive.Core.Service;
 
 namespace SafeDrive.Infra.Jobs
 {
-    public class NightlyScoreRecalculationJob(IScoringService scoringService)
+    public class NightlyScoreRecalculationJob(
+        IScoringService scoringService,
+        IBadgeService? badgeService = null)
     {
-        public Task ExecuteAsync() => scoringService.RecalculateAllDriversAsync();
+        public async Task ExecuteAsync()
+        {
+            await scoringService.RecalculateAllDriversAsync();
+
+            if (badgeService is not null)
+                await badgeService.EvaluateAndAwardBadgesAsync();
+        }
     }
 }

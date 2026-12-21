@@ -69,10 +69,4 @@ public class NotificationRepository(
           .ExecuteUpdateAsync(
             setters => setters.SetProperty(n => n.IsRead, true));
              }
-
-     public async Task AddAsync(Notification notification, CancellationToken cancellationToken = default)
-{
-    await db.Notifications.AddAsync(notification, cancellationToken);
-    await db.SaveChangesAsync(cancellationToken);
-}
 }

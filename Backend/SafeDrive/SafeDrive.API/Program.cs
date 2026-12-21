@@ -3,14 +3,15 @@ using Hangfire;
 using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.AspNetCore.RateLimiting;
-using System.Threading.RateLimiting;
-using System.Security.Claims;
 using Microsoft.OpenApi;
+using SafeDrive.API.Hubs;
 using SafeDrive.API.Jobs;
 using SafeDrive.API.Middleware;
+using SafeDrive.API.MissionControl;
+using SafeDrive.API.Services;
 using SafeDrive.Core.DTOs.Auth;
 using SafeDrive.Core.DTOs.Reports;
 using SafeDrive.Core.DTOs.User;
@@ -26,8 +27,9 @@ using SafeDrive.Infra.Repository;
 using SafeDrive.Infra.Security;
 using SafeDrive.Infra.Service;
 using SafeDrive.Infra.Storage;
-//using SafeDrive.API.Hubs;
+using System.Security.Claims;
 using System.Text;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -100,6 +102,14 @@ builder.Services.AddScoped<
     IWeeklyScorecardRepository,
     WeeklyScorecardRepository>();
 
+builder.Services.AddScoped<
+    IBadgeRepository,
+    BadgeRepository>();
+
+builder.Services.AddScoped<
+    IDriverBadgeRepository,
+    DriverBadgeRepository>();
+
 
 
 // Services
@@ -142,6 +152,7 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<WeeklyScorecardJob>();
 builder.Services.AddScoped<NightlyScoreRecalculationJob>();
 builder.Services.AddScoped<HighRiskFlaggingJob>();
+builder.Services.AddScoped<BadgeEvaluationJob>();
 
 
 builder.Services.AddSingleton<IImageService>(
@@ -151,10 +162,9 @@ builder.Services.AddSingleton<IImageService>(
             builder.Environment.ContentRootPath,
             "wwwroot")));
 
-
 builder.Services.AddScoped<
     IDrivingEventPublisher,
-    NoOpDrivingEventPublisher>();
+    SignalRDrivingEventPublisher>();
 
 builder.Services.AddScoped<
     IDrivingEventService,
@@ -328,6 +338,10 @@ builder.Services.AddScoped<
     DriverLeaderboardService>();
 
 builder.Services.AddScoped<
+    IBadgeService,
+    BadgeService>();
+
+builder.Services.AddScoped<
     IDashboardService,
     DashboardService>();
 
@@ -347,6 +361,19 @@ builder.Services.AddControllers();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+
+// Mission Control
+builder.Services.Configure<MissionControlOptions>(
+    builder.Configuration.GetSection("MissionControl"));
+
+builder.Services.AddHttpClient("MissionSimulator", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+
+builder.Services.AddSingleton<MissionControlStore>();
+
+builder.Services.AddHostedService<MissionControlWorker>();
 
 var app = builder.Build();
 
@@ -377,6 +404,7 @@ app.UseAuthorization();
 
 
 app.MapControllers();
+app.MapHub<SafetyHub>("/hubs/safety");
 
 app.MapHangfireDashboardWithAuthorizationPolicy(
     "HangfireAdmin");

@@ -36,9 +36,11 @@ public class DrivingEventsController(
     // Get Filtered Events
     [HttpGet]
     [Authorize(Roles = "Admin,SafetyManager")]
-    public Task<IActionResult> GetFiltered(
-        [FromQuery] DrivingEventFilterDto filter)
-        => throw new NotImplementedException();
+    public async Task<IActionResult> GetFiltered(
+     [FromQuery] DrivingEventFilterDto filter)
+    {
+        return Ok(await eventService.GetFilteredAsync(filter));
+    }
 
     // Get Events by Trip
     [HttpGet("trip/{tripId:int}")]
@@ -120,5 +122,16 @@ public class DrivingEventsController(
 
         throw new UnauthorizedAccessException(
             "User identifier is missing or invalid in token.");
+    }
+
+    [HttpPost("{eventId:int}/review")]
+    [Authorize(Roles = "Admin,SafetyManager")]
+    public async Task<ActionResult<DrivingEventResponseDto>>
+    MarkReviewed(int eventId)
+    {
+        var result = await eventService.MarkReviewedAsync(
+            eventId, GetCurrentUserId());
+
+        return Ok(result);
     }
 }

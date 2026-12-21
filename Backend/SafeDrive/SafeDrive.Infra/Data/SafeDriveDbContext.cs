@@ -24,6 +24,8 @@ public class AppDbContext : DbContext
     public DbSet<DriverScoreHistory> DriverScoreHistories => Set<DriverScoreHistory>();
     public DbSet<CoachingSessionEvent> CoachingSessionEvents => Set<CoachingSessionEvent>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<Badge> Badges => Set<Badge>();
+    public DbSet<DriverBadge> DriverBadges => Set<DriverBadge>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -80,6 +82,26 @@ public class AppDbContext : DbContext
                     PenaltyPoints = penalty,
                     IsActive = true
                 });
+        }
+        context.SaveChanges();
+
+        var badgeDefinitions = new (string Name, string Description, string Icon)[]
+        {
+            (BadgeNames.SmoothDriver, "Completed a week of driving with zero harsh braking events.", "shield-check"),
+            (BadgeNames.CleanMonth, "Maintained a safety score of 90 or above across 30 days.", "award"),
+            (BadgeNames.MostImproved, "Achieved the highest safety score improvement this month.", "trending-up")
+        };
+        foreach (var (name, description, icon) in badgeDefinitions)
+        {
+            if (!context.Set<Badge>().Any(b => b.Name == name))
+            {
+                context.Set<Badge>().Add(new Badge
+                {
+                    Name = name,
+                    Description = description,
+                    Icon = icon
+                });
+            }
         }
         context.SaveChanges();
 

@@ -1,10 +1,12 @@
 using Moq;
 using SafeDrive.Core.DTOs.Coaching;
+using SafeDrive.Core.DTOs.Notifications;
 using SafeDrive.Core.Entities;
 using SafeDrive.Core.Entities.User;
 using SafeDrive.Core.Enums;
 using SafeDrive.Core.Exceptions;
 using SafeDrive.Core.Repository;
+using SafeDrive.Core.Service;
 using SafeDrive.Infra.Service;
 
 namespace SafeDrive.Tests.Coaching;
@@ -12,11 +14,37 @@ namespace SafeDrive.Tests.Coaching;
 public class CoachingServiceTests
 {
     private readonly Mock<ICoachingSessionRepository> _sessions = new();
-    private readonly Mock<INotificationRepository> _notifications = new();
+    private readonly Mock<INotificationService> _notifications = new();
     private readonly Mock<IUserRepository> _users = new();
 
-    private CoachingService CreateService() =>
-        new(_sessions.Object, _notifications.Object, _users.Object);
+    private CoachingService CreateService()
+    {
+        _notifications
+            .Setup(x => x.CreateAsync(
+                It.IsAny<int>(),
+                It.IsAny<string>(),
+                It.IsAny<string>(),
+                It.IsAny<string?>()))
+            .ReturnsAsync((
+                int userId,
+                string title,
+                string message,
+                string? link) =>
+                new NotificationResponseDto(
+                    1,
+                    userId,
+                    title,
+                    message,
+                    link,
+                    false,
+                    DateTime.UtcNow));
+
+        return new CoachingService(
+            _sessions.Object,
+            _notifications.Object,
+            _users.Object
+        );
+    }
 
     private static User MakeDriver(int id = 10, string role = "Driver", bool isActive = true) => new()
     {
@@ -40,15 +68,18 @@ public class CoachingServiceTests
                 s.Id = 42;
                 return s;
             });
-        _notifications.Setup(x => x.CreateAsync(It.IsAny<Notification>()))
-            .ReturnsAsync((Notification n) => n);
+        
 
         var result = await CreateService().ScheduleAsync(5, dto);
 
         Assert.Equal(42, result.Id);
         Assert.Equal(CoachingStatus.Scheduled, result.Status);
         Assert.Equal("Speeding review", result.Topic);
-        _notifications.Verify(x => x.CreateAsync(It.Is<Notification>(n => n.UserId == 10)), Times.Once);
+        _notifications.Verify(x => x.CreateAsync(
+    10,
+    "Coaching session scheduled",
+    It.IsAny<string>(),
+    "/coaching/42"), Times.Once);
     }
 
     [Fact]
@@ -111,14 +142,16 @@ public class CoachingServiceTests
             Status = CoachingStatus.Scheduled
         };
         _sessions.Setup(x => x.GetByIdAsync(7)).ReturnsAsync(session);
-        _notifications.Setup(x => x.CreateAsync(It.IsAny<Notification>()))
-            .ReturnsAsync((Notification n) => n);
 
         var result = await CreateService().RescheduleAsync(7, new RescheduleCoachingDto(newDate));
 
         Assert.Equal(newDate, result.ScheduledAt);
         _sessions.Verify(x => x.UpdateAsync(session), Times.Once);
-        _notifications.Verify(x => x.CreateAsync(It.Is<Notification>(n => n.UserId == 10)), Times.Once);
+        _notifications.Verify(x => x.CreateAsync(
+    10,
+    "Coaching session rescheduled",
+    It.IsAny<string>(),
+    "/coaching/7"), Times.Once);
     }
 
     [Fact]

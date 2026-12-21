@@ -371,7 +371,12 @@ public sealed class NotificationEmailTests : IAsyncLifetime
     {
         var jobs = new Mock<IBackgroundJobClient>();
         var repo = new NotificationRepository(_db, jobs.Object);
-        var service = new NotificationService(repo);
+        var service = new NotificationService(
+     repo,
+     new Mock<IUserRepository>().Object,
+     new Mock<IEmailService>().Object,
+     NullLogger<NotificationService>.Instance
+ );
 
         var dto = await service.CreateAsync(7, "Dispute accepted", "Stays in your score", "/events/1");
 

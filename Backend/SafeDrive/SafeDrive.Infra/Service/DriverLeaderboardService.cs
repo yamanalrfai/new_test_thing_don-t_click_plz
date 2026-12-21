@@ -41,48 +41,41 @@ public sealed class DriverLeaderboardService(
 
     private async Task<LeaderboardSnapshot> BuildLeaderboardAsync()
     {
-        var todayUtc = DateTime.SpecifyKind(
+        var today = DateTime.SpecifyKind(
             timeProvider.GetUtcNow().UtcDateTime.Date,
             DateTimeKind.Utc);
-        var fromUtc = todayUtc.AddDays(-(LookbackDays - 1));
+        var from = today.AddDays(-(LookbackDays - 1));
 
-        var driversTask = userRepository.GetUsersByRoleAsync(UserRoles.Driver);
-        var historiesTask = scoreHistoryRepository.GetByDateRangeAsync(fromUtc, todayUtc);
-        await Task.WhenAll(driversTask, historiesTask);
 
-        var drivers = await driversTask;
-        var histories = await historiesTask;
-        var activeDrivers = drivers
-            .Where(driver => driver.IsActive)
-            .ToList();
-        var driverNames = activeDrivers.ToDictionary(driver => driver.Id, driver => driver.FullName);
+        var drivers = (await userRepository.GetUsersByRoleAsync(
+            UserRoles.Driver))
+        .Where(d => d.IsActive)
+        .ToList();
 
-        var rankedDrivers = histories
-            .Where(history =>
-                history.RiskLevel != RiskLevel.NoData &&
-                driverNames.ContainsKey(history.DriverId))
-            .GroupBy(history => history.DriverId)
-            .Select(group => new
-            {
-                DriverId = group.Key,
-                AverageScore = Math.Round(
-                    group.Average(history => history.Score),
-                    2,
-                    MidpointRounding.AwayFromZero),
-                ScoringDays = group.Count()
-            })
-            .OrderByDescending(driver => driver.AverageScore)
-            .ThenBy(driver => driver.DriverId)
-            .Select((driver, index) => new DriverLeaderboardEntryDto(
+        var histories = await scoreHistoryRepository
+        .GetByDateRangeAsync(from, today);
+
+        var scoringDays = histories
+          .Where(h => h.RiskLevel != RiskLevel.NoData)
+          .GroupBy(h => h.DriverId)
+          .ToDictionary(g => g.Key, g => g.Select(h => h.Date).Distinct().Count());
+
+        var ranked = drivers
+            .Where(d =>
+                d.CurrentScore.HasValue &&
+                d.RiskLevel != RiskLevel.NoData)
+            .OrderByDescending(d => d.CurrentScore!.Value)
+            .ThenBy(d => d.Id)
+            .Select((d, index) => new DriverLeaderboardEntryDto(
                 Rank: index + 1,
-                DriverId: driver.DriverId,
-                DriverName: driverNames[driver.DriverId],
-                AverageScore: driver.AverageScore,
-                ScoringDays: driver.ScoringDays,
+                DriverId: d.Id,
+                DriverName: d.FullName,
+                AverageScore: d.CurrentScore,
+                ScoringDays: scoringDays.GetValueOrDefault(d.Id),
                 HasSufficientData: true))
             .ToList();
 
-        return new LeaderboardSnapshot(activeDrivers, rankedDrivers);
+        return new LeaderboardSnapshot(drivers, ranked);
     }
 
     private sealed record LeaderboardSnapshot(
