@@ -80,6 +80,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Dashboard/dashboard-home/dashboard-home')
             .then(m => m.DashboardHome)
+      },
+      // FR-13 Trips Management (Admin)
+      {
+        path: 'trips',
+        loadComponent: () =>
+          import('./Pages/Trips/trips-management/trips-management')
+            .then(m => m.TripsManagement)
       }
     ]
   },
@@ -102,6 +109,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Dashboard/dashboard-home/dashboard-home')
             .then(m => m.DashboardHome)
+      },
+      // FR-13 Trips Management (Safety Manager)
+      {
+        path: 'trips',
+        loadComponent: () =>
+          import('./Pages/Trips/trips-management/trips-management')
+            .then(m => m.TripsManagement)
       }
     ]
   },
@@ -124,6 +138,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Dashboard/dashboard-home/dashboard-home')
             .then(m => m.DashboardHome)
+      },
+      // My Trips (Driver)
+      {
+        path: 'trips',
+        loadComponent: () =>
+          import('./Pages/Trips/my-trips/my-trips')
+            .then(m => m.MyTrips)
       }
     ]
   },

@@ -66,6 +66,7 @@ export class Sidebar {
       { label: 'Event Review', route: '/safety/event-review', icon: 'review' },
       { label: 'Disputes', route: '/safety/disputes', icon: 'dispute' },
       { label: 'Drivers Monitoring', route: '/safety/drivers', icon: 'users' },
+      { label: 'Trips', route: '/safety/trips', icon: 'trip' },
       { label: 'Coaching', route: '/safety/coaching', icon: 'coaching' },
       { label: 'Reports', route: '/safety/reports', icon: 'reports' },
       { label: 'Leaderboard', route: '/safety/leaderboard', icon: 'trophy' }
