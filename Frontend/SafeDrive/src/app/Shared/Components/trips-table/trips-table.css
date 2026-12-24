@@ -1,0 +1,99 @@
+.sd-table-card {
+  margin-top: 18px;
+  background: #12243d;
+  border: 1px solid #294665;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.sd-trips-table th {
+  color: #97aec7;
+  white-space: nowrap;
+}
+
+.sd-trips-table td {
+  color: #deebf9;
+  white-space: nowrap;
+}
+
+/* Sortable column headers look like the other headers. */
+.sd-sort {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.sd-sort:hover {
+  color: #ffffff;
+}
+
+.sd-strong {
+  font-weight: 600;
+}
+
+.sd-muted {
+  color: #8aa3bf;
+  font-size: 12px;
+}
+
+.sd-score {
+  font-weight: 600;
+}
+
+/* Score badges use the same style as the status badges below. */
+.sd-score-good {
+  background: rgba(47, 179, 68, 0.18);
+  color: #6fd68a;
+}
+
+.sd-score-warn {
+  background: rgba(245, 159, 0, 0.18);
+  color: #f5b14c;
+}
+
+.sd-score-bad {
+  background: rgba(214, 57, 57, 0.18);
+  color: #ff7b7b;
+}
+
+.sd-badge-live {
+  background: rgba(50, 150, 229, 0.18);
+  color: #6cb8f5;
+}
+
+.sd-badge-done {
+  background: rgba(47, 179, 68, 0.18);
+  color: #6fd68a;
+}
+
+.sd-empty {
+  padding: 32px;
+  text-align: center;
+  color: #8aa3bf;
+}
+
+.sd-table-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  border-top: 1px solid #294665;
+}
+
+.sd-footer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.sd-page-size {
+  width: auto;
+}
