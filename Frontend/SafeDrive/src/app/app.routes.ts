@@ -80,6 +80,30 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Dashboard/dashboard-home/dashboard-home')
             .then(m => m.DashboardHome)
+      },
+      {
+        path: 'users',
+        loadComponent: () =>
+          import('./Pages/Admin/Users/users-list/users-list')
+            .then(m => m.UsersList)
+      },
+      {
+        path: 'users/create',
+        loadComponent: () =>
+          import('./Pages/Admin/Users/user-create/user-create')
+            .then(m => m.UserCreate)
+      },
+      {
+        path: 'users/:id',
+        loadComponent: () =>
+          import('./Pages/Admin/Users/user-details/user-details')
+            .then(m => m.UserDetails)
+      },
+      {
+        path: 'users/:id/edit',
+        loadComponent: () =>
+          import('./Pages/Admin/Users/user-edit/user-edit')
+            .then(m => m.UserEdit)
       }
     ]
   },
