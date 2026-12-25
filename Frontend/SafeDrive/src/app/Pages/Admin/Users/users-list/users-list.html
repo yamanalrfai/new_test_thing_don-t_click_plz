@@ -1,0 +1,569 @@
+<section class="sd-page-wrap" (click)="closeRowMenu()">
+
+  <!-- Top Header -->
+  <header class="sd-page-topbar">
+    <div>
+      <h1 class="sd-page-title">Users Management</h1>
+      <p class="sd-page-subtitle">
+        Manage fleet personnel, safety managers, and driver access
+      </p>
+    </div>
+
+    <a routerLink="/admin/users/create" class="sd-btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+      <span>Create New User</span>
+    </a>
+  </header>
+
+  <!-- Main Table Card -->
+  <div class="sd-surface-card">
+
+    <!-- Filter Toolbar -->
+    <div class="sd-filter-bar">
+      <div class="sd-filter-controls">
+
+        <div class="sd-search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m16 16 5 5"></path>
+          </svg>
+          <input
+            type="search"
+            class="sd-input"
+            placeholder="Search users by name, email, or SD-ID..."
+            aria-label="Search users"
+            [ngModel]="searchTerm"
+            (ngModelChange)="onSearchInput($event)"
+          />
+        </div>
+
+        <select
+          class="sd-select"
+          aria-label="Filter by role"
+          [(ngModel)]="selectedRole"
+          (ngModelChange)="onFilterChange()">
+          <option value="">All Roles</option>
+          <option value="Admin">Admin</option>
+          <option value="SafetyManager">Safety Manager</option>
+          <option value="Driver">Driver</option>
+        </select>
+
+        <select
+          class="sd-select"
+          aria-label="Filter by status"
+          [(ngModel)]="selectedStatus"
+          (ngModelChange)="onFilterChange()">
+          <option value="">All Statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+
+        <select
+          class="sd-select"
+          aria-label="Sort users"
+          [(ngModel)]="selectedSort"
+          (ngModelChange)="onFilterChange()">
+          <option value="id-desc">Sort: Newest</option>
+          <option value="id-asc">Sort: Oldest</option>
+          <option value="name-asc">Name (A–Z)</option>
+          <option value="name-desc">Name (Z–A)</option>
+          <option value="email-asc">Email (A–Z)</option>
+          <option value="joined-desc">Joined Date</option>
+        </select>
+
+        @if (hasActiveFilters) {
+          <button type="button" class="sd-btn-outline" (click)="clearFilters()">
+            Clear Filters
+          </button>
+        }
+      </div>
+
+      <div class="sd-filter-summary">
+        @if (!loading && users.length > 0) {
+          Page {{ page }} &middot; Showing {{ rangeStart }}–{{ rangeEnd }}
+        } @else if (!loading) {
+          0 users shown
+        }
+      </div>
+    </div>
+
+    <!-- Error State -->
+    @if (loadError) {
+      <div class="users-banner-wrap">
+        <div class="sd-error-banner">
+          <span>{{ loadError }}</span>
+          <button type="button" class="sd-btn-outline ms-3" (click)="reloadCurrentPage()">
+            Retry
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- Loading State -->
+    @if (loading) {
+      <div class="sd-empty-state">
+        <div class="spinner-border text-primary mb-3" role="status" aria-hidden="true"></div>
+        <h3>Loading users...</h3>
+        <p>Fetching fleet accounts and role permissions.</p>
+      </div>
+    } @else if (users.length === 0) {
+      <div class="sd-empty-state">
+        <h3>No users found</h3>
+        <p>
+          @if (hasActiveFilters) {
+            No accounts matched your current search or filter criteria.
+          } @else {
+            Create the first fleet user account to get started.
+          }
+        </p>
+        @if (hasActiveFilters) {
+          <button type="button" class="sd-btn-outline" (click)="clearFilters()">
+            Reset Filters
+          </button>
+        } @else {
+          <a routerLink="/admin/users/create" class="sd-btn-primary">
+            + Create New User
+          </a>
+        }
+      </div>
+    } @else {
+      <div class="sd-table-scroll">
+        <table class="sd-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Joined</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (user of users; track user.id) {
+              <tr>
+                <td>
+                  <div class="user-identity">
+                    @if (avatarUrl(user); as imgSrc) {
+                      <img
+                        [src]="imgSrc"
+                        [alt]="user.fullName"
+                        class="user-avatar-img"
+                        (error)="onAvatarError(user.id)"
+                      />
+                    } @else {
+                      <span class="user-avatar-fallback">
+                        {{ getUserInitials(user.fullName) }}
+                      </span>
+                    }
+
+                    <div class="user-identity-text">
+                      <a [routerLink]="['/admin/users', user.id]" class="user-fullname-link">
+                        {{ user.fullName }}
+                      </a>
+                      <span class="user-subtext">
+                        {{ formatRoleLabel(user.role) }}, ID: {{ formatSafeDriveId(user.id) }}
+                        @if (user.id === currentAdminId) {
+                          <strong class="you-tag">(You)</strong>
+                        }
+                      </span>
+                    </div>
+                  </div>
+                </td>
+
+                <td class="user-email-cell">{{ user.email }}</td>
+
+                <td class="user-muted-cell">{{ user.phoneNumber || '—' }}</td>
+
+                <td>
+                  <span [class]="rolePillClass(user.role)">
+                    {{ formatRoleLabel(user.role) }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="status-cell-stack">
+                    <span [class]="statusPillClass(user)">
+                      {{ formatUserStatus(user.status) }}
+                    </span>
+                    @if (user.mustChangePassword) {
+                      <span class="temp-pw-hint" title="User must change temporary password on next login">
+                        Temp password
+                      </span>
+                    }
+                  </div>
+                </td>
+
+                <td class="user-muted-cell">
+                  @if (user.joinedAt) {
+                    {{ user.joinedAt | date: 'mediumDate' }}
+                  } @else {
+                    —
+                  }
+                </td>
+
+                <td class="text-end">
+                  <div class="row-actions">
+                    <!-- Quick Details Drawer -->
+                    <button
+                      type="button"
+                      class="sd-icon-btn"
+                      title="Quick details"
+                      aria-label="View user details"
+                      (click)="openDetailsDrawer(user)">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                      </svg>
+                    </button>
+
+                    <!-- Edit User -->
+                    <a
+                      [routerLink]="['/admin/users', user.id, 'edit']"
+                      class="sd-icon-btn"
+                      title="Edit user"
+                      aria-label="Edit user">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+                      </svg>
+                    </a>
+
+                    <!-- More Actions Dropdown -->
+                    <div class="action-menu-wrap">
+                      <button
+                        type="button"
+                        class="sd-icon-btn"
+                        title="More actions"
+                        aria-label="More actions"
+                        [attr.aria-expanded]="openMenuUserId === user.id"
+                        (click)="toggleRowMenu(user.id, $event)">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                          <circle cx="5" cy="12" r="1.7"></circle>
+                          <circle cx="12" cy="12" r="1.7"></circle>
+                          <circle cx="19" cy="12" r="1.7"></circle>
+                        </svg>
+                      </button>
+
+                      @if (openMenuUserId === user.id) {
+                        <div class="sd-row-dropdown" (click)="$event.stopPropagation()">
+                          <a
+                            [routerLink]="['/admin/users', user.id]"
+                            class="sd-dropdown-item"
+                            (click)="closeRowMenu()">
+                            Full User Details
+                          </a>
+
+                          <button
+                            type="button"
+                            class="sd-dropdown-item"
+                            (click)="openRoleModal(user)">
+                            Change Role...
+                          </button>
+
+                          <div class="sd-dropdown-divider"></div>
+
+                          @if (isUserActive(user)) {
+                            <button
+                              type="button"
+                              class="sd-dropdown-item is-danger"
+                              [disabled]="user.id === currentAdminId"
+                              [title]="user.id === currentAdminId ? 'You cannot deactivate your own account' : ''"
+                              (click)="openStatusModal(user)">
+                              Deactivate Account
+                            </button>
+                          } @else {
+                            <button
+                              type="button"
+                              class="sd-dropdown-item is-success"
+                              (click)="openStatusModal(user)">
+                              Activate Account
+                            </button>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <!-- Pagination Footer -->
+    <footer class="sd-table-footer">
+      <div class="footer-left-meta">
+        <span>
+          @if (users.length > 0) {
+            Showing {{ rangeStart }} to {{ rangeEnd }} entries (Page {{ page }})
+          } @else {
+            Page {{ page }}
+          }
+        </span>
+
+        <select
+          class="sd-select page-size-select"
+          aria-label="Rows per page"
+          [(ngModel)]="pageSize"
+          (ngModelChange)="onFilterChange()">
+          <option [ngValue]="10">10 / page</option>
+          <option [ngValue]="20">20 / page</option>
+          <option [ngValue]="50">50 / page</option>
+        </select>
+      </div>
+
+      <div class="sd-pagination">
+        <button
+          type="button"
+          class="sd-page-btn"
+          [disabled]="loading || page <= 1"
+          (click)="goToPreviousPage()">
+          Previous
+        </button>
+
+        @if (page > 1) {
+          <button
+            type="button"
+            class="sd-page-btn"
+            [disabled]="loading"
+            (click)="goToPreviousPage()">
+            {{ page - 1 }}
+          </button>
+        }
+
+        <button type="button" class="sd-page-btn is-current" aria-current="page">
+          {{ page }}
+        </button>
+
+        @if (hasNextPage) {
+          <button
+            type="button"
+            class="sd-page-btn"
+            [disabled]="loading"
+            (click)="goToNextPage()">
+            {{ page + 1 }}
+          </button>
+        }
+
+        <button
+          type="button"
+          class="sd-page-btn"
+          [disabled]="loading || !hasNextPage"
+          (click)="goToNextPage()">
+          Next
+        </button>
+      </div>
+    </footer>
+
+  </div>
+</section>
+
+<!-- Quick Details Drawer -->
+@if (drawerUser; as selected) {
+  <div class="sd-drawer-overlay" (click)="closeDetailsDrawer()">
+    <aside class="sd-drawer-panel" (click)="$event.stopPropagation()" aria-label="User details drawer">
+      <div class="sd-modal-header">
+        <h3>User Overview</h3>
+        <button type="button" class="sd-icon-btn" aria-label="Close drawer" (click)="closeDetailsDrawer()">
+          &#10005;
+        </button>
+      </div>
+
+      <div class="sd-drawer-body">
+        <div class="drawer-hero">
+          @if (avatarUrl(selected); as imgSrc) {
+            <img [src]="imgSrc" [alt]="selected.fullName" class="drawer-avatar-img" />
+          } @else {
+            <div class="drawer-avatar-fallback">
+              {{ getUserInitials(selected.fullName) }}
+            </div>
+          }
+
+          <div>
+            <h4 class="drawer-name">{{ selected.fullName }}</h4>
+            <p class="drawer-id">{{ formatSafeDriveId(selected.id) }}</p>
+            <div class="drawer-badges">
+              <span [class]="rolePillClass(selected.role)">
+                {{ formatRoleLabel(selected.role) }}
+              </span>
+              <span [class]="statusPillClass(selected)">
+                {{ formatUserStatus(selected.status) }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <dl class="drawer-meta-list">
+          <div>
+            <dt>Email Address</dt>
+            <dd>{{ selected.email }}</dd>
+          </div>
+          <div>
+            <dt>Phone Number</dt>
+            <dd>{{ selected.phoneNumber || '—' }}</dd>
+          </div>
+          @if (selected.role === 'Driver' || selected.licenceNumber) {
+            <div>
+              <dt>Driver Licence</dt>
+              <dd>{{ selected.licenceNumber || 'Not set' }}</dd>
+            </div>
+          }
+          <div>
+            <dt>Joined Date</dt>
+            <dd>{{ selected.joinedAt ? (selected.joinedAt | date: 'mediumDate') : '—' }}</dd>
+          </div>
+          <div>
+            <dt>Password State</dt>
+            <dd>
+              @if (selected.mustChangePassword) {
+                <span class="sd-pill sd-pill-warning">Temporary password pending change</span>
+              } @else {
+                <span class="sd-pill sd-pill-muted">Verified password</span>
+              }
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="sd-drawer-footer">
+        <a [routerLink]="['/admin/users', selected.id]" class="sd-btn-outline">
+          Full Page
+        </a>
+        <a [routerLink]="['/admin/users', selected.id, 'edit']" class="sd-btn-primary">
+          Edit User
+        </a>
+        <button type="button" class="sd-btn-outline" (click)="openRoleModal(selected)">
+          Change Role
+        </button>
+        @if (isUserActive(selected)) {
+          <button
+            type="button"
+            class="sd-btn-danger"
+            [disabled]="selected.id === currentAdminId"
+            (click)="openStatusModal(selected)">
+            Deactivate
+          </button>
+        } @else {
+          <button type="button" class="sd-btn-success" (click)="openStatusModal(selected)">
+            Activate
+          </button>
+        }
+      </div>
+    </aside>
+  </div>
+}
+
+<!-- Change Role Modal -->
+@if (roleModalUser; as targetUser) {
+  <div class="sd-modal-overlay" (click)="closeRoleModal()">
+    <div class="sd-modal-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="sd-modal-header">
+        <h3>Change User Role</h3>
+        <button type="button" class="sd-icon-btn" aria-label="Close" (click)="closeRoleModal()">
+          &#10005;
+        </button>
+      </div>
+
+      <form [formGroup]="roleForm" (ngSubmit)="submitRoleChange()">
+        <div class="sd-modal-body">
+          <p class="modal-lead">
+            Select a new system role for <strong>{{ targetUser.fullName }}</strong>
+            ({{ formatSafeDriveId(targetUser.id) }}). Active tokens will be refreshed upon role change.
+          </p>
+
+          <label for="roleModalSelect" class="sd-field-label">Assigned Role</label>
+          <select id="roleModalSelect" class="sd-select w-100" formControlName="role">
+            <option value="Driver">Driver</option>
+            <option value="SafetyManager">Safety Manager</option>
+            <option value="Admin">Admin</option>
+          </select>
+
+          @if (roleError) {
+            <div class="sd-error-banner mt-3">{{ roleError }}</div>
+          }
+        </div>
+
+        <div class="sd-modal-footer">
+          <button type="button" class="sd-btn-outline" [disabled]="roleSaving" (click)="closeRoleModal()">
+            Cancel
+          </button>
+          <button type="submit" class="sd-btn-primary" [disabled]="roleSaving">
+            @if (roleSaving) {
+              Updating...
+            } @else {
+              Save Role
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Activate / Deactivate Confirmation Modal -->
+@if (statusModalUser; as targetUser) {
+  <div class="sd-modal-overlay" (click)="closeStatusModal()">
+    <div class="sd-modal-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="sd-modal-header">
+        <h3>
+          @if (isUserActive(targetUser)) {
+            Deactivate User Account
+          } @else {
+            Activate User Account
+          }
+        </h3>
+        <button type="button" class="sd-icon-btn" aria-label="Close" (click)="closeStatusModal()">
+          &#10005;
+        </button>
+      </div>
+
+      <div class="sd-modal-body">
+        @if (isUserActive(targetUser)) {
+          <p class="modal-lead">
+            Are you sure you want to deactivate <strong>{{ targetUser.fullName }}</strong>
+            ({{ targetUser.email }})? Their active session tokens will be revoked immediately and they will not be able to sign in until reactivated.
+          </p>
+        } @else {
+          <p class="modal-lead">
+            Reactivate <strong>{{ targetUser.fullName }}</strong> ({{ targetUser.email }}) so they can sign in to SafeDrive with their assigned
+            <strong>{{ formatRoleLabel(targetUser.role) }}</strong> permissions?
+          </p>
+        }
+
+        @if (statusError) {
+          <div class="sd-error-banner mt-3">{{ statusError }}</div>
+        }
+      </div>
+
+      <div class="sd-modal-footer">
+        <button type="button" class="sd-btn-outline" [disabled]="statusSaving" (click)="closeStatusModal()">
+          Cancel
+        </button>
+
+        @if (isUserActive(targetUser)) {
+          <button type="button" class="sd-btn-danger" [disabled]="statusSaving" (click)="confirmStatusToggle()">
+            @if (statusSaving) {
+              Deactivating...
+            } @else {
+              Confirm Deactivate
+            }
+          </button>
+        } @else {
+          <button type="button" class="sd-btn-success" [disabled]="statusSaving" (click)="confirmStatusToggle()">
+            @if (statusSaving) {
+              Activating...
+            } @else {
+              Confirm Activate
+            }
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,33 @@
+<!-- Placeholder for Doha's Event Review component -->
+<section class="sd-page-wrap placeholder-narrow">
+
+  <div class="mb-3">
+    <a [routerLink]="[backToDisputesRoute]" class="back-link">
+      &larr; Back to Disputes
+    </a>
+  </div>
+
+  <div class="sd-surface-card placeholder-card">
+    <span class="sd-pill sd-pill-info mb-3">Event Review Module Stub</span>
+
+    <h1>
+      @if (eventId !== null) {
+        Event Review {{ formatEventCode(eventId) }} (#{{ eventId }}) &mdash; Owned by Doha
+      } @else {
+        Event Review Queue &mdash; Owned by Doha
+      }
+    </h1>
+
+    <p>
+      This route is a read-only navigation stub for Doha's <strong>Event Review</strong> screen.
+      Dispute review decisions (Accept, Dismiss, and Review Notes) are handled in Doha's module.
+    </p>
+
+    <div class="placeholder-actions">
+      <a [routerLink]="[backToDisputesRoute]" class="sd-btn-primary">
+        &larr; Back to Disputes List
+      </a>
+    </div>
+  </div>
+
+</section>
