@@ -76,10 +76,11 @@ export const routes: Routes = [
         pathMatch: 'full'
       },
       {
+      {
         path: 'dashboard',
         loadComponent: () =>
-          import('./Pages/Dashboard/dashboard-home/dashboard-home')
-            .then(m => m.DashboardHome)
+          import('./Pages/Dashboard/admin-dashboard/admin-dashboard')
+            .then(m => m.AdminDashboard)
       },
       {
         path: 'users',
