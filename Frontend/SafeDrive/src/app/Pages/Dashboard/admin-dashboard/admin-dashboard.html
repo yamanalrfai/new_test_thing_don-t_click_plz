@@ -1,0 +1,150 @@
+<section class="sd-admin-dashboard">
+
+  <div class="sd-dashboard-heading">
+    <div>
+      <span class="sd-eyebrow">FLEET OVERVIEW</span>
+      <h1>Admin Dashboard</h1>
+      <p>Monitor driver safety and overall fleet performance.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-outline-primary"
+      [disabled]="loading()"
+      (click)="loadDashboard()">
+      {{ loading() ? 'Loading...' : 'Refresh Data' }}
+    </button>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <!-- KPI CARDS -->
+  <div class="row g-2">
+
+    @for (card of cards(); track card.label) {
+      <div class="col-12 col-sm-6 col-xl-3">
+
+        <article class="card sd-kpi-card">
+          <div class="card-body">
+
+            <div class="sd-kpi-top">
+              <span class="sd-kpi-label">
+                {{ card.label }}
+              </span>
+
+              <div [class]="'sd-kpi-icon sd-kpi-' + card.color">
+
+                @switch (card.icon) {
+                  @case ('users') {
+                    <i class="ti ti-users"></i>
+                  }
+                  @case ('chart') {
+                    <i class="ti ti-chart-line"></i>
+                  }
+                  @case ('alert') {
+                    <i class="ti ti-alert-triangle"></i>
+                  }
+                  @case ('activity') {
+                    <i class="ti ti-activity"></i>
+                  }
+                }
+
+              </div>
+            </div>
+
+            <div class="sd-kpi-value">
+              {{ card.value }}
+            </div>
+
+            <p class="sd-kpi-detail">
+              {{ card.detail }}
+            </p>
+
+          </div>
+        </article>
+
+      </div>
+    }
+  </div>
+
+  <!-- CHARTS -->
+  <div class="row g-2 sd-charts-row">
+
+    <!-- FLEET SCORE HISTORY -->
+    <div class="col-12 col-xl-7">
+      <article class="card sd-chart-card">
+
+        <div class="card-header sd-chart-header">
+          <div>
+            <h2>Fleet Score History</h2>
+            <p>Average fleet score over time</p>
+          </div>
+          <span class="sd-period">Last 8 Weeks</span>
+        </div>
+
+        <div class="card-body">
+          <div class="sd-chart-content">
+
+            <div
+              #fleetChart
+              class="sd-chart-container">
+            </div>
+
+            @if (loading()) {
+              <p class="sd-chart-message">
+                Loading fleet history...
+              </p>
+            } @else if (fleetHistory().length === 0) {
+              <p class="sd-chart-message">
+                No fleet score history available.
+              </p>
+            }
+
+          </div>
+        </div>
+
+      </article>
+    </div>
+
+    <!-- EVENTS BY TYPE -->
+    <div class="col-12 col-xl-5">
+      <article class="card sd-chart-card">
+
+        <div class="card-header sd-chart-header">
+          <div>
+            <h2>Events by Type</h2>
+            <p>Distribution of driving events</p>
+          </div>
+          <span class="sd-period">Last 30 Days</span>
+        </div>
+
+        <div class="card-body">
+          <div class="sd-chart-content">
+
+            <div
+              #eventsChart
+              class="sd-chart-container">
+            </div>
+
+            @if (loading()) {
+              <p class="sd-chart-message">
+                Loading driving events...
+              </p>
+            } @else if (!hasEvents()) {
+              <p class="sd-chart-message">
+                No driving events in this period.
+              </p>
+            }
+
+          </div>
+        </div>
+
+      </article>
+    </div>
+
+  </div>
+</section>
