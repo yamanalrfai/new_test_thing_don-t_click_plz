@@ -1,0 +1,22 @@
+.sd-filters {
+  background: #12243d;
+  border: 1px solid #294665;
+  border-radius: 12px;
+}
+
+.sd-filters .form-label {
+  color: #97aec7;
+  font-size: 13px;
+}
+
+.sd-filter-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.sd-filter-error {
+  margin-top: 12px;
+  color: #ff8a8a;
+  font-size: 13px;
+}

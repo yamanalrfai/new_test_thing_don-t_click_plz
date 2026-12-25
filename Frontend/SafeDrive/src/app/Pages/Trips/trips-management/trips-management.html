@@ -1,0 +1,33 @@
+<header class="sd-page-heading">
+  <h1>Trips Management</h1>
+  <p>All fleet trips with their distance, score and status.</p>
+</header>
+
+<app-trip-filters
+  [showDriver]="true"
+  [showVehicle]="auth.isAdmin()"
+  [drivers]="drivers()"
+  [vehicles]="vehicles()"
+  (apply)="onFiltersApplied($event)">
+</app-trip-filters>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger sd-page-alert" role="alert">
+    {{ errorMessage() }}
+  </div>
+}
+
+<app-trips-table
+  [trips]="trips()"
+  [loading]="loading()"
+  [showDriver]="true"
+  [sortBy]="filter().sortBy"
+  [sortDirection]="filter().sortDirection"
+  [pageNumber]="filter().pageNumber"
+  [pageSize]="filter().pageSize"
+  [totalCount]="totalCount()"
+  [totalPages]="totalPages()"
+  (sortChange)="onSortChange($event)"
+  (pageChange)="onPageChange($event)"
+  (pageSizeChange)="onPageSizeChange($event)">
+</app-trips-table>
