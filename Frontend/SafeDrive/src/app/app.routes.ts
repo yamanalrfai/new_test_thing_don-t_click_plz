@@ -110,6 +110,19 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Coaching/coaching-management/coaching-management')
             .then(m => m.CoachingManagement)
+      },
+      {
+        path: 'disputes',
+        loadComponent: () =>
+          import('./Pages/Disputes/dispute-list/dispute-list')
+            .then(m => m.DisputeList)
+      },
+      // Placeholder for Doha's Event Review component
+      {
+        path: 'events',
+        loadComponent: () =>
+          import('./Pages/Disputes/event-review-placeholder/event-review-placeholder')
+            .then(m => m.EventReviewPlaceholder)
       }
     ]
   },
@@ -138,6 +151,19 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Coaching/coaching-management/coaching-management')
             .then(m => m.CoachingManagement)
+      },
+      {
+        path: 'disputes',
+        loadComponent: () =>
+          import('./Pages/Disputes/dispute-list/dispute-list')
+            .then(m => m.DisputeList)
+      },
+      // Placeholder for Doha's Event Review component
+      {
+        path: 'event-review',
+        loadComponent: () =>
+          import('./Pages/Disputes/event-review-placeholder/event-review-placeholder')
+            .then(m => m.EventReviewPlaceholder)
       }
     ]
   },
@@ -166,6 +192,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Coaching/my-coaching/my-coaching')
             .then(m => m.MyCoaching)
+      },
+      {
+        path: 'disputes',
+        loadComponent: () =>
+          import('./Pages/Disputes/driver-disputes/driver-disputes')
+            .then(m => m.DriverDisputes)
       }
     ]
   },

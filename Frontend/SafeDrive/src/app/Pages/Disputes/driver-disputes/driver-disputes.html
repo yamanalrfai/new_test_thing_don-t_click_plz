@@ -1,0 +1,381 @@
+<section class="sd-page-wrap">
+
+  <!-- Page Header -->
+  <header class="sd-page-topbar">
+    <div>
+      <h1 class="sd-page-title">Driving Event Disputes</h1>
+      <p class="sd-page-subtitle">
+        Submit a dispute reason within 7 days of a recorded driving event and track Safety Manager review outcomes.
+      </p>
+    </div>
+
+    <button type="button" class="sd-btn-outline" [disabled]="loading" (click)="loadEvents()">
+      Refresh
+    </button>
+  </header>
+
+  @if (loadError) {
+    <div class="sd-error-banner mb-4">
+      <span>{{ loadError }}</span>
+      <button type="button" class="sd-btn-outline ms-3" (click)="loadEvents()">
+        Retry
+      </button>
+    </div>
+  }
+
+  @if (loading) {
+    <div class="sd-surface-card sd-empty-state">
+      <div class="spinner-border text-primary mb-3" role="status" aria-hidden="true"></div>
+      <h3>Loading your driving events...</h3>
+      <p>Checking recent trips for dispute-eligible events and submitted disputes.</p>
+    </div>
+  } @else {
+
+    <!-- Summary KPI Strip -->
+    <div class="dispute-kpi-grid">
+      <div class="sd-surface-card kpi-card">
+        <span class="kpi-title">Eligible to Dispute</span>
+        <strong class="kpi-num text-info">{{ eligibleEvents.length }}</strong>
+        <small class="kpi-sub">Within 7-day dispute window</small>
+      </div>
+
+      <div class="sd-surface-card kpi-card">
+        <span class="kpi-title">Pending Review</span>
+        <strong class="kpi-num kpi-amber">{{ pendingReviewCount }}</strong>
+        <small class="kpi-sub">Awaiting Safety Manager decision</small>
+      </div>
+
+      <div class="sd-surface-card kpi-card">
+        <span class="kpi-title">Resolved Disputes</span>
+        <strong class="kpi-num text-success">{{ resolvedDisputesCount }}</strong>
+        <small class="kpi-sub">Accepted or dismissed</small>
+      </div>
+
+      <div class="sd-surface-card kpi-card">
+        <span class="kpi-title">Outside 7-Day Window</span>
+        <strong class="kpi-num kpi-muted">{{ expiredWindowEvents.length }}</strong>
+        <small class="kpi-sub">Window closed (&gt; 7 days old)</small>
+      </div>
+    </div>
+
+    <!-- Main Surface Card -->
+    <div class="sd-surface-card">
+
+      <!-- Tabs Bar -->
+      <div class="disputes-tabs-bar" role="tablist" aria-label="Driver dispute views">
+        <button
+          type="button"
+          class="dispute-tab"
+          [class.is-active]="activeTab === 'eligible'"
+          (click)="selectTab('eligible')">
+          Eligible Driving Events
+          <span class="tab-pill is-blue">{{ eligibleEvents.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="dispute-tab"
+          [class.is-active]="activeTab === 'submitted'"
+          (click)="selectTab('submitted')">
+          Submitted Disputes
+          <span class="tab-pill is-amber">{{ submittedDisputes.length }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="dispute-tab"
+          [class.is-active]="activeTab === 'expired'"
+          (click)="selectTab('expired')">
+          Outside 7-Day Window
+          <span class="tab-pill">{{ expiredWindowEvents.length }}</span>
+        </button>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="sd-filter-bar">
+        <div class="sd-filter-controls">
+          <div class="sd-search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m16 16 5 5"></path>
+            </svg>
+            <input
+              type="search"
+              class="sd-input"
+              placeholder="Search by EV-ID, event type, vehicle, or trip..."
+              aria-label="Search driving events"
+              [(ngModel)]="searchTerm"
+            />
+          </div>
+
+          @if (activeTab === 'submitted') {
+            <select
+              class="sd-select"
+              aria-label="Filter submitted dispute status"
+              [(ngModel)]="submittedStatusFilter">
+              <option value="All">All Dispute Statuses</option>
+              <option value="Disputed">Disputed (Pending)</option>
+              <option value="Dismissed">Dismissed (Removed)</option>
+              <option value="Accepted">Accepted (Upheld)</option>
+            </select>
+          }
+
+          @if (searchTerm.trim() || (activeTab === 'submitted' && submittedStatusFilter !== 'All')) {
+            <button type="button" class="sd-btn-outline" (click)="clearFilters()">
+              Clear Filters
+            </button>
+          }
+        </div>
+
+        <div class="sd-filter-summary">
+          Showing {{ filteredTabEvents.length }} event{{ filteredTabEvents.length === 1 ? '' : 's' }}
+        </div>
+      </div>
+
+      <!-- Empty States per Tab -->
+      @if (filteredTabEvents.length === 0) {
+        <div class="sd-empty-state">
+          @if (activeTab === 'eligible') {
+            <h3>No dispute-eligible events within the last 7 days</h3>
+            <p>
+              SafeDrive permits disputing <strong>New</strong> or <strong>Reviewed</strong> driving events within 7 days of when they occurred.
+              @if (expiredWindowEvents.length > 0) {
+                You have {{ expiredWindowEvents.length }} older event{{ expiredWindowEvents.length === 1 ? '' : 's' }} outside the 7-day dispute window.
+              }
+            </p>
+            @if (expiredWindowEvents.length > 0) {
+              <button type="button" class="sd-btn-outline" (click)="selectTab('expired')">
+                View Events Outside 7-Day Window ({{ expiredWindowEvents.length }})
+              </button>
+            }
+          } @else if (activeTab === 'submitted') {
+            <h3>No submitted disputes found</h3>
+            <p>
+              @if (searchTerm.trim() || submittedStatusFilter !== 'All') {
+                No submitted disputes matched your current filter.
+              } @else {
+                When you dispute a driving event, its review status will appear here.
+              }
+            </p>
+          } @else {
+            <h3>No expired-window events</h3>
+            <p>There are no undisputable older events matching your search.</p>
+          }
+        </div>
+      } @else {
+
+        <div class="sd-table-scroll">
+          <table class="sd-table">
+            <thead>
+              <tr>
+                <th>Event ID</th>
+                <th>Event Type & Telemetry</th>
+                <th>Trip & Vehicle</th>
+                <th>Occurred At</th>
+                <th>Severity</th>
+                @if (activeTab === 'submitted') {
+                  <th>Reason & Outcome</th>
+                }
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (ev of filteredTabEvents; track ev.id) {
+                <tr>
+                  <td>
+                    <strong class="ev-code">{{ formatEventCode(ev.id) }}</strong>
+                  </td>
+
+                  <td>
+                    <div class="ev-summary-cell">
+                      <strong>{{ formatEventTypeLabel(ev.type) }}</strong>
+                      <small>
+                        Speed: {{ ev.speedKmh | number: '1.0-1' }} km/h &middot;
+                        GPS {{ ev.latitude | number: '1.3-3' }}, {{ ev.longitude | number: '1.3-3' }}
+                      </small>
+                    </div>
+                  </td>
+
+                  <td>
+                    <div class="ev-summary-cell">
+                      <strong>Trip #{{ ev.tripId }}</strong>
+                      <small>
+                        @if (ev.vehicleModel || ev.vehiclePlate) {
+                          {{ ev.vehicleModel }} &middot; {{ ev.vehiclePlate }}
+                        } @else {
+                          Recorded fleet trip
+                        }
+                      </small>
+                    </div>
+                  </td>
+
+                  <td>
+                    <div class="ev-summary-cell">
+                      <strong>{{ ev.occurredAt | date: 'mediumDate' }}</strong>
+                      <small>
+                        {{ ev.occurredAt | date: 'shortTime' }}
+                        @if (activeTab === 'eligible') {
+                          &middot; <span class="window-left-tag">{{ windowRemainingText(ev.occurredAt) }}</span>
+                        }
+                      </small>
+                    </div>
+                  </td>
+
+                  <td>
+                    <span [class]="severityPillClass(ev.severity)">
+                      {{ normalizeSeverity(ev.severity) }}
+                    </span>
+                  </td>
+
+                  @if (activeTab === 'submitted') {
+                    <td>
+                      <div class="reason-outcome-cell">
+                        @if (ev.submittedReason) {
+                          <span class="submitted-reason-quote">"{{ ev.submittedReason }}"</span>
+                        }
+                        <small class="outcome-note">
+                          {{ formatDriverDisputeOutcome(ev.reviewStatus) }}
+                        </small>
+                      </div>
+                    </td>
+                  }
+
+                  <td>
+                    <span [class]="reviewStatusPillClass(ev.reviewStatus)">
+                      {{ normalizeReviewStatus(ev.reviewStatus) }}
+                    </span>
+                  </td>
+
+                  <td class="text-end">
+                    @if (activeTab === 'eligible') {
+                      <button
+                        type="button"
+                        class="sd-btn-primary compact-btn"
+                        (click)="openDisputeModal(ev)">
+                        Submit Dispute
+                      </button>
+                    } @else if (activeTab === 'expired') {
+                      <span
+                        class="sd-pill sd-pill-muted"
+                        title="Events can only be disputed within 7 days of occurring">
+                        Window Closed (&gt;7d)
+                      </span>
+                    } @else {
+                      <span class="tracked-label">Tracked</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+      }
+
+    </div>
+  }
+
+</section>
+
+<!-- Submit Dispute Modal (Reactive Form) -->
+@if (modalTarget; as target) {
+  <div class="sd-modal-overlay" (click)="closeDisputeModal()">
+    <div class="sd-modal-dialog sd-modal-lg" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="sd-modal-header">
+        <h3>Dispute Driving Event {{ formatEventCode(target.id) }}</h3>
+        <button type="button" class="sd-icon-btn" aria-label="Close" (click)="closeDisputeModal()">
+          &#10005;
+        </button>
+      </div>
+
+      <form [formGroup]="disputeForm" (ngSubmit)="submitDispute()" novalidate>
+        <div class="sd-modal-body">
+
+          <!-- Selected Event Summary Banner -->
+          <div class="target-event-box">
+            <div>
+              <strong>{{ formatEventCode(target.id) }} &middot; {{ formatEventTypeLabel(target.type) }}</strong>
+              <small class="d-block mt-1">
+                Trip #{{ target.tripId }}
+                @if (target.vehicleModel) {
+                  ({{ target.vehicleModel }} &middot; {{ target.vehiclePlate }})
+                }
+                &middot; {{ target.speedKmh | number: '1.0-1' }} km/h &middot;
+                {{ target.occurredAt | date: 'MMM d, y, h:mm a' }}
+              </small>
+            </div>
+            <span [class]="severityPillClass(target.severity)">
+              {{ normalizeSeverity(target.severity) }}
+            </span>
+          </div>
+
+          @if (submitError) {
+            <div class="sd-error-banner mb-3" role="alert">
+              {{ submitError }}
+            </div>
+          }
+
+          <div class="reason-header-row">
+            <label for="disputeReasonInput" class="sd-field-label mb-0">
+              Dispute Reason <span class="req-star">*</span>
+            </label>
+            <span
+              class="char-count"
+              [class.is-short]="trimmedReasonLength > 0 && trimmedReasonLength < 5">
+              {{ trimmedReasonLength }} / 500
+            </span>
+          </div>
+
+          <textarea
+            id="disputeReasonInput"
+            rows="5"
+            maxlength="500"
+            class="sd-textarea w-100"
+            placeholder="Explain the road, traffic, or sensor context for this event (5 to 500 characters)..."
+            formControlName="reason"
+            [class.is-invalid]="hasReasonError">
+          </textarea>
+
+          <small class="sd-field-hint">
+            Provide clear context (e.g. emergency obstacle avoidance, temporary roadwork signage, or GPS drift) for your Safety Manager.
+          </small>
+
+          @if (hasReasonError) {
+            <small class="sd-field-error">
+              @if (disputeForm.controls.reason.errors?.['required']) {
+                Dispute reason is required.
+              } @else if (disputeForm.controls.reason.errors?.['minTrimmed']) {
+                Dispute reason must be between 5 and 500 characters (currently {{ trimmedReasonLength }}).
+              } @else {
+                Dispute reason must not exceed 500 characters.
+              }
+            </small>
+          }
+
+        </div>
+
+        <div class="sd-modal-footer">
+          <button
+            type="button"
+            class="sd-btn-outline"
+            [disabled]="submitting"
+            (click)="closeDisputeModal()">
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="sd-btn-primary"
+            [disabled]="submitting">
+            @if (submitting) {
+              Submitting Dispute...
+            } @else {
+              Submit Dispute
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
