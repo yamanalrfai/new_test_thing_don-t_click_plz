@@ -1,0 +1,18 @@
+.sd-page-heading {
+  margin-bottom: 18px;
+}
+
+.sd-page-heading h1 {
+  color: #ffffff;
+  font-size: 24px;
+}
+
+.sd-page-heading p {
+  color: #97aec7;
+  margin-bottom: 0;
+}
+
+.sd-page-alert {
+  margin-top: 18px;
+  margin-bottom: 0;
+}

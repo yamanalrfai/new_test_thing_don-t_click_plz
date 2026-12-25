@@ -123,6 +123,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Disputes/event-review-placeholder/event-review-placeholder')
             .then(m => m.EventReviewPlaceholder)
+      },
+      // FR-13 Trips Management (Admin)
+      {
+        path: 'trips',
+        loadComponent: () =>
+          import('./Pages/Trips/trips-management/trips-management')
+            .then(m => m.TripsManagement)
       }
     ]
   },
@@ -164,6 +171,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Disputes/event-review-placeholder/event-review-placeholder')
             .then(m => m.EventReviewPlaceholder)
+      },
+      // FR-13 Trips Management (Safety Manager)
+      {
+        path: 'trips',
+        loadComponent: () =>
+          import('./Pages/Trips/trips-management/trips-management')
+            .then(m => m.TripsManagement)
       }
     ]
   },
@@ -198,6 +212,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Disputes/driver-disputes/driver-disputes')
             .then(m => m.DriverDisputes)
+      },
+      // My Trips (Driver)
+      {
+        path: 'trips',
+        loadComponent: () =>
+          import('./Pages/Trips/my-trips/my-trips')
+            .then(m => m.MyTrips)
       }
     ]
   },

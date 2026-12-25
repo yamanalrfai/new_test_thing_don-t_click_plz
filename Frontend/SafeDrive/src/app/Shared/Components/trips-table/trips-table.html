@@ -1,0 +1,123 @@
+<div class="card sd-table-card">
+
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table sd-trips-table">
+      <thead>
+        <tr>
+          <th>Trip ID</th>
+          @if (showDriver) {
+            <th>Driver</th>
+          }
+          <th>Vehicle</th>
+          <th>
+            <button type="button" class="sd-sort" (click)="onSort('startedAt')">
+              Started {{ sortIcon('startedAt') }}
+            </button>
+          </th>
+          <th>Duration</th>
+          <th>
+            <button type="button" class="sd-sort" (click)="onSort('distanceKm')">
+              Distance {{ sortIcon('distanceKm') }}
+            </button>
+          </th>
+          <th>
+            <button type="button" class="sd-sort" (click)="onSort('score')">
+              Score {{ sortIcon('score') }}
+            </button>
+          </th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (trip of trips; track trip.id) {
+          <tr>
+            <td class="sd-strong">#{{ trip.id }}</td>
+
+            @if (showDriver) {
+              <td>{{ trip.driverName }}</td>
+            }
+
+            <td>
+              <div>{{ trip.vehicleModel }}</div>
+              <div class="sd-muted">{{ trip.vehiclePlate }}</div>
+            </td>
+
+            <td>{{ trip.startedAt | date: 'MMM d, y · HH:mm' }}</td>
+            <td>{{ duration(trip) }}</td>
+
+            <td>
+              @if (trip.status === InProgress) {
+                -
+              } @else {
+                {{ trip.distanceKm | number: '1.0-1' }} km
+              }
+            </td>
+
+            <!-- The score comes from the backend. An unfinished trip has no final score. -->
+            <td>
+              @if (trip.status === InProgress) {
+                -
+              } @else {
+                <span class="badge sd-score" [class]="scoreClass(trip.score)">{{ trip.score | number: '1.0-0' }}/100</span>
+              }
+            </td>
+
+            <td>
+              <span class="badge"
+                    [class.sd-badge-live]="trip.status === InProgress"
+                    [class.sd-badge-done]="trip.status !== InProgress">
+                {{ statusLabels[trip.status] }}
+              </span>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td [attr.colspan]="showDriver ? 8 : 7" class="sd-empty">
+              {{ loading ? 'Loading trips…' : 'No trips match the current filters.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card-footer sd-table-footer">
+    <div class="sd-muted">
+      Showing {{ firstItem }} to {{ lastItem }} of {{ totalCount }} trips
+    </div>
+
+    <div class="sd-footer-controls">
+      <select class="form-select form-select-sm sd-page-size"
+              aria-label="Trips per page"
+              [value]="pageSize"
+              (change)="onPageSize($any($event.target).value)">
+        @for (size of pageSizeOptions; track size) {
+          <option [value]="size" [selected]="size === pageSize">{{ size }} / page</option>
+        }
+      </select>
+
+      <ul class="pagination m-0">
+        <li class="page-item" [class.disabled]="pageNumber <= 1">
+          <button type="button" class="page-link" (click)="goToPage(pageNumber - 1)">
+            Previous
+          </button>
+        </li>
+
+        @for (page of pages; track page) {
+          <li class="page-item" [class.active]="page === pageNumber">
+            <button type="button" class="page-link" (click)="goToPage(page)">
+              {{ page }}
+            </button>
+          </li>
+        }
+
+        <li class="page-item" [class.disabled]="pageNumber >= totalPages">
+          <button type="button" class="page-link" (click)="goToPage(pageNumber + 1)">
+            Next
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>

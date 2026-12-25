@@ -1,0 +1,27 @@
+<header class="sd-page-heading">
+  <h1>My Trips</h1>
+  <p>Your recorded trips with their distance, score and status.</p>
+</header>
+
+<app-trip-filters (apply)="onFiltersApplied($event)"></app-trip-filters>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger sd-page-alert" role="alert">
+    {{ errorMessage() }}
+  </div>
+}
+
+<app-trips-table
+  [trips]="trips()"
+  [loading]="loading()"
+  [showDriver]="false"
+  [sortBy]="filter().sortBy"
+  [sortDirection]="filter().sortDirection"
+  [pageNumber]="filter().pageNumber"
+  [pageSize]="filter().pageSize"
+  [totalCount]="totalCount()"
+  [totalPages]="totalPages()"
+  (sortChange)="onSortChange($event)"
+  (pageChange)="onPageChange($event)"
+  (pageSizeChange)="onPageSizeChange($event)">
+</app-trips-table>
