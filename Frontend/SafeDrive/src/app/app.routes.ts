@@ -76,11 +76,11 @@ export const routes: Routes = [
         pathMatch: 'full'
       },
       {
-        path: 'dashboard',
-        loadComponent: () =>
-          import('./Pages/Dashboard/dashboard-home/dashboard-home')
-            .then(m => m.DashboardHome)
-      },
+  path: 'dashboard',
+  loadComponent: () =>
+    import('./Pages/Dashboard/admin-dashboard/admin-dashboard')
+      .then(m => m.AdminDashboard)
+},
       // FR-13 Trips Management (Admin)
       {
         path: 'trips',

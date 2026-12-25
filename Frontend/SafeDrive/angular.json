@@ -32,7 +32,10 @@
               "public/assets/tabler/css/tabler-themes.min.css",
               "src/styles.css"
             ],
-            "scripts": ["public/assets/tabler/js/tabler.min.js"],
+           "scripts": [
+  "public/assets/tabler/js/tabler.min.js",
+  "public/assets/tabler/libs/apexcharts/dist/apexcharts.min.js"
+],
 
             "server": "src/main.server.ts",
             "outputMode": "server",

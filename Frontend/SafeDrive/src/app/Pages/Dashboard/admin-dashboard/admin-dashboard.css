@@ -1,0 +1,337 @@
+:host {
+  display: block;
+}
+
+.sd-admin-dashboard {
+  color: #eaf3ff;
+  padding-bottom: 24px;
+}
+
+/* Heading */
+
+.sd-dashboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.sd-eyebrow {
+  display: block;
+  color: #45a6f5;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 9px;
+}
+
+.sd-dashboard-heading h1 {
+  color: #fff;
+  font-size: 27px;
+  font-weight: 700;
+  margin: 0 0 7px;
+}
+
+.sd-dashboard-heading p {
+  color: #9eb7d0;
+  font-size: 14px;
+  margin: 0;
+}
+
+/* KPI Cards */
+
+.sd-kpi-card {
+  height: 100%;
+  min-height: 156px;
+  background: #12243d;
+  border: 1px solid #29415d;
+  border-radius: 14px;
+  box-shadow: 0 5px 20px rgb(0 0 0 / 10%);
+}
+
+.sd-kpi-card:hover {
+  border-color: #3979ad;
+}
+
+.sd-kpi-card .card-body {
+  padding: 20px;
+}
+
+.sd-kpi-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sd-kpi-label {
+  color: #a7bfd7;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sd-kpi-icon {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  font-size: 21px;
+}
+
+.sd-kpi-blue {
+  color: #52aefb;
+  background: rgb(69 166 245 / 14%);
+}
+
+.sd-kpi-cyan {
+  color: #20bfa9;
+  background: rgb(32 191 169 / 14%);
+}
+
+.sd-kpi-orange {
+  color: #f59e0b;
+  background: rgb(245 158 11 / 14%);
+}
+
+.sd-kpi-purple {
+  color: #a18aff;
+  background: rgb(161 138 255 / 14%);
+}
+
+.sd-kpi-value {
+  color: #fff;
+  font-size: 32px;
+  font-weight: 700;
+  margin-top: 10px;
+}
+
+.sd-kpi-detail {
+  color: #829ebc;
+  font-size: 12px;
+  margin: 8px 0 0;
+}
+
+/* Charts */
+
+.sd-charts-row {
+  margin-top: 10px;
+}
+
+.sd-chart-card {
+  height: 100%;
+  background: #12243d;
+  border: 1px solid #29415d;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.sd-chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 22px;
+  border-bottom: 1px solid #29415d;
+}
+
+.sd-chart-header h2 {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+
+.sd-chart-header p {
+  color: #91abc8;
+  font-size: 12px;
+  margin: 0;
+}
+
+.sd-period {
+  color: #a9c9e9;
+  background: #1b3654;
+  border: 1px solid #315270;
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.sd-chart-card .card-body {
+  padding: 16px;
+}
+
+.sd-chart-content {
+  position: relative;
+  min-height: 300px;
+}
+
+.sd-chart-container {
+  min-height: 300px;
+  width: 100%;
+}
+
+.sd-chart-message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #91abc8;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+/* Responsive */
+
+@media (max-width: 767.98px) {
+  .sd-dashboard-heading h1 {
+    font-size: 23px;
+  }
+
+  .sd-chart-header {
+    flex-wrap: wrap;
+  }
+
+  .sd-chart-card .card-body {
+    padding: 10px;
+  }
+}
+/* ===== COMPACT DASHBOARD ===== */
+
+.sd-admin-dashboard {
+  padding-bottom: 16px;
+}
+
+/* Page heading */
+
+.sd-dashboard-heading {
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.sd-eyebrow {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+
+.sd-dashboard-heading h1 {
+  font-size: 22px;
+  margin-bottom: 5px;
+}
+
+.sd-dashboard-heading p {
+  font-size: 12px;
+}
+
+.sd-dashboard-heading .btn {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+
+/* Compact KPI Cards */
+
+.sd-kpi-card {
+  min-height: 125px;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .08);
+}
+
+.sd-kpi-card .card-body {
+  padding: 14px 16px;
+}
+
+.sd-kpi-top {
+  gap: 8px;
+}
+
+.sd-kpi-label {
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.sd-kpi-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+.sd-kpi-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.sd-kpi-value {
+  font-size: 26px;
+  margin-top: 7px;
+  line-height: 1.15;
+}
+
+.sd-kpi-detail {
+  font-size: 10.5px;
+  margin-top: 5px;
+}
+
+/* Compact Charts */
+
+.sd-charts-row {
+  margin-top: 6px;
+}
+
+.sd-chart-card {
+  border-radius: 10px;
+}
+
+.sd-chart-header {
+  padding: 14px 16px;
+}
+
+.sd-chart-header h2 {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.sd-chart-header p {
+  font-size: 11px;
+}
+
+.sd-period {
+  font-size: 10px;
+  padding: 5px 9px;
+  border-radius: 6px;
+}
+
+.sd-chart-card .card-body {
+  padding: 10px 14px;
+}
+
+.sd-chart-content,
+.sd-chart-container {
+  min-height: 245px;
+}
+
+.sd-chart-message {
+  font-size: 12px;
+}
+
+@media (max-width: 767.98px) {
+  .sd-dashboard-heading h1 {
+    font-size: 20px;
+  }
+
+  .sd-kpi-card {
+    min-height: 118px;
+  }
+
+  .sd-chart-card .card-body {
+    padding: 10px;
+  }
+}
