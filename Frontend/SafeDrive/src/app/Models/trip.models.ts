@@ -71,6 +71,18 @@ export const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 export const SCORE_BAND_GOOD = 80;
 export const SCORE_BAND_WARN = 60;
 
+// Bodies for POST /api/Trips/start and POST /api/Trips/{id}/end.
+export interface StartTripDto {
+  vehicleId: number;
+}
+
+export interface EndTripDto {
+  distanceKm: number;
+}
+
+// Backend rule (EndTripDtoValidator): DistanceKm > 0 and <= 5000.
+export const MAX_TRIP_DISTANCE_KM = 5000;
+
 // Small lists used to fill the driver and vehicle dropdowns.
 export interface DriverOption {
   id: number;
