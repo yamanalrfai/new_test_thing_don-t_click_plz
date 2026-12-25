@@ -53,6 +53,8 @@ export class Sidebar {
       { label: 'Vehicles', route: '/admin/vehicles', icon: 'car' },
       { label: 'Trips', route: '/admin/trips', icon: 'trip' },
       { label: 'Events', route: '/admin/events', icon: 'events' },
+      { label: 'Disputes', route: '/admin/disputes', icon: 'dispute' },
+      { label: 'Coaching', route: '/admin/coaching', icon: 'coaching' },
       { label: 'Score Rules', route: '/admin/score-rules', icon: 'rules' },
       { label: 'Live Monitoring', route: '/admin/live-monitoring', icon: 'live' },
       { label: 'Reports', route: '/admin/reports', icon: 'reports' },
@@ -76,12 +78,17 @@ export class Sidebar {
       { label: 'Driver Dashboard', route: '/driver/dashboard', icon: 'dashboard' },
       { label: 'My Trips', route: '/driver/trips', icon: 'trip' },
       { label: 'Driving Events', route: '/driver/events', icon: 'events' },
+      { label: 'Disputes', route: '/driver/disputes', icon: 'dispute' },
       { label: 'Score & Performance', route: '/driver/score', icon: 'reports' },
       { label: 'Coaching', route: '/driver/coaching', icon: 'coaching' },
       { label: 'Badges', route: '/driver/badges', icon: 'badge' },
       { label: 'Leaderboard', route: '/driver/leaderboard', icon: 'trophy' },
     ]
   };
+
+  isDashboardRoute(route: string): boolean {
+    return route.endsWith('/dashboard');
+  }
 
   get items(): SidebarItem[] {
     return this.menu[this.role];

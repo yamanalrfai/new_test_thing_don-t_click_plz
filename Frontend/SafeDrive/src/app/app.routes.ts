@@ -81,6 +81,49 @@ export const routes: Routes = [
           import('./Pages/Dashboard/dashboard-home/dashboard-home')
             .then(m => m.DashboardHome)
       },
+      {
+        path: 'users',
+        loadComponent: () =>
+          import('./Pages/Admin/Users/users-list/users-list')
+            .then(m => m.UsersList)
+      },
+      {
+        path: 'users/create',
+        loadComponent: () =>
+          import('./Pages/Admin/Users/user-create/user-create')
+            .then(m => m.UserCreate)
+      },
+      {
+        path: 'users/:id',
+        loadComponent: () =>
+          import('./Pages/Admin/Users/user-details/user-details')
+            .then(m => m.UserDetails)
+      },
+      {
+        path: 'users/:id/edit',
+        loadComponent: () =>
+          import('./Pages/Admin/Users/user-edit/user-edit')
+            .then(m => m.UserEdit)
+      },
+      {
+        path: 'coaching',
+        loadComponent: () =>
+          import('./Pages/Coaching/coaching-management/coaching-management')
+            .then(m => m.CoachingManagement)
+      },
+      {
+        path: 'disputes',
+        loadComponent: () =>
+          import('./Pages/Disputes/dispute-list/dispute-list')
+            .then(m => m.DisputeList)
+      },
+      // Placeholder for Doha's Event Review component
+      {
+        path: 'events',
+        loadComponent: () =>
+          import('./Pages/Disputes/event-review-placeholder/event-review-placeholder')
+            .then(m => m.EventReviewPlaceholder)
+      },
       // FR-13 Trips Management (Admin)
       {
         path: 'trips',
@@ -110,6 +153,25 @@ export const routes: Routes = [
           import('./Pages/Dashboard/dashboard-home/dashboard-home')
             .then(m => m.DashboardHome)
       },
+      {
+        path: 'coaching',
+        loadComponent: () =>
+          import('./Pages/Coaching/coaching-management/coaching-management')
+            .then(m => m.CoachingManagement)
+      },
+      {
+        path: 'disputes',
+        loadComponent: () =>
+          import('./Pages/Disputes/dispute-list/dispute-list')
+            .then(m => m.DisputeList)
+      },
+      // Placeholder for Doha's Event Review component
+      {
+        path: 'event-review',
+        loadComponent: () =>
+          import('./Pages/Disputes/event-review-placeholder/event-review-placeholder')
+            .then(m => m.EventReviewPlaceholder)
+      },
       // FR-13 Trips Management (Safety Manager)
       {
         path: 'trips',
@@ -138,6 +200,18 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Dashboard/dashboard-home/dashboard-home')
             .then(m => m.DashboardHome)
+      },
+      {
+        path: 'coaching',
+        loadComponent: () =>
+          import('./Pages/Coaching/my-coaching/my-coaching')
+            .then(m => m.MyCoaching)
+      },
+      {
+        path: 'disputes',
+        loadComponent: () =>
+          import('./Pages/Disputes/driver-disputes/driver-disputes')
+            .then(m => m.DriverDisputes)
       },
       // My Trips (Driver)
       {

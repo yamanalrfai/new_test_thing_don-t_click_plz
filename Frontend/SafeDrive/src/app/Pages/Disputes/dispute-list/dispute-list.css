@@ -1,0 +1,152 @@
+:host {
+  display: block;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dispute-summary-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 20px;
+  background: #0d1c30;
+  border-bottom: 1px solid #1e3450;
+  border-radius: 12px 12px 0 0;
+}
+
+.summary-badge-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #9cb5cf;
+}
+
+.summary-stat strong {
+  color: #f2f8ff;
+}
+
+.summary-divider {
+  color: #4f6b88;
+}
+
+.banner-pad {
+  padding: 14px 20px 0;
+}
+
+:host .sd-table.dispute-table thead th,
+:host .sd-table.dispute-table tbody td {
+  padding: 12px 14px;
+}
+
+.event-id-cell {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+
+.ev-code {
+  color: #6dbdff;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.event-id-cell small {
+  color: #849eb9;
+  font-size: 11px;
+}
+
+.driver-cell {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.driver-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 50%;
+  border: 1px solid #2b4a6f;
+  background: linear-gradient(135deg, #1d3f66 0%, #132a46 100%);
+  color: #dbeeff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.driver-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.driver-meta strong {
+  color: #eef5ff;
+  font-size: 13px;
+}
+
+.driver-meta small {
+  color: #829cb8;
+  font-size: 11px;
+}
+
+.metrics-cell,
+.date-cell {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+
+.metrics-cell strong,
+.date-cell strong {
+  color: #eef5ff;
+  font-size: 13px;
+}
+
+.metrics-cell small,
+.date-cell small {
+  color: #86a0bc;
+  font-size: 11.5px;
+}
+
+.dispute-reason-text {
+  margin: 0;
+  max-width: 280px;
+  color: #d4e4f6;
+  font-size: 12.5px;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.investigate-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 13px;
+  border-radius: 7px;
+  border: 1px solid #2e67a0;
+  background: rgba(45, 134, 218, 0.14);
+  color: #82c5ff;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.investigate-btn:hover {
+  background: #2581d6;
+  border-color: #3997ee;
+  color: #ffffff;
+}

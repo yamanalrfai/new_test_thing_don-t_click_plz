@@ -43,7 +43,7 @@
               class="nav-link sd-nav-link"
               [routerLink]="item.route"
               routerLinkActive="sd-active"
-              [routerLinkActiveOptions]="{ exact: true }"
+              [routerLinkActiveOptions]="{ exact: isDashboardRoute(item.route) }"
               ariaCurrentWhenActive="page"
               (click)="closeMobile.emit()">
 

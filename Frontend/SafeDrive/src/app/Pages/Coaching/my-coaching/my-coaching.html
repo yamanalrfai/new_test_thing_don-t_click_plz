@@ -1,0 +1,234 @@
+<section class="sd-page-wrap">
+
+  <!-- Page Header -->
+  <header class="sd-page-topbar">
+    <div>
+      <h1 class="sd-page-title">My Coaching</h1>
+      <p class="sd-page-subtitle">
+        Review upcoming safety coaching sessions, linked driving events, and feedback notes from your safety manager.
+      </p>
+    </div>
+
+    <button type="button" class="sd-btn-outline" [disabled]="loading" (click)="loadMyCoaching()">
+      Refresh
+    </button>
+  </header>
+
+  @if (loadError) {
+    <div class="sd-error-banner mb-4">
+      <span>{{ loadError }}</span>
+      <button type="button" class="sd-btn-outline ms-3" (click)="loadMyCoaching()">
+        Retry
+      </button>
+    </div>
+  }
+
+  @if (loading) {
+    <div class="sd-surface-card sd-empty-state">
+      <div class="spinner-border text-primary mb-3" role="status" aria-hidden="true"></div>
+      <h3>Loading your coaching schedule...</h3>
+      <p>Retrieving upcoming and historical coaching sessions.</p>
+    </div>
+  } @else {
+
+    <!-- Summary KPI Tiles -->
+    <div class="kpi-strip">
+      <div class="sd-surface-card kpi-tile">
+        <span class="kpi-label">Scheduled Sessions</span>
+        <strong class="kpi-value text-info">{{ upcomingSessions.length }}</strong>
+      </div>
+
+      <div class="sd-surface-card kpi-tile">
+        <span class="kpi-label">Completed Sessions</span>
+        <strong class="kpi-value text-success">{{ completedCount }}</strong>
+      </div>
+
+      <div class="sd-surface-card kpi-tile">
+        <span class="kpi-label">Missed Sessions</span>
+        <strong class="kpi-value kpi-missed">{{ missedCount }}</strong>
+      </div>
+
+      <div class="sd-surface-card kpi-tile">
+        <span class="kpi-label">Next Coaching</span>
+        @if (nextUpcomingSession; as next) {
+          <strong class="kpi-next-date">
+            {{ next.scheduledAt | date: 'EEE, MMM d' }} &middot; {{ next.scheduledAt | date: 'shortTime' }}
+          </strong>
+          <small class="kpi-next-topic">{{ next.topic }}</small>
+        } @else {
+          <strong class="kpi-next-date">None scheduled</strong>
+          <small class="kpi-next-topic">Keep up safe driving!</small>
+        }
+      </div>
+    </div>
+
+    <!-- Upcoming / Active Scheduled Sessions -->
+    <section class="coaching-section">
+      <div class="section-header-row">
+        <h2>Upcoming Sessions</h2>
+        <span class="sd-pill sd-pill-scheduled">{{ upcomingSessions.length }} Scheduled</span>
+      </div>
+
+      @if (upcomingSessions.length === 0) {
+        <div class="sd-surface-card sd-empty-state compact-empty">
+          <h3>No upcoming coaching sessions</h3>
+          <p>You have no scheduled coaching sessions right now.</p>
+        </div>
+      } @else {
+        <div class="session-cards-grid">
+          @for (session of upcomingSessions; track session.id) {
+            <article class="sd-surface-card session-card is-upcoming">
+              <div class="session-card-top">
+                <div>
+                  <span class="session-code-label">{{ formatSessionCode(session.id) }}</span>
+                  <h3 class="session-card-title">{{ session.topic }}</h3>
+                </div>
+                <span [class]="coachingStatusPillClass(session.status)">
+                  {{ normalizeCoachingStatus(session.status) }}
+                </span>
+              </div>
+
+              <div class="session-meta-row">
+                <div class="meta-chip">
+                  <span class="meta-key">Date & Time</span>
+                  <strong>{{ session.scheduledAt | date: 'EEE, MMM d, y' }} &middot; {{ session.scheduledAt | date: 'shortTime' }}</strong>
+                </div>
+
+                <div class="meta-chip">
+                  <span class="meta-key">Safety Coach</span>
+                  <strong>Coach &middot; {{ formatSafeDriveId(session.managerId) }}</strong>
+                </div>
+              </div>
+
+              @if (isSessionTimePassed(session.scheduledAt)) {
+                <div class="awaiting-banner">
+                  Scheduled time has passed — awaiting completion review by your Safety Manager.
+                </div>
+              }
+
+              <div class="linked-events-section">
+                <span class="events-heading">
+                  Linked Driving Events ({{ session.drivingEventIds.length }})
+                </span>
+
+                <div class="driver-events-list">
+                  @for (evId of session.drivingEventIds; track evId) {
+                    @if (eventLookup[evId]; as ev) {
+                      <div class="driver-event-item">
+                        <div class="driver-event-main">
+                          <strong>{{ formatEventCode(ev.id) }} &middot; {{ formatEventTypeLabel(ev.type) }}</strong>
+                          <small>
+                            Trip #{{ ev.tripId }} &middot; {{ ev.speedKmh }} km/h &middot;
+                            {{ ev.occurredAt | date: 'MMM d, y, h:mm a' }}
+                          </small>
+                        </div>
+                        <span [class]="severityPillClass(ev.severity)">
+                          {{ normalizeSeverity(ev.severity) }}
+                        </span>
+                      </div>
+                    } @else {
+                      <div class="driver-event-item">
+                        <div class="driver-event-main">
+                          <strong>{{ formatEventCode(evId) }}</strong>
+                          <small>
+                            {{ eventsEnriching ? 'Loading event telemetry...' : 'Linked safety event' }}
+                          </small>
+                        </div>
+                        <span class="sd-pill sd-pill-muted">Event #{{ evId }}</span>
+                      </div>
+                    }
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- Previous Sessions (Completed / Missed) -->
+    <section class="coaching-section mt-4">
+      <div class="section-header-row">
+        <h2>Previous Sessions</h2>
+        <span class="sd-pill sd-pill-muted">{{ previousSessions.length }} Past</span>
+      </div>
+
+      @if (previousSessions.length === 0) {
+        <div class="sd-surface-card sd-empty-state compact-empty">
+          <h3>No previous coaching sessions</h3>
+          <p>Completed and past coaching records will appear here once finalized.</p>
+        </div>
+      } @else {
+        <div class="session-cards-grid">
+          @for (session of previousSessions; track session.id) {
+            <article class="sd-surface-card session-card">
+              <div class="session-card-top">
+                <div>
+                  <span class="session-code-label">{{ formatSessionCode(session.id) }}</span>
+                  <h3 class="session-card-title">{{ session.topic }}</h3>
+                </div>
+                <span [class]="coachingStatusPillClass(session.status)">
+                  {{ normalizeCoachingStatus(session.status) }}
+                </span>
+              </div>
+
+              <div class="session-meta-row">
+                <div class="meta-chip">
+                  <span class="meta-key">Session Date</span>
+                  <strong>{{ session.scheduledAt | date: 'MMM d, y' }} &middot; {{ session.scheduledAt | date: 'shortTime' }}</strong>
+                </div>
+
+                <div class="meta-chip">
+                  <span class="meta-key">Safety Coach</span>
+                  <strong>Coach &middot; {{ formatSafeDriveId(session.managerId) }}</strong>
+                </div>
+              </div>
+
+              @if (session.notes) {
+                <div class="coach-notes-box">
+                  <span class="notes-label">Coach Feedback & Takeaways</span>
+                  <p>{{ session.notes }}</p>
+                </div>
+              }
+
+              <div class="linked-events-section">
+                <span class="events-heading">
+                  Linked Driving Events ({{ session.drivingEventIds.length }})
+                </span>
+
+                <div class="driver-events-list">
+                  @for (evId of session.drivingEventIds; track evId) {
+                    @if (eventLookup[evId]; as ev) {
+                      <div class="driver-event-item">
+                        <div class="driver-event-main">
+                          <strong>{{ formatEventCode(ev.id) }} &middot; {{ formatEventTypeLabel(ev.type) }}</strong>
+                          <small>
+                            Trip #{{ ev.tripId }} &middot; {{ ev.speedKmh }} km/h &middot;
+                            {{ ev.occurredAt | date: 'MMM d, y, h:mm a' }}
+                          </small>
+                        </div>
+                        <span [class]="severityPillClass(ev.severity)">
+                          {{ normalizeSeverity(ev.severity) }}
+                        </span>
+                      </div>
+                    } @else {
+                      <div class="driver-event-item">
+                        <div class="driver-event-main">
+                          <strong>{{ formatEventCode(evId) }}</strong>
+                          <small>Linked safety event</small>
+                        </div>
+                        <span class="sd-pill sd-pill-muted">Event #{{ evId }}</span>
+                      </div>
+                    }
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+  }
+
+</section>

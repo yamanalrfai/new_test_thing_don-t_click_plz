@@ -1,0 +1,207 @@
+:host {
+  display: block;
+}
+
+.dispute-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.kpi-card {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.kpi-title {
+  color: #8ba5c1;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.kpi-num {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.kpi-amber {
+  color: #f6c453;
+}
+
+.kpi-muted {
+  color: #9bb3cd;
+}
+
+.kpi-sub {
+  margin-top: 5px;
+  color: #7d96b1;
+  font-size: 11px;
+}
+
+.disputes-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 12px 20px 0;
+  border-bottom: 1px solid #1e3450;
+}
+
+.dispute-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px 11px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #92abc5;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.dispute-tab:hover {
+  color: #eef5ff;
+}
+
+.dispute-tab.is-active {
+  color: #72bdff;
+  border-bottom-color: #3296e5;
+}
+
+.tab-pill {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(145, 171, 200, 0.16);
+  color: #bfd5ec;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tab-pill.is-blue {
+  background: rgba(50, 150, 229, 0.18);
+  color: #7dc4ff;
+}
+
+.tab-pill.is-amber {
+  background: rgba(235, 168, 42, 0.18);
+  color: #f6c453;
+}
+
+.ev-code {
+  color: #6dbdff;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ev-summary-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ev-summary-cell strong {
+  color: #eef5ff;
+  font-size: 13px;
+}
+
+.ev-summary-cell small {
+  color: #87a1bd;
+  font-size: 11.5px;
+}
+
+.window-left-tag {
+  color: #6ce8a6;
+  font-weight: 600;
+}
+
+.reason-outcome-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 280px;
+}
+
+.submitted-reason-quote {
+  color: #e4f0ff;
+  font-size: 12.5px;
+  font-style: italic;
+}
+
+.outcome-note {
+  color: #8ba5c1;
+  font-size: 11.5px;
+}
+
+.compact-btn {
+  min-height: 32px;
+  padding: 5px 12px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.tracked-label {
+  color: #7f98b3;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Modal */
+.target-event-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-radius: 9px;
+  border: 1px solid #233e5d;
+  background: #0b1829;
+  color: #eaf3ff;
+  font-size: 13px;
+}
+
+.target-event-box small {
+  color: #8aa4bf;
+  font-size: 11.5px;
+}
+
+.reason-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.req-star {
+  color: #ff8585;
+}
+
+.char-count {
+  color: #829cb8;
+  font-size: 11.5px;
+}
+
+.char-count.is-short {
+  color: #ff9c9c;
+}
+
+@media (max-width: 991.98px) {
+  .dispute-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .dispute-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
