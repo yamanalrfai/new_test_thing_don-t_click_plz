@@ -418,3 +418,58 @@
     display: none;
   }
 }
+/* Compact Header */
+
+.sd-header.navbar {
+  min-height: 54px;
+}
+
+.sd-header-inner.container-fluid {
+  min-height: 54px;
+  padding-left: 18px;
+  padding-right: 18px;
+  gap: 12px;
+}
+
+.sd-header-actions {
+  gap: 11px;
+}
+
+.sd-welcome-title {
+  font-size: 15px;
+}
+
+.sd-welcome-subtitle {
+  font-size: 10px;
+}
+
+.sd-search-wrapper {
+  width: 175px;
+}
+
+.sd-header .sd-search-input.form-control {
+  height: 32px;
+  font-size: 11px;
+}
+
+.sd-contact-link {
+  height: 32px;
+  min-height: 32px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.sd-contact-link svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 575.98px) {
+  .sd-contact-link {
+    width: 32px;
+    padding: 5px;
+  }
+}
