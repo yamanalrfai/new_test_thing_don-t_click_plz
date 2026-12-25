@@ -1,0 +1,272 @@
+<section class="sd-page-wrap details-page-narrow">
+
+  <div class="breadcrumb-row">
+    <a routerLink="/admin/users" class="back-link">
+      &larr; Back to Users Management
+    </a>
+  </div>
+
+  @if (loading) {
+    <div class="sd-surface-card sd-empty-state">
+      <div class="spinner-border text-primary mb-3" role="status" aria-hidden="true"></div>
+      <h3>Loading user profile...</h3>
+      <p>Fetching account details and access metadata.</p>
+    </div>
+  } @else if (loadError || !user) {
+    <div class="sd-surface-card sd-empty-state">
+      <h3>User Not Found</h3>
+      <p>{{ loadError || 'The requested user could not be loaded.' }}</p>
+      <a routerLink="/admin/users" class="sd-btn-outline">Return to Users List</a>
+    </div>
+  } @else {
+    <!-- Hero Card -->
+    <div class="sd-surface-card details-hero-card">
+      <div class="hero-left">
+        @if (avatarUrl; as imgSrc) {
+          <img
+            [src]="imgSrc"
+            [alt]="user.fullName"
+            class="hero-avatar-img"
+            (error)="avatarFailed = true"
+          />
+        } @else {
+          <div class="hero-avatar-fallback">
+            {{ getUserInitials(user.fullName) }}
+          </div>
+        }
+
+        <div class="hero-identity">
+          <div class="hero-title-row">
+            <h1>{{ user.fullName }}</h1>
+            @if (isSelf) {
+              <span class="sd-pill sd-pill-info">Your Account</span>
+            }
+          </div>
+
+          <p class="hero-sub">
+            {{ formatRoleLabel(user.role) }} &middot; ID: {{ formatSafeDriveId(user.id) }}
+          </p>
+
+          <div class="hero-pills">
+            <span [class]="rolePillClass(user.role)">
+              {{ formatRoleLabel(user.role) }}
+            </span>
+            <span [class]="statusPillClass(user)">
+              {{ formatUserStatus(user.status) }}
+            </span>
+            @if (user.mustChangePassword) {
+              <span class="sd-pill sd-pill-warning">Temporary Password Pending</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a [routerLink]="['/admin/users', user.id, 'edit']" class="sd-btn-primary">
+          Edit User
+        </a>
+        <button type="button" class="sd-btn-outline" (click)="openRoleModal()">
+          Change Role
+        </button>
+        @if (isUserActive(user)) {
+          <button
+            type="button"
+            class="sd-btn-danger"
+            [disabled]="isSelf"
+            [title]="isSelf ? 'You cannot deactivate your own account' : ''"
+            (click)="openStatusModal()">
+            Deactivate
+          </button>
+        } @else {
+          <button type="button" class="sd-btn-success" (click)="openStatusModal()">
+            Activate
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Detail Cards Grid -->
+    <div class="details-grid">
+
+      <!-- Account Information Card -->
+      <div class="sd-surface-card detail-section-card">
+        <h2>Account Information</h2>
+
+        <dl class="detail-kv-list">
+          <div class="detail-kv-row">
+            <dt>Personnel ID</dt>
+            <dd>{{ formatSafeDriveId(user.id) }} (#{{ user.id }})</dd>
+          </div>
+
+          <div class="detail-kv-row">
+            <dt>Full Name</dt>
+            <dd>{{ user.fullName }}</dd>
+          </div>
+
+          <div class="detail-kv-row">
+            <dt>Email Address</dt>
+            <dd>{{ user.email }}</dd>
+          </div>
+
+          <div class="detail-kv-row">
+            <dt>Phone Number</dt>
+            <dd>{{ user.phoneNumber || '—' }}</dd>
+          </div>
+
+          @if (user.role === 'Driver' || user.licenceNumber) {
+            <div class="detail-kv-row">
+              <dt>Driver Licence Number</dt>
+              <dd>{{ user.licenceNumber || 'Not provided' }}</dd>
+            </div>
+          }
+
+          <div class="detail-kv-row">
+            <dt>Joined Date</dt>
+            <dd>{{ user.joinedAt ? (user.joinedAt | date: 'longDate') : '—' }}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Access & Security Card -->
+      <div class="sd-surface-card detail-section-card">
+        <h2>Role & Access Control</h2>
+
+        <div class="access-block">
+          <span class="access-label">Assigned Role</span>
+          <div class="access-value-row">
+            <span [class]="rolePillClass(user.role)">
+              {{ formatRoleLabel(user.role) }}
+            </span>
+            <button type="button" class="link-action-btn" (click)="openRoleModal()">
+              Change Role
+            </button>
+          </div>
+          <p class="access-desc">{{ roleSummary(user.role) }}</p>
+        </div>
+
+        <div class="access-block">
+          <span class="access-label">Account Status</span>
+          <div class="access-value-row">
+            <span [class]="statusPillClass(user)">
+              {{ formatUserStatus(user.status) }}
+            </span>
+            @if (!isSelf) {
+              <button type="button" class="link-action-btn" (click)="openStatusModal()">
+                {{ isUserActive(user) ? 'Deactivate Account' : 'Activate Account' }}
+              </button>
+            }
+          </div>
+          <p class="access-desc">
+            @if (isUserActive(user)) {
+              User is active and authorized to authenticate with SafeDrive.
+            } @else {
+              User account is deactivated. All JWT tokens for this user have been invalidated.
+            }
+          </p>
+        </div>
+
+        <div class="access-block border-0 pb-0 mb-0">
+          <span class="access-label">First-Login Security</span>
+          <div class="access-value-row">
+            @if (user.mustChangePassword) {
+              <span class="sd-pill sd-pill-warning">Must Change Temporary Password</span>
+            } @else {
+              <span class="sd-pill sd-pill-active">Password Verified</span>
+            }
+          </div>
+        </div>
+      </div>
+
+    </div>
+  }
+
+</section>
+
+<!-- Change Role Modal -->
+@if (roleModalOpen && user) {
+  <div class="sd-modal-overlay" (click)="closeRoleModal()">
+    <div class="sd-modal-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="sd-modal-header">
+        <h3>Change User Role</h3>
+        <button type="button" class="sd-icon-btn" aria-label="Close" (click)="closeRoleModal()">
+          &#10005;
+        </button>
+      </div>
+
+      <form [formGroup]="roleForm" (ngSubmit)="submitRoleChange()">
+        <div class="sd-modal-body">
+          <p class="modal-copy">
+            Update the system role for <strong>{{ user.fullName }}</strong> ({{ formatSafeDriveId(user.id) }}).
+          </p>
+
+          <label for="detailRoleSelect" class="sd-field-label">Role</label>
+          <select id="detailRoleSelect" class="sd-select w-100" formControlName="role">
+            <option value="Driver">Driver</option>
+            <option value="SafetyManager">Safety Manager</option>
+            <option value="Admin">Admin</option>
+          </select>
+
+          @if (roleError) {
+            <div class="sd-error-banner mt-3">{{ roleError }}</div>
+          }
+        </div>
+
+        <div class="sd-modal-footer">
+          <button type="button" class="sd-btn-outline" [disabled]="roleSaving" (click)="closeRoleModal()">
+            Cancel
+          </button>
+          <button type="submit" class="sd-btn-primary" [disabled]="roleSaving">
+            {{ roleSaving ? 'Saving...' : 'Save Role' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Activate / Deactivate Confirmation Modal -->
+@if (statusModalOpen && user) {
+  <div class="sd-modal-overlay" (click)="closeStatusModal()">
+    <div class="sd-modal-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="sd-modal-header">
+        <h3>
+          {{ isUserActive(user) ? 'Deactivate User Account' : 'Activate User Account' }}
+        </h3>
+        <button type="button" class="sd-icon-btn" aria-label="Close" (click)="closeStatusModal()">
+          &#10005;
+        </button>
+      </div>
+
+      <div class="sd-modal-body">
+        @if (isUserActive(user)) {
+          <p class="modal-copy">
+            Deactivating <strong>{{ user.fullName }}</strong> will revoke their current sessions and block sign-in access until reactivated.
+          </p>
+        } @else {
+          <p class="modal-copy">
+            Reactivate <strong>{{ user.fullName }}</strong> and restore their <strong>{{ formatRoleLabel(user.role) }}</strong> access?
+          </p>
+        }
+
+        @if (statusError) {
+          <div class="sd-error-banner mt-3">{{ statusError }}</div>
+        }
+      </div>
+
+      <div class="sd-modal-footer">
+        <button type="button" class="sd-btn-outline" [disabled]="statusSaving" (click)="closeStatusModal()">
+          Cancel
+        </button>
+        @if (isUserActive(user)) {
+          <button type="button" class="sd-btn-danger" [disabled]="statusSaving" (click)="confirmStatusToggle()">
+            {{ statusSaving ? 'Deactivating...' : 'Confirm Deactivate' }}
+          </button>
+        } @else {
+          <button type="button" class="sd-btn-success" [disabled]="statusSaving" (click)="confirmStatusToggle()">
+            {{ statusSaving ? 'Activating...' : 'Confirm Activate' }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}

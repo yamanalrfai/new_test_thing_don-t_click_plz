@@ -1,0 +1,214 @@
+<section class="sd-page-wrap">
+
+  <!-- Top Header -->
+  <header class="sd-page-topbar">
+    <div>
+      <h1 class="sd-page-title">Driving Event Disputes</h1>
+      <p class="sd-page-subtitle">
+        Inspect driver-submitted event disputes and launch Event Review to evaluate telemetry and record decisions.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="sd-btn-outline" [disabled]="loading" (click)="loadDisputes()">
+        Refresh
+      </button>
+      <a [routerLink]="[eventReviewRoute]" class="sd-btn-primary">
+        Open Event Review Queue
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Dark Card -->
+  <div class="sd-surface-card">
+
+    <!-- Summary Strip -->
+    <div class="dispute-summary-strip">
+      <div class="summary-badge-group">
+        <span class="summary-stat">
+          Open Disputes: <strong>{{ disputes.length }}</strong>
+        </span>
+        <span class="summary-divider">&middot;</span>
+        <span class="summary-stat">
+          High Severity: <strong class="text-danger">{{ highSeverityCount }}</strong>
+        </span>
+      </div>
+
+      <span class="sd-filter-summary">
+        @if (!loading) {
+          Showing {{ filteredDisputes.length }} of {{ disputes.length }} disputed events
+        }
+      </span>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="sd-filter-bar">
+      <div class="sd-filter-controls">
+        <div class="sd-search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m16 16 5 5"></path>
+          </svg>
+          <input
+            type="search"
+            class="sd-input"
+            placeholder="Search by driver, EV-ID, trip, or dispute reason..."
+            aria-label="Search disputes"
+            [(ngModel)]="searchTerm"
+          />
+        </div>
+
+        <select
+          class="sd-select"
+          aria-label="Filter by severity"
+          [(ngModel)]="severityFilter">
+          <option value="All">Severity: All</option>
+          <option value="High">Severity: High</option>
+          <option value="Medium">Severity: Medium</option>
+          <option value="Low">Severity: Low</option>
+        </select>
+
+        <select
+          class="sd-select"
+          aria-label="Filter by event type"
+          [(ngModel)]="eventTypeFilter">
+          <option value="All">Event Type: All</option>
+          <option value="Speeding">Speeding</option>
+          <option value="Harsh Braking">Harsh Braking</option>
+          <option value="Harsh Acceleration">Harsh Acceleration</option>
+          <option value="Sharp Turn">Sharp Turn</option>
+          <option value="Phone Use">Phone Use</option>
+        </select>
+
+        @if (hasActiveFilters) {
+          <button type="button" class="sd-btn-outline" (click)="clearFilters()">
+            Clear Filters
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (loadError) {
+      <div class="banner-pad">
+        <div class="sd-error-banner">
+          <span>{{ loadError }}</span>
+          <button type="button" class="sd-btn-outline ms-3" (click)="loadDisputes()">
+            Retry
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (loading) {
+      <div class="sd-empty-state">
+        <div class="spinner-border text-primary mb-3" role="status" aria-hidden="true"></div>
+        <h3>Loading disputed driving events...</h3>
+        <p>Retrieving submitted driver disputes awaiting review.</p>
+      </div>
+    } @else if (filteredDisputes.length === 0) {
+      <div class="sd-empty-state">
+        <h3>No disputed events found</h3>
+        <p>
+          @if (hasActiveFilters) {
+            No submitted disputes matched your active search or filter criteria.
+          } @else {
+            All driver-submitted disputes have been reviewed. New disputes will appear here automatically.
+          }
+        </p>
+        @if (hasActiveFilters) {
+          <button type="button" class="sd-btn-outline" (click)="clearFilters()">
+            Reset Filters
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="sd-table-scroll">
+        <table class="sd-table dispute-table">
+          <thead>
+            <tr>
+              <th>Event ID</th>
+              <th>Driver</th>
+              <th>Event Type & Metrics</th>
+              <th>Dispute Reason</th>
+              <th>Occurred Date</th>
+              <th>Severity</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (item of filteredDisputes; track item.id) {
+              <tr>
+                <td>
+                  <div class="event-id-cell">
+                    <strong class="ev-code">{{ formatEventCode(item.id) }}</strong>
+                    <small>Trip #{{ item.tripId }}</small>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="driver-cell">
+                    <span class="driver-avatar">
+                      {{ getUserInitials(item.driverName) }}
+                    </span>
+                    <div class="driver-meta">
+                      <strong>{{ item.driverName || 'Driver' }}</strong>
+                      <small>{{ formatSafeDriveId(item.driverId) }}</small>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="metrics-cell">
+                    <strong>{{ formatEventTypeLabel(item.type) }}</strong>
+                    <small>
+                      {{ item.speedKmh | number: '1.0-1' }} km/h &middot;
+                      {{ item.latitude | number: '1.2-2' }}, {{ item.longitude | number: '1.2-2' }}
+                    </small>
+                  </div>
+                </td>
+
+                <td>
+                  <p class="dispute-reason-text">
+                    {{ item.disputeReason || 'Driver requested event review.' }}
+                  </p>
+                </td>
+
+                <td>
+                  <div class="date-cell">
+                    <strong>{{ item.occurredAt | date: 'mediumDate' }}</strong>
+                    <small>{{ item.occurredAt | date: 'shortTime' }}</small>
+                  </div>
+                </td>
+
+                <td>
+                  <span [class]="severityPillClass(item.severity)">
+                    {{ normalizeSeverity(item.severity) }}
+                  </span>
+                </td>
+
+                <td>
+                  <span [class]="reviewStatusPillClass(item.reviewStatus)">
+                    {{ normalizeReviewStatus(item.reviewStatus) }}
+                  </span>
+                </td>
+
+                <td class="text-end">
+                  <a
+                    [routerLink]="[eventReviewRoute]"
+                    [queryParams]="{ eventId: item.id }"
+                    class="investigate-btn">
+                    Investigate
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+  </div>
+
+</section>
