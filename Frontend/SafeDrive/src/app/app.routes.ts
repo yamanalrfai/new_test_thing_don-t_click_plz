@@ -1,4 +1,3 @@
-
 import { Routes } from '@angular/router';
 
 import {
@@ -7,11 +6,16 @@ import {
 } from './Core/Guards/auth-guard';
 
 export const routes: Routes = [
+
   {
     path: '',
     redirectTo: 'login',
     pathMatch: 'full'
   },
+
+  // =========================================
+  // AUTHENTICATION
+  // =========================================
 
   {
     path: 'login',
@@ -28,10 +32,16 @@ export const routes: Routes = [
         .then(m => m.ChangePassword)
   },
 
+  // =========================================
+  // SHARED PAGES
+  // =========================================
+
   {
     path: 'profile',
     canActivate: [roleGuard],
-    data: { roles: ['Admin', 'SafetyManager', 'Driver'] },
+    data: {
+      roles: ['Admin', 'SafetyManager', 'Driver']
+    },
     loadComponent: () =>
       import('./Layout/dashboard-layout/dashboard-layout')
         .then(m => m.DashboardLayout),
@@ -48,7 +58,9 @@ export const routes: Routes = [
   {
     path: 'contact',
     canActivate: [roleGuard],
-    data: { roles: ['Admin', 'SafetyManager', 'Driver'] },
+    data: {
+      roles: ['Admin', 'SafetyManager', 'Driver']
+    },
     loadComponent: () =>
       import('./Layout/dashboard-layout/dashboard-layout')
         .then(m => m.DashboardLayout),
@@ -62,170 +74,220 @@ export const routes: Routes = [
     ]
   },
 
+  // =========================================
+  // ADMIN ROUTES
+  // =========================================
+
   {
     path: 'admin',
     canActivate: [roleGuard],
-    data: { roles: ['Admin'] },
+    data: {
+      roles: ['Admin']
+    },
     loadComponent: () =>
       import('./Layout/dashboard-layout/dashboard-layout')
         .then(m => m.DashboardLayout),
     children: [
+
       {
         path: '',
         redirectTo: 'dashboard',
         pathMatch: 'full'
       },
-      {
+
+      // Admin Dashboard - KPIs & Charts
       {
         path: 'dashboard',
         loadComponent: () =>
           import('./Pages/Dashboard/admin-dashboard/admin-dashboard')
             .then(m => m.AdminDashboard)
       },
+
+      // Users Management
       {
         path: 'users',
         loadComponent: () =>
           import('./Pages/Admin/Users/users-list/users-list')
             .then(m => m.UsersList)
       },
+
       {
         path: 'users/create',
         loadComponent: () =>
           import('./Pages/Admin/Users/user-create/user-create')
             .then(m => m.UserCreate)
       },
+
       {
         path: 'users/:id',
         loadComponent: () =>
           import('./Pages/Admin/Users/user-details/user-details')
             .then(m => m.UserDetails)
       },
+
       {
         path: 'users/:id/edit',
         loadComponent: () =>
           import('./Pages/Admin/Users/user-edit/user-edit')
             .then(m => m.UserEdit)
       },
+
+      // Coaching Management
       {
         path: 'coaching',
         loadComponent: () =>
           import('./Pages/Coaching/coaching-management/coaching-management')
             .then(m => m.CoachingManagement)
       },
+
+      // Disputes Management
       {
         path: 'disputes',
         loadComponent: () =>
           import('./Pages/Disputes/dispute-list/dispute-list')
             .then(m => m.DisputeList)
       },
-      // Placeholder for Doha's Event Review component
+
+      // Driving Events - Placeholder
       {
         path: 'events',
         loadComponent: () =>
           import('./Pages/Disputes/event-review-placeholder/event-review-placeholder')
             .then(m => m.EventReviewPlaceholder)
       },
-      // FR-13 Trips Management (Admin)
+
+      // Trips Management
       {
         path: 'trips',
         loadComponent: () =>
           import('./Pages/Trips/trips-management/trips-management')
             .then(m => m.TripsManagement)
       }
+
     ]
   },
+
+  // =========================================
+  // SAFETY MANAGER ROUTES
+  // =========================================
 
   {
     path: 'safety',
     canActivate: [roleGuard],
-    data: { roles: ['SafetyManager'] },
+    data: {
+      roles: ['SafetyManager']
+    },
     loadComponent: () =>
       import('./Layout/dashboard-layout/dashboard-layout')
         .then(m => m.DashboardLayout),
     children: [
+
       {
         path: '',
         redirectTo: 'dashboard',
         pathMatch: 'full'
       },
+
       {
         path: 'dashboard',
         loadComponent: () =>
           import('./Pages/Dashboard/dashboard-home/dashboard-home')
             .then(m => m.DashboardHome)
       },
+
       {
         path: 'coaching',
         loadComponent: () =>
           import('./Pages/Coaching/coaching-management/coaching-management')
             .then(m => m.CoachingManagement)
       },
+
       {
         path: 'disputes',
         loadComponent: () =>
           import('./Pages/Disputes/dispute-list/dispute-list')
             .then(m => m.DisputeList)
       },
-      // Placeholder for Doha's Event Review component
+
+      // Event Review - Placeholder
       {
         path: 'event-review',
         loadComponent: () =>
           import('./Pages/Disputes/event-review-placeholder/event-review-placeholder')
             .then(m => m.EventReviewPlaceholder)
       },
-      // FR-13 Trips Management (Safety Manager)
+
+      // Trips Management
       {
         path: 'trips',
         loadComponent: () =>
           import('./Pages/Trips/trips-management/trips-management')
             .then(m => m.TripsManagement)
       }
+
     ]
   },
+
+  // =========================================
+  // DRIVER ROUTES
+  // =========================================
 
   {
     path: 'driver',
     canActivate: [roleGuard],
-    data: { roles: ['Driver'] },
+    data: {
+      roles: ['Driver']
+    },
     loadComponent: () =>
       import('./Layout/dashboard-layout/dashboard-layout')
         .then(m => m.DashboardLayout),
     children: [
+
       {
         path: '',
         redirectTo: 'dashboard',
         pathMatch: 'full'
       },
+
       {
         path: 'dashboard',
         loadComponent: () =>
           import('./Pages/Dashboard/dashboard-home/dashboard-home')
             .then(m => m.DashboardHome)
       },
+
       {
         path: 'coaching',
         loadComponent: () =>
           import('./Pages/Coaching/my-coaching/my-coaching')
             .then(m => m.MyCoaching)
       },
+
       {
         path: 'disputes',
         loadComponent: () =>
           import('./Pages/Disputes/driver-disputes/driver-disputes')
             .then(m => m.DriverDisputes)
       },
-      // My Trips (Driver)
+
+      // My Trips
       {
         path: 'trips',
         loadComponent: () =>
           import('./Pages/Trips/my-trips/my-trips')
             .then(m => m.MyTrips)
       }
+
     ]
   },
+
+  // =========================================
+  // FALLBACK ROUTE
+  // =========================================
 
   {
     path: '**',
     redirectTo: 'login'
   }
+
 ];
