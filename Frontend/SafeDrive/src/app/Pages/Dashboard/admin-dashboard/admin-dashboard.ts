@@ -268,11 +268,11 @@ export class AdminDashboard implements OnDestroy {
           }
         },
         colors: [
-          '#4F7393',
-          '#6B658C',
-          '#437C78',
-          '#987756',
-          '#825E70'
+          '#4478aa',
+          '#605990',
+          '#3b7975',
+          '#977554',
+          '#8b5770'
         ],
         dataLabels: { enabled: false },
         legend: { show: false },
