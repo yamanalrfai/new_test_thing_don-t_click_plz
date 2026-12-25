@@ -156,6 +156,11 @@
   color: #a9f5cb;
 }
 
+.sd-app-shell .sd-btn-success:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
 .sd-app-shell .sd-surface-card {
   background: #102138;
   border: 1px solid #223956;

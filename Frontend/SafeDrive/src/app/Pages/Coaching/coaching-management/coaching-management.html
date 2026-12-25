@@ -1,0 +1,674 @@
+<section class="sd-page-wrap">
+
+  <!-- Page Header -->
+  <header class="sd-page-topbar">
+    <div>
+      <h1 class="sd-page-title">Coaching Management</h1>
+      <p class="sd-page-subtitle">
+        Schedule targeted driver coaching sessions, link safety events, and track completion outcomes.
+      </p>
+    </div>
+
+    <button type="button" class="sd-btn-primary" (click)="openScheduleModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+      <span>Schedule Session</span>
+    </button>
+  </header>
+
+  <!-- Main Dark Card -->
+  <div class="sd-surface-card">
+
+    <!-- Status Filter Tabs (matching Event Review & Disputes tab bar) -->
+    <div class="coaching-tabs-bar" role="tablist" aria-label="Filter coaching sessions by status">
+      <button
+        type="button"
+        class="coaching-tab"
+        [class.is-active]="statusFilter === 'All'"
+        (click)="setStatusFilter('All')">
+        All <span class="tab-count">{{ totalCount }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="coaching-tab"
+        [class.is-active]="statusFilter === 'Scheduled'"
+        (click)="setStatusFilter('Scheduled')">
+        Scheduled <span class="tab-count is-scheduled">{{ countByStatus('Scheduled') }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="coaching-tab"
+        [class.is-active]="statusFilter === 'Completed'"
+        (click)="setStatusFilter('Completed')">
+        Completed <span class="tab-count is-completed">{{ countByStatus('Completed') }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="coaching-tab"
+        [class.is-active]="statusFilter === 'Missed'"
+        (click)="setStatusFilter('Missed')">
+        Missed <span class="tab-count is-missed">{{ countByStatus('Missed') }}</span>
+      </button>
+    </div>
+
+    <!-- Search & Status Dropdown Toolbar -->
+    <div class="sd-filter-bar">
+      <div class="sd-filter-controls">
+        <div class="sd-search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m16 16 5 5"></path>
+          </svg>
+          <input
+            type="search"
+            class="sd-input"
+            placeholder="Search by driver, coach, topic, notes, or CS-ID..."
+            aria-label="Search coaching sessions"
+            [(ngModel)]="searchTerm"
+          />
+        </div>
+
+        <select
+          class="sd-select"
+          aria-label="Filter coaching status"
+          [(ngModel)]="statusFilter">
+          <option value="All">All Statuses</option>
+          <option value="Scheduled">Scheduled</option>
+          <option value="Completed">Completed</option>
+          <option value="Missed">Missed</option>
+        </select>
+
+        @if (searchTerm.trim() || statusFilter !== 'All') {
+          <button type="button" class="sd-btn-outline" (click)="clearFilters()">
+            Clear Filters
+          </button>
+        }
+      </div>
+
+      <div class="sd-filter-summary">
+        @if (!loading) {
+          Showing {{ filteredSessions.length }} of {{ totalCount }} sessions
+        }
+      </div>
+    </div>
+
+    @if (loadError) {
+      <div class="banner-pad">
+        <div class="sd-error-banner">
+          <span>{{ loadError }}</span>
+          <button type="button" class="sd-btn-outline ms-3" (click)="loadData()">
+            Retry
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (loading) {
+      <div class="sd-empty-state">
+        <div class="spinner-border text-primary mb-3" role="status" aria-hidden="true"></div>
+        <h3>Loading coaching sessions...</h3>
+        <p>Fetching scheduled and completed fleet coaching records.</p>
+      </div>
+    } @else if (filteredSessions.length === 0) {
+      <div class="sd-empty-state">
+        <h3>No coaching sessions found</h3>
+        <p>
+          @if (searchTerm.trim() || statusFilter !== 'All') {
+            No coaching sessions matched your active search or status filter.
+          } @else {
+            Schedule a coaching session linked to a driver's safety events to get started.
+          }
+        </p>
+        @if (searchTerm.trim() || statusFilter !== 'All') {
+          <button type="button" class="sd-btn-outline" (click)="clearFilters()">
+            Reset Filters
+          </button>
+        } @else {
+          <button type="button" class="sd-btn-primary" (click)="openScheduleModal()">
+            + Schedule Session
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="sd-table-scroll">
+        <table class="sd-table coaching-table">
+          <thead>
+            <tr>
+              <th>Session & Topic</th>
+              <th>Driver</th>
+              <th>Coach</th>
+              <th>Scheduled Time</th>
+              <th>Linked Events</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (session of filteredSessions; track session.id) {
+              <tr>
+                <td>
+                  <div class="session-topic-cell">
+                    <span class="session-code">{{ formatSessionCode(session.id) }}</span>
+                    <strong class="session-topic-title">{{ session.topic }}</strong>
+                    @if (session.notes) {
+                      <span class="session-notes-preview">{{ session.notes }}</span>
+                    }
+                  </div>
+                </td>
+
+                <td>
+                  <div class="person-cell">
+                    <span class="person-avatar">
+                      {{ getUserInitials(driverDisplayName(session.driverId)) }}
+                    </span>
+                    <div class="person-meta">
+                      <strong>{{ driverDisplayName(session.driverId) }}</strong>
+                      <small>{{ formatSafeDriveId(session.driverId) }}</small>
+                    </div>
+                  </div>
+                </td>
+
+                <td class="coach-cell">
+                  {{ coachDisplayName(session.managerId) }}
+                </td>
+
+                <td>
+                  <div class="schedule-time-cell">
+                    <strong>{{ session.scheduledAt | date: 'mediumDate' }}</strong>
+                    <small>
+                      {{ session.scheduledAt | date: 'shortTime' }}
+                      @if (isScheduled(session) && !isSessionTimePassed(session.scheduledAt)) {
+                        &middot; <span class="upcoming-dot">Upcoming</span>
+                      } @else if (isScheduled(session)) {
+                        &middot; <span class="ready-dot">Ready to finalize</span>
+                      }
+                    </small>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="linked-events-wrap">
+                    @for (evId of session.drivingEventIds.slice(0, 2); track evId) {
+                      <span class="event-tag" (click)="openDetailsModal(session)">
+                        {{ eventBadgeSummary(evId) }}
+                      </span>
+                    }
+                    @if (session.drivingEventIds.length > 2) {
+                      <button
+                        type="button"
+                        class="event-tag event-tag-more"
+                        (click)="openDetailsModal(session)">
+                        +{{ session.drivingEventIds.length - 2 }} more
+                      </button>
+                    }
+                  </div>
+                </td>
+
+                <td>
+                  <span [class]="coachingStatusPillClass(session.status)">
+                    {{ normalizeCoachingStatus(session.status) }}
+                  </span>
+                </td>
+
+                <td class="text-end">
+                  <div class="coaching-actions">
+                    <button
+                      type="button"
+                      class="sd-icon-btn"
+                      title="View session details"
+                      aria-label="View session details"
+                      (click)="openDetailsModal(session)">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                      </svg>
+                    </button>
+
+                    @if (isScheduled(session)) {
+                      <button
+                        type="button"
+                        class="sd-btn-outline action-compact-btn"
+                        (click)="openRescheduleModal(session)">
+                        Reschedule
+                      </button>
+
+                      <button
+                        type="button"
+                        class="sd-btn-success action-compact-btn"
+                        [disabled]="!canFinalize(session)"
+                        [title]="finalizeDisabledReason(session)"
+                        (click)="openCompleteModal(session)">
+                        Complete
+                      </button>
+
+                      <button
+                        type="button"
+                        class="sd-btn-danger action-compact-btn"
+                        [disabled]="!canFinalize(session)"
+                        [title]="finalizeDisabledReason(session)"
+                        (click)="openMissedModal(session)">
+                        Missed
+                      </button>
+                    }
+                  </div>
+
+                  @if (isScheduled(session) && !canFinalize(session)) {
+                    <small class="future-lock-hint">
+                      Finalize unlocks after scheduled time
+                    </small>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+  </div>
+</section>
+
+<!-- Schedule New Coaching Session Modal -->
+@if (scheduleModalOpen) {
+  <div class="sd-modal-overlay" (click)="closeScheduleModal()">
+    <div class="sd-modal-dialog sd-modal-lg" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="sd-modal-header">
+        <h3>Schedule Coaching Session</h3>
+        <button type="button" class="sd-icon-btn" aria-label="Close" (click)="closeScheduleModal()">
+          &#10005;
+        </button>
+      </div>
+
+      <form [formGroup]="scheduleForm" (ngSubmit)="submitSchedule()" novalidate>
+        <div class="sd-modal-body modal-scroll-body">
+
+          @if (scheduleError) {
+            <div class="sd-error-banner mb-3" role="alert">
+              {{ scheduleError }}
+            </div>
+          }
+
+          <div class="modal-grid-2">
+            <!-- Active Driver Select -->
+            <div>
+              <label for="scheduleDriver" class="sd-field-label">
+                Target Driver <span class="req-star">*</span>
+              </label>
+              <select
+                id="scheduleDriver"
+                class="sd-select w-100"
+                formControlName="driverId"
+                [class.is-invalid]="hasScheduleFieldError('driverId')">
+                @if (activeDrivers.length === 0) {
+                  <option [ngValue]="0">No active drivers available</option>
+                }
+                @for (drv of activeDrivers; track drv.id) {
+                  <option [ngValue]="drv.id">
+                    {{ drv.fullName }} ({{ formatSafeDriveId(drv.id) }}@if (drv.currentScore !== null && drv.currentScore !== undefined) { · Score {{ drv.currentScore }}})
+                  </option>
+                }
+              </select>
+              @if (hasScheduleFieldError('driverId')) {
+                <small class="sd-field-error">Please select an active driver.</small>
+              }
+            </div>
+
+            <!-- Scheduled Date & Time -->
+            <div>
+              <label for="scheduleDateTime" class="sd-field-label">
+                Scheduled Date & Time <span class="req-star">*</span>
+              </label>
+              <input
+                id="scheduleDateTime"
+                type="datetime-local"
+                class="sd-input w-100"
+                [min]="minFutureLocalInput"
+                formControlName="scheduledLocal"
+                [class.is-invalid]="hasScheduleFieldError('scheduledLocal')"
+              />
+              <small class="sd-field-hint">Converted automatically to UTC when saved.</small>
+              @if (hasScheduleFieldError('scheduledLocal')) {
+                <small class="sd-field-error">
+                  @if (scheduleForm.controls.scheduledLocal.errors?.['required']) {
+                    Scheduled date and time are required.
+                  } @else {
+                    Scheduled time must be in the future.
+                  }
+                </small>
+              }
+            </div>
+          </div>
+
+          <!-- Topic -->
+          <div class="mt-3">
+            <div class="label-counter-row">
+              <label for="scheduleTopic" class="sd-field-label mb-0">
+                Coaching Topic <span class="req-star">*</span>
+              </label>
+              <span class="char-counter">
+                {{ scheduleForm.controls.topic.value.length }} / 200
+              </span>
+            </div>
+            <input
+              id="scheduleTopic"
+              type="text"
+              class="sd-input w-100"
+              maxlength="200"
+              placeholder="e.g. Defensive braking and highway following distance"
+              formControlName="topic"
+              [class.is-invalid]="hasScheduleFieldError('topic')"
+            />
+            @if (hasScheduleFieldError('topic')) {
+              <small class="sd-field-error">
+                Coaching topic is required (1–200 characters).
+              </small>
+            }
+          </div>
+
+          <!-- Linked Driving Events Multi-Select -->
+          <div class="mt-3">
+            <div class="label-counter-row">
+              <span class="sd-field-label mb-0">
+                Linked Driving Events <span class="req-star">*</span>
+              </span>
+              <span class="selected-count-badge">
+                {{ selectedEventIds.size }} selected
+              </span>
+            </div>
+
+            @if (driverEventsLoading) {
+              <div class="events-picker-empty">
+                Loading driving events for selected driver...
+              </div>
+            } @else if (driverEventsError) {
+              <div class="sd-error-banner mt-2">{{ driverEventsError }}</div>
+            } @else if (availableDriverEvents.length === 0) {
+              <div class="events-picker-empty">
+                This driver has no recorded driving events yet. SafeDrive requires linking at least one driving event to schedule a coaching session.
+              </div>
+            } @else {
+              <div class="events-picker-list" role="group" aria-label="Select driving events">
+                @for (ev of availableDriverEvents; track ev.id) {
+                  <label
+                    class="event-check-row"
+                    [class.is-checked]="isEventSelected(ev.id)">
+                    <input
+                      type="checkbox"
+                      class="event-checkbox"
+                      [checked]="isEventSelected(ev.id)"
+                      (change)="toggleEventSelection(ev.id)"
+                    />
+                    <div class="event-check-main">
+                      <div class="event-check-top">
+                        <strong>{{ formatEventCode(ev.id) }} &middot; {{ formatEventTypeLabel(ev.type) }}</strong>
+                        <span [class]="severityPillClass(ev.severity)">
+                          {{ normalizeSeverity(ev.severity) }}
+                        </span>
+                      </div>
+                      <small class="event-check-sub">
+                        Trip #{{ ev.tripId }} &middot; {{ ev.speedKmh }} km/h &middot;
+                        {{ ev.occurredAt | date: 'medium' }}
+                      </small>
+                    </div>
+                  </label>
+                }
+              </div>
+            }
+
+            @if (scheduleSubmitted && selectedEventIds.size === 0) {
+              <small class="sd-field-error">
+                Select at least one unique driving event belonging to this driver.
+              </small>
+            }
+          </div>
+
+        </div>
+
+        <div class="sd-modal-footer">
+          <button
+            type="button"
+            class="sd-btn-outline"
+            [disabled]="scheduleSaving"
+            (click)="closeScheduleModal()">
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="sd-btn-primary"
+            [disabled]="scheduleSaving || driverEventsLoading || availableDriverEvents.length === 0">
+            @if (scheduleSaving) {
+              Scheduling...
+            } @else {
+              Schedule Session
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Reschedule Session Modal -->
+@if (rescheduleTarget; as target) {
+  <div class="sd-modal-overlay" (click)="closeRescheduleModal()">
+    <div class="sd-modal-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="sd-modal-header">
+        <h3>Reschedule {{ formatSessionCode(target.id) }}</h3>
+        <button type="button" class="sd-icon-btn" aria-label="Close" (click)="closeRescheduleModal()">
+          &#10005;
+        </button>
+      </div>
+
+      <form [formGroup]="rescheduleForm" (ngSubmit)="submitReschedule()" novalidate>
+        <div class="sd-modal-body">
+          <p class="modal-desc">
+            Choose a new future date and time for <strong>{{ driverDisplayName(target.driverId) }}</strong>'s coaching session on
+            <em>"{{ target.topic }}"</em>.
+          </p>
+
+          <label for="rescheduleDateTime" class="sd-field-label">
+            New Scheduled Date & Time <span class="req-star">*</span>
+          </label>
+          <input
+            id="rescheduleDateTime"
+            type="datetime-local"
+            class="sd-input w-100"
+            [min]="minFutureLocalInput"
+            formControlName="scheduledLocal"
+            [class.is-invalid]="rescheduleForm.controls.scheduledLocal.invalid && (rescheduleForm.controls.scheduledLocal.touched || rescheduleSubmitted)"
+          />
+          @if (rescheduleForm.controls.scheduledLocal.invalid && (rescheduleForm.controls.scheduledLocal.touched || rescheduleSubmitted)) {
+            <small class="sd-field-error">New scheduled date and time must be in the future.</small>
+          }
+
+          @if (rescheduleError) {
+            <div class="sd-error-banner mt-3">{{ rescheduleError }}</div>
+          }
+        </div>
+
+        <div class="sd-modal-footer">
+          <button type="button" class="sd-btn-outline" [disabled]="rescheduleSaving" (click)="closeRescheduleModal()">
+            Cancel
+          </button>
+          <button type="submit" class="sd-btn-primary" [disabled]="rescheduleSaving">
+            {{ rescheduleSaving ? 'Saving...' : 'Confirm Reschedule' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Complete Session Modal -->
+@if (completeTarget; as target) {
+  <div class="sd-modal-overlay" (click)="closeCompleteModal()">
+    <div class="sd-modal-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="sd-modal-header">
+        <h3>Complete {{ formatSessionCode(target.id) }}</h3>
+        <button type="button" class="sd-icon-btn" aria-label="Close" (click)="closeCompleteModal()">
+          &#10005;
+        </button>
+      </div>
+
+      <form [formGroup]="completeForm" (ngSubmit)="submitComplete()" novalidate>
+        <div class="sd-modal-body">
+          <p class="modal-desc">
+            Record completion notes and action items discussed with <strong>{{ driverDisplayName(target.driverId) }}</strong>.
+          </p>
+
+          <div class="label-counter-row">
+            <label for="completeNotes" class="sd-field-label mb-0">
+              Completion Notes <span class="req-star">*</span>
+            </label>
+            <span class="char-counter">
+              {{ completeForm.controls.notes.value.length }} / 2000
+            </span>
+          </div>
+
+          <textarea
+            id="completeNotes"
+            rows="5"
+            maxlength="2000"
+            class="sd-textarea w-100"
+            placeholder="Summarize coaching feedback, telemetry reviewed, and driver takeaways..."
+            formControlName="notes"
+            [class.is-invalid]="completeForm.controls.notes.invalid && (completeForm.controls.notes.touched || completeSubmitted)">
+          </textarea>
+
+          @if (completeForm.controls.notes.invalid && (completeForm.controls.notes.touched || completeSubmitted)) {
+            <small class="sd-field-error">
+              Completion notes are required (1–2000 characters).
+            </small>
+          }
+
+          @if (completeError) {
+            <div class="sd-error-banner mt-3">{{ completeError }}</div>
+          }
+        </div>
+
+        <div class="sd-modal-footer">
+          <button type="button" class="sd-btn-outline" [disabled]="completeSaving" (click)="closeCompleteModal()">
+            Cancel
+          </button>
+          <button type="submit" class="sd-btn-success" [disabled]="completeSaving">
+            {{ completeSaving ? 'Completing...' : 'Mark Completed' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+<!-- Mark Missed Confirmation Modal -->
+@if (missedTarget; as target) {
+  <div class="sd-modal-overlay" (click)="closeMissedModal()">
+    <div class="sd-modal-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="sd-modal-header">
+        <h3>Mark Session as Missed</h3>
+        <button type="button" class="sd-icon-btn" aria-label="Close" (click)="closeMissedModal()">
+          &#10005;
+        </button>
+      </div>
+
+      <div class="sd-modal-body">
+        <p class="modal-desc mb-0">
+          Mark coaching session <strong>{{ formatSessionCode(target.id) }}</strong>
+          (<em>{{ target.topic }}</em>) for <strong>{{ driverDisplayName(target.driverId) }}</strong> as <strong>Missed</strong>? This action is recorded in the audit log.
+        </p>
+
+        @if (missedError) {
+          <div class="sd-error-banner mt-3">{{ missedError }}</div>
+        }
+      </div>
+
+      <div class="sd-modal-footer">
+        <button type="button" class="sd-btn-outline" [disabled]="missedSaving" (click)="closeMissedModal()">
+          Cancel
+        </button>
+        <button type="button" class="sd-btn-danger" [disabled]="missedSaving" (click)="confirmMarkMissed()">
+          {{ missedSaving ? 'Updating...' : 'Confirm Missed' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Session Details Modal -->
+@if (detailsSession; as detail) {
+  <div class="sd-modal-overlay" (click)="closeDetailsModal()">
+    <div class="sd-modal-dialog sd-modal-lg" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="sd-modal-header">
+        <h3>{{ formatSessionCode(detail.id) }} &middot; Session Details</h3>
+        <button type="button" class="sd-icon-btn" aria-label="Close" (click)="closeDetailsModal()">
+          &#10005;
+        </button>
+      </div>
+
+      <div class="sd-modal-body modal-scroll-body">
+        <div class="detail-top-meta">
+          <div>
+            <h4 class="detail-topic">{{ detail.topic }}</h4>
+            <p class="detail-sub">
+              Driver: <strong>{{ driverDisplayName(detail.driverId) }}</strong> ({{ formatSafeDriveId(detail.driverId) }})
+              &middot; Coach: <strong>{{ coachDisplayName(detail.managerId) }}</strong>
+            </p>
+          </div>
+          <span [class]="coachingStatusPillClass(detail.status)">
+            {{ normalizeCoachingStatus(detail.status) }}
+          </span>
+        </div>
+
+        <div class="detail-info-box">
+          <div>
+            <span class="detail-box-label">Scheduled For</span>
+            <strong>{{ detail.scheduledAt | date: 'fullDate' }} at {{ detail.scheduledAt | date: 'shortTime' }}</strong>
+          </div>
+        </div>
+
+        @if (detail.notes) {
+          <div class="mt-3">
+            <span class="sd-field-label">Session Notes</span>
+            <div class="notes-read-box">{{ detail.notes }}</div>
+          </div>
+        }
+
+        <div class="mt-3">
+          <span class="sd-field-label">Linked Driving Events ({{ detail.drivingEventIds.length }})</span>
+          <div class="detail-events-list">
+            @for (evId of detail.drivingEventIds; track evId) {
+              @if (eventLookup[evId]; as ev) {
+                <div class="detail-event-card">
+                  <div>
+                    <strong>{{ formatEventCode(ev.id) }} &middot; {{ formatEventTypeLabel(ev.type) }}</strong>
+                    <small class="d-block text-secondary">
+                      Trip #{{ ev.tripId }} &middot; {{ ev.speedKmh }} km/h &middot; {{ ev.occurredAt | date: 'medium' }}
+                    </small>
+                  </div>
+                  <span [class]="severityPillClass(ev.severity)">
+                    {{ normalizeSeverity(ev.severity) }}
+                  </span>
+                </div>
+              } @else {
+                <div class="detail-event-card">
+                  <strong>{{ formatEventCode(evId) }}</strong>
+                  <span class="sd-pill sd-pill-muted">Linked Event</span>
+                </div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="sd-modal-footer">
+        <button type="button" class="sd-btn-outline" (click)="closeDetailsModal()">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+}

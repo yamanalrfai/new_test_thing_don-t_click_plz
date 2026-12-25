@@ -104,6 +104,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Admin/Users/user-edit/user-edit')
             .then(m => m.UserEdit)
+      },
+      {
+        path: 'coaching',
+        loadComponent: () =>
+          import('./Pages/Coaching/coaching-management/coaching-management')
+            .then(m => m.CoachingManagement)
       }
     ]
   },
@@ -126,6 +132,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Dashboard/dashboard-home/dashboard-home')
             .then(m => m.DashboardHome)
+      },
+      {
+        path: 'coaching',
+        loadComponent: () =>
+          import('./Pages/Coaching/coaching-management/coaching-management')
+            .then(m => m.CoachingManagement)
       }
     ]
   },
@@ -148,6 +160,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Dashboard/dashboard-home/dashboard-home')
             .then(m => m.DashboardHome)
+      },
+      {
+        path: 'coaching',
+        loadComponent: () =>
+          import('./Pages/Coaching/my-coaching/my-coaching')
+            .then(m => m.MyCoaching)
       }
     ]
   },
