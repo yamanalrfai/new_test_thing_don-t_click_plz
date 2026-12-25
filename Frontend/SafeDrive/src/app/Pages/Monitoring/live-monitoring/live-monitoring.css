@@ -1,0 +1,51 @@
+:host {
+  display: block;
+}
+
+.live-monitoring-page {
+  color: #edf3fb;
+}
+
+.live-monitoring-page h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.live-monitoring-page .card {
+  background: #12243d;
+  border: 1px solid #29415d;
+  border-radius: 11px;
+}
+
+.live-monitoring-page .card-body {
+  padding: 20px;
+}
+
+.live-monitoring-page .card-title {
+  color: #edf3fb;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.connection-status {
+  color: #a5b9cc;
+  font-size: 12px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #8894a3;
+}
+
+.status-dot.connected {
+  background: #36a58d;
+  box-shadow: 0 0 8px #36a58d66;
+}
+
+.status-dot.connecting {
+  background: #e3ac54;
+}

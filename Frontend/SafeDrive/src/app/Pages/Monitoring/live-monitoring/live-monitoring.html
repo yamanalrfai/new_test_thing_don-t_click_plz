@@ -1,0 +1,83 @@
+<div class="live-monitoring-page">
+
+  <div class="mb-4">
+    <h2>Live Monitoring</h2>
+    <p class="text-secondary">
+      Monitor driving events in real time.
+    </p>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body">
+
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h3 class="card-title">SignalR Connection</h3>
+
+          <div class="connection-status">
+            <span
+              class="status-dot"
+              [class.connected]="liveMonitoring.status() === 'connected'"
+              [class.connecting]="
+                liveMonitoring.status() === 'connecting' ||
+                liveMonitoring.status() === 'reconnecting'
+              ">
+            </span>
+
+            @switch (liveMonitoring.status()) {
+              @case ('connected') {
+                Connected — receiving live updates
+              }
+              @case ('connecting') {
+                Connecting...
+              }
+              @case ('reconnecting') {
+                Reconnecting...
+              }
+              @case ('error') {
+                Connection failed
+              }
+              @default {
+                Disconnected
+              }
+            }
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-sm"
+          [disabled]="
+            liveMonitoring.status() === 'connected' ||
+            liveMonitoring.status() === 'connecting' ||
+            liveMonitoring.status() === 'reconnecting'
+          "
+          (click)="reconnect()">
+          Reconnect
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  @if (liveMonitoring.error()) {
+    <div class="alert alert-danger">
+      {{ liveMonitoring.error() }}
+    </div>
+  }
+
+  <div class="card">
+    <div class="card-body">
+      <div class="text-secondary mb-2">
+        Live Events Received
+      </div>
+
+      <h2>{{ liveMonitoring.events().length }}</h2>
+
+      <p class="text-secondary mb-0">
+        Events received during this monitoring session.
+      </p>
+    </div>
+  </div>
+
+</div>

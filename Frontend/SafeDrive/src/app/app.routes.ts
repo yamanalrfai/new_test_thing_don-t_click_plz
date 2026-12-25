@@ -76,7 +76,6 @@ export const routes: Routes = [
         pathMatch: 'full'
       },
       {
-      {
         path: 'dashboard',
         loadComponent: () =>
           import('./Pages/Dashboard/admin-dashboard/admin-dashboard')
@@ -131,7 +130,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Trips/trips-management/trips-management')
             .then(m => m.TripsManagement)
-      }
+      },
+      {
+  path: 'live-monitoring',
+  loadComponent: () =>
+    import('./Pages/Monitoring/live-monitoring/live-monitoring')
+      .then(m => m.LiveMonitoring)
+}
     ]
   },
 
@@ -173,6 +178,14 @@ export const routes: Routes = [
           import('./Pages/Disputes/event-review-placeholder/event-review-placeholder')
             .then(m => m.EventReviewPlaceholder)
       },
+
+      //Live Monitoring (Safety Manager)
+      {
+  path: 'live-monitoring',
+  loadComponent: () =>
+    import('./Pages/Monitoring/live-monitoring/live-monitoring')
+      .then(m => m.LiveMonitoring)
+},
       // FR-13 Trips Management (Safety Manager)
       {
         path: 'trips',
