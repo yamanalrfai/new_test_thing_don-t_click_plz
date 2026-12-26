@@ -131,12 +131,16 @@
                 </td>
 
                 <td>
-                  <span class="sd-tag"
-                    [class.high]="event.severity === 3"
-                    [class.medium]="event.severity === 2">
-                    {{ severityLabel(event.severity) }}
-                  </span>
-                </td>
+  <span
+    class="severity-badge"
+    [class.severity-high]="event.severity === 3"
+    [class.severity-medium]="event.severity === 2"
+    [class.severity-low]="event.severity === 1">
+
+    {{ severityLabel(event.severity) }}
+
+  </span>
+</td>
 
                 <td>{{ event.occurredAt | date:'medium' }}</td>
 

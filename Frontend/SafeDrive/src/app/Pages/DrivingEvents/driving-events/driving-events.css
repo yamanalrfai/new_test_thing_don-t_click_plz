@@ -97,14 +97,14 @@ td a { color: #88c5db; }
 
 .sd-tag {
   display: inline-block;
-  background: #31475e;
+  background: #1d5fa5d7;
   color: #d2e1ef;
   padding: 5px 10px;
   border-radius: 20px;
 }
 
-.sd-tag.medium { background: #304b68; }
-.sd-tag.high { background: #704757; color: #ffe1e7; }
+.sd-tag.medium { background: #6f6b1ea8; }
+.sd-tag.high { background: #410c14d4; color: #ffe1e7; }
 
 .message {
   padding: 24px;
@@ -125,4 +125,36 @@ td a { color: #88c5db; }
 @media (max-width: 768px) {
   .events-page { padding: 12px; }
   .sd-panel { padding: 14px; }
+}
+
+/* Event Severity Badges */
+
+.severity-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  border: 1px solid transparent;
+}
+
+.severity-high {
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.3);
+}
+
+.severity-medium {
+  color: #facc15;
+  background: rgba(250, 204, 21, 0.12);
+  border-color: rgba(250, 204, 21, 0.3);
+}
+
+.severity-low {
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.12);
+  border-color: rgba(74, 222, 128, 0.3);
 }

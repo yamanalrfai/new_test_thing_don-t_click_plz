@@ -147,12 +147,12 @@ export const routes: Routes = [
       },
 
       // Driving Events - Placeholder
-      {
-        path: 'events',
-        loadComponent: () =>
-          import('./Pages/Disputes/event-review-placeholder/event-review-placeholder')
-            .then(m => m.EventReviewPlaceholder)
-      },
+     {
+  path: 'events',
+  loadComponent: () =>
+    import('./Pages/DrivingEvents/driving-events/driving-events')
+      .then(m => m.DrivingEvents)
+},
 
       // Trips Management
       {
@@ -161,6 +161,12 @@ export const routes: Routes = [
           import('./Pages/Trips/trips-management/trips-management')
             .then(m => m.TripsManagement)
       },
+      {
+  path: 'mission-control',
+  loadComponent: () =>
+    import('./Pages/MissionControl/mission-control/mission-control')
+      .then(m => m.MissionControl)
+},
       {
   path: 'live-monitoring',
   loadComponent: () =>
@@ -235,6 +241,12 @@ export const routes: Routes = [
           import('./Pages/Disputes/dispute-list/dispute-list')
             .then(m => m.DisputeList)
       },
+      {
+  path: 'events',
+  loadComponent: () =>
+    import('./Pages/DrivingEvents/driving-events/driving-events')
+      .then(m => m.DrivingEvents)
+},
 
       // Event Review - Placeholder
       {
