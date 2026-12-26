@@ -9,6 +9,7 @@ import {
   EndTripDto,
   PagedResult,
   StartTripDto,
+  TripDetailsDto,
   TripFilterDto,
   TripResponseDto,
   TripStatus,
@@ -91,6 +92,11 @@ export class TripService {
   endTrip(tripId: number, distanceKm: number): Observable<TripResponseDto> {
     const body: EndTripDto = { distanceKm };
     return this.http.post<TripResponseDto>(`${this.baseUrl}/${tripId}/end`, body);
+  }
+
+  // All roles: one trip with its events. A driver gets 403 for someone else's trip.
+  getTripById(tripId: number): Observable<TripDetailsDto> {
+    return this.http.get<TripDetailsDto>(`${this.baseUrl}/${tripId}`);
   }
 
   // Sends only the values that are set, so empty filters are not applied.

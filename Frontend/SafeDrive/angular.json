@@ -19,6 +19,7 @@
           "options": {
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
+            "allowedCommonJsDependencies": ["leaflet"],
             "assets": [
               {
                 "glob": "**/*",
@@ -30,6 +31,7 @@
               "public/assets/tabler/css/tabler.min.css",
               "public/assets/tabler/css/tabler-vendors.min.css",
               "public/assets/tabler/css/tabler-themes.min.css",
+              "node_modules/leaflet/dist/leaflet.css",
               "src/styles.css"
             ],
            "scripts": [

@@ -50,6 +50,7 @@ export class Sidebar {
     Admin: [
       { label: 'Admin Dashboard', route: '/admin/dashboard', icon: 'dashboard' },
       { label: 'Users', route: '/admin/users', icon: 'users' },
+      { label: 'Drivers Monitoring', route: '/admin/drivers', icon: 'users' },
       { label: 'Vehicles', route: '/admin/vehicles', icon: 'car' },
       { label: 'Trips', route: '/admin/trips', icon: 'trip' },
       { label: 'Events', route: '/admin/events', icon: 'events' },

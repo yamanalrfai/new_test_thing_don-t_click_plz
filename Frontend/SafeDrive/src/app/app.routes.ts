@@ -162,6 +162,29 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Trips/trips-management/trips-management')
             .then(m => m.TripsManagement)
+      },
+      // FR-14 Trip Details
+      {
+        path: 'trips/:id',
+        loadComponent: () =>
+          import('./Pages/Trips/trip-details/trip-details')
+            .then(m => m.TripDetails)
+      },
+
+      // FR-09 Drivers Monitoring
+      {
+        path: 'drivers',
+        loadComponent: () =>
+          import('./Pages/Drivers/drivers-monitoring/drivers-monitoring')
+            .then(m => m.DriversMonitoring)
+      },
+
+      // FR-09 Driver Details (score and history)
+      {
+        path: 'drivers/:id',
+        loadComponent: () =>
+          import('./Pages/Drivers/driver-details/driver-details')
+            .then(m => m.DriverDetails)
       }
 
     ]
@@ -223,6 +246,29 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Trips/trips-management/trips-management')
             .then(m => m.TripsManagement)
+      },
+      // FR-14 Trip Details
+      {
+        path: 'trips/:id',
+        loadComponent: () =>
+          import('./Pages/Trips/trip-details/trip-details')
+            .then(m => m.TripDetails)
+      },
+
+      // FR-09 Drivers Monitoring
+      {
+        path: 'drivers',
+        loadComponent: () =>
+          import('./Pages/Drivers/drivers-monitoring/drivers-monitoring')
+            .then(m => m.DriversMonitoring)
+      },
+
+      // FR-09 Driver Details (score and history)
+      {
+        path: 'drivers/:id',
+        loadComponent: () =>
+          import('./Pages/Drivers/driver-details/driver-details')
+            .then(m => m.DriverDetails)
       }
 
     ]
@@ -276,6 +322,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Trips/my-trips/my-trips')
             .then(m => m.MyTrips)
+      },
+
+      // FR-14 Trip Details
+      {
+        path: 'trips/:id',
+        loadComponent: () =>
+          import('./Pages/Trips/trip-details/trip-details')
+            .then(m => m.TripDetails)
       },
       // FR-10 / FR-12 Start and End Trip (Driver)
       {
