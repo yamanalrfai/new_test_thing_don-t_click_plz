@@ -20,8 +20,8 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "allowedCommonJsDependencies": ["leaflet"],
-            "assets": [
-               {
+           "assets": [
+  {
     "glob": "**/*",
     "input": "public"
   },
@@ -30,15 +30,16 @@
     "input": "node_modules/maplibre-gl/dist",
     "output": "/assets/maplibre/"
   }
-            ],
+],
 
-            "styles": [
-              "public/assets/tabler/css/tabler.min.css",
-              "public/assets/tabler/css/tabler-vendors.min.css",
-              "public/assets/tabler/css/tabler-themes.min.css",
-              "node_modules/leaflet/dist/leaflet.css",
-              "src/styles.css"
-            ],
+           "styles": [
+  "public/assets/tabler/css/tabler.min.css",
+  "public/assets/tabler/css/tabler-vendors.min.css",
+  "public/assets/tabler/css/tabler-themes.min.css",
+  "node_modules/leaflet/dist/leaflet.css",
+  "node_modules/maplibre-gl/dist/maplibre-gl.css",
+  "src/styles.css"
+],
            "scripts": [
   "public/assets/tabler/js/tabler.min.js"
 ],

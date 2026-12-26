@@ -94,8 +94,6 @@ export const routes: Routes = [
         redirectTo: 'dashboard',
         pathMatch: 'full'
       },
-
-      // Admin Dashboard - KPIs & Charts
       {
         path: 'dashboard',
         loadComponent: () =>
@@ -163,7 +161,13 @@ export const routes: Routes = [
           import('./Pages/Trips/trips-management/trips-management')
             .then(m => m.TripsManagement)
       },
-      // Live Monitoring
+      // Live Monitoring - Admin
+      {
+        path: 'live-monitoring',
+        loadComponent: () =>
+          import('./Pages/Monitoring/live-monitoring/live-monitoring')
+            .then(m => m.LiveMonitoring)
+      },
       {
         path: 'live-monitoring',
         loadComponent: () =>
@@ -253,7 +257,14 @@ export const routes: Routes = [
             .then(m => m.EventReviewPlaceholder)
       },
 
-      // Trips Management
+      //Live Monitoring (Safety Manager)
+      {
+  path: 'live-monitoring',
+  loadComponent: () =>
+    import('./Pages/Monitoring/live-monitoring/live-monitoring')
+      .then(m => m.LiveMonitoring)
+},
+      // FR-13 Trips Management (Safety Manager)
       {
         path: 'trips',
         loadComponent: () =>
@@ -283,12 +294,6 @@ export const routes: Routes = [
           import('./Pages/Drivers/driver-details/driver-details')
             .then(m => m.DriverDetails)
       },
-      {
-  path: 'live-monitoring',
-  loadComponent: () =>
-    import('./Pages/Monitoring/live-monitoring/live-monitoring')
-      .then(m => m.LiveMonitoring)
-}     
     ]
   },
 
