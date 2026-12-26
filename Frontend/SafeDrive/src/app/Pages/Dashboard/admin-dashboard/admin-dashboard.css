@@ -85,22 +85,22 @@
 
 .sd-kpi-blue {
   color: #52aefb;
-  background: rgb(69 166 245 / 14%);
+  background: rgba(36, 127, 201, 0.405);
 }
 
 .sd-kpi-cyan {
   color: #20bfa9;
-  background: rgb(32 191 169 / 14%);
+  background: rgba(36, 50, 176, 0.41);
 }
 
 .sd-kpi-orange {
   color: #f59e0b;
-  background: rgb(245 158 11 / 14%);
+  background: rgba(18, 8, 108, 0.47);
 }
 
 .sd-kpi-purple {
   color: #a18aff;
-  background: rgb(161 138 255 / 14%);
+  background: rgba(6, 3, 54, 0.271);
 }
 
 .sd-kpi-value {
