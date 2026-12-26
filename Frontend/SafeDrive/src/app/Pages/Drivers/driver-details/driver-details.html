@@ -1,0 +1,102 @@
+<a class="sd-back" [routerLink]="backUrl">← Back to drivers</a>
+
+@if (loading()) {
+  <div class="card sd-card sd-state">Loading driver…</div>
+} @else if (errorMessage()) {
+  <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+} @else if (score(); as driver) {
+  <header class="sd-page-heading">
+    <h1>{{ driver.driverName }}</h1>
+    <a class="btn btn-outline-primary"
+       [routerLink]="tripsUrl"
+       [queryParams]="{ driverId: driver.driverId }">
+      View this driver's trips
+    </a>
+  </header>
+
+  <!-- Score and risk level come from the API; nothing is calculated here. -->
+  <div class="sd-info-grid">
+    <div class="card sd-card sd-info">
+      <span class="sd-label">Current score</span>
+      @if (driver.score === null) {
+        <span class="sd-value">-</span>
+      } @else {
+        <span class="sd-value">
+          <span class="badge" [class]="riskClasses[driver.riskLevel]">
+            {{ driver.score | number: '1.0-0' }}/100
+          </span>
+        </span>
+      }
+    </div>
+
+    <div class="card sd-card sd-info">
+      <span class="sd-label">Risk level</span>
+      <span class="sd-value">
+        <span class="badge" [class]="riskClasses[driver.riskLevel]">
+          {{ riskLabels[driver.riskLevel] }}
+        </span>
+      </span>
+    </div>
+
+    <div class="card sd-card sd-info">
+      <span class="sd-label">Trips (last 30 days)</span>
+      <span class="sd-value">{{ driver.tripsCount }}</span>
+    </div>
+
+    <div class="card sd-card sd-info">
+      <span class="sd-label">Distance (last 30 days)</span>
+      <span class="sd-value">{{ driver.totalDistanceKm | number: '1.0-1' }} km</span>
+    </div>
+  </div>
+
+  <!-- Score history (last 30 days, oldest first as returned by the API) -->
+  <div class="card sd-card sd-history">
+    <div class="card-header">
+      <h2 class="card-title">Score history (last 30 days)</h2>
+    </div>
+
+    @if (historyLoading()) {
+      <div class="sd-state">Loading history…</div>
+    } @else if (historyError()) {
+      <div class="alert alert-danger m-3" role="alert">{{ historyError() }}</div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-vcenter card-table sd-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Score</th>
+              <th>Risk level</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of history(); track entry.date) {
+              <tr>
+                <td>{{ entry.date | date: 'MMM d, y' }}</td>
+                <td>
+                  <div class="sd-bar-row">
+                    <span class="sd-bar-value">{{ entry.score | number: '1.0-0' }}</span>
+                    <!-- The bar width is just the returned score shown as a percentage. -->
+                    <div class="sd-bar">
+                      <div class="sd-bar-fill" [class]="riskClasses[entry.riskLevel]"
+                           [style.width.%]="entry.score"></div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge" [class]="riskClasses[entry.riskLevel]">
+                    {{ riskLabels[entry.riskLevel] }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="3" class="sd-empty">No score history in the last 30 days.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+}

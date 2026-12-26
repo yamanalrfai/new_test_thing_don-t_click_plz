@@ -1,0 +1,128 @@
+<header class="sd-page-heading">
+  <h1>Drivers Monitoring</h1>
+  <p>Every driver with the score and risk level calculated by the system.</p>
+</header>
+
+<!-- Search and risk filter (sent to the server) -->
+<form class="card sd-card sd-filters" [formGroup]="form" (ngSubmit)="onSearch()">
+  <div class="sd-filter-grid">
+    <div>
+      <label class="form-label" for="driverSearch">Search by name</label>
+      <input id="driverSearch" type="search" class="form-control"
+             placeholder="Driver name" formControlName="searchTerm">
+    </div>
+
+    <div>
+      <label class="form-label" for="riskFilter">Risk level</label>
+      <select id="riskFilter" class="form-select" formControlName="riskLevel">
+        <option [ngValue]="null">All risk levels</option>
+        @for (level of riskLevels; track level) {
+          <option [ngValue]="level">{{ riskLabels[level] }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="sd-filter-actions">
+      <button type="submit" class="btn btn-primary">Search</button>
+      <button type="button" class="btn btn-outline-secondary" (click)="onReset()">Reset</button>
+    </div>
+  </div>
+</form>
+
+@if (errorMessage()) {
+  <div class="alert alert-danger sd-page-alert" role="alert">{{ errorMessage() }}</div>
+}
+
+<div class="card sd-card sd-table-card">
+  <div class="table-responsive">
+    <table class="table table-vcenter card-table sd-table">
+      <thead>
+        <tr>
+          <th>
+            <button type="button" class="sd-sort" (click)="onSort('FullName')">
+              Driver {{ sortIcon('FullName') }}
+            </button>
+          </th>
+          <th>Email</th>
+          <th>
+            <button type="button" class="sd-sort" (click)="onSort('CurrentScore')">
+              Score {{ sortIcon('CurrentScore') }}
+            </button>
+          </th>
+          <th>Risk level</th>
+          <th><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (driver of drivers(); track driver.id) {
+          <tr>
+            <td>
+              <span class="sd-strong">{{ driver.fullName }}</span>
+              @if (!driver.isActive) {
+                <span class="badge sd-risk-none ms-2">Inactive</span>
+              }
+            </td>
+            <td class="sd-muted">{{ driver.email }}</td>
+
+            <!-- Colored by the risk level the API returned, never calculated here. -->
+            <td>
+              @if (driver.currentScore === null) {
+                -
+              } @else {
+                <span class="badge sd-strong" [class]="riskClasses[driver.riskLevel]">
+                  {{ driver.currentScore | number: '1.0-0' }}/100
+                </span>
+              }
+            </td>
+
+            <td>
+              <span class="badge" [class]="riskClasses[driver.riskLevel]">
+                {{ riskLabels[driver.riskLevel] }}
+              </span>
+            </td>
+
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" [routerLink]="[baseUrl, driver.id]">View</a>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="sd-empty">
+              {{ loading() ? 'Loading drivers…' : 'No drivers match the current filters.' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card-footer sd-table-footer">
+    <div class="sd-muted">
+      {{ totalCount() }} drivers · page {{ totalPages() === 0 ? 0 : filter().pageNumber }} of {{ totalPages() }}
+    </div>
+
+    <div class="sd-footer-controls">
+      <select class="form-select form-select-sm sd-page-size"
+              aria-label="Drivers per page"
+              (change)="onPageSize($any($event.target).value)">
+        @for (size of pageSizeOptions; track size) {
+          <option [value]="size" [selected]="size === filter().pageSize">{{ size }} / page</option>
+        }
+      </select>
+
+      <div class="btn-group">
+        <button type="button" class="btn btn-sm btn-outline-secondary"
+                [disabled]="filter().pageNumber <= 1"
+                (click)="goToPage(filter().pageNumber - 1)">
+          Previous
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary"
+                [disabled]="filter().pageNumber >= totalPages()"
+                (click)="goToPage(filter().pageNumber + 1)">
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

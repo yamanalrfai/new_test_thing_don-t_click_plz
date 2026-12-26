@@ -34,12 +34,6 @@ interface ChartConstructor {
   ): ChartInstance;
 }
 
-declare global {
-  interface Window {
-    ApexCharts?: ChartConstructor;
-  }
-}
-
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
@@ -128,7 +122,9 @@ export class AdminDashboard implements OnDestroy {
           this.eventsByType.set(result.events);
 
           this.loading.set(false);
-          this.renderCharts();
+
+          // Render charts asynchronously using lazy loading.
+          void this.renderCharts();
         },
         error: () => {
           this.loading.set(false);
@@ -139,26 +135,65 @@ export class AdminDashboard implements OnDestroy {
       });
   }
 
-  private renderCharts(): void {
+  private async renderCharts(): Promise<void> {
     this.destroyCharts();
-
-    const ApexCharts = window.ApexCharts;
-
-    if (!ApexCharts) {
-      this.errorMessage.set(
-        'Chart library could not be loaded.'
-      );
-      return;
-    }
 
     const history = this.fleetHistory();
     const events = this.eventsByType();
 
+    // Do not load ApexCharts when there is no chart data.
+    if (history.length === 0 && !this.hasEvents()) {
+      return;
+    }
+
+    let ApexCharts: ChartConstructor;
+
+    try {
+      // Lazy-load ApexCharts only when needed.
+      const module = await import('apexcharts');
+
+      // ApexCharts provides a default export at runtime.
+      // Use our constructor interface to avoid the
+      // TypeScript namespace/default typing conflict.
+      ApexCharts = (
+        module as unknown as {
+          default: ChartConstructor
+        }
+      ).default;
+
+    } catch (error) {
+      console.error('Failed to load ApexCharts:', error);
+
+      if (!this.destroyRef.destroyed) {
+        this.errorMessage.set(
+          'Chart library could not be loaded.'
+        );
+      }
+
+      return;
+    }
+
+    // Allow Angular to update the chart containers
+    // after loading changes to false.
+    await new Promise<void>(resolve => {
+      requestAnimationFrame(() => resolve());
+    });
+
+    // Prevent rendering after component destruction.
+    if (this.destroyRef.destroyed) {
+      return;
+    }
+
     const fleetElement = this.fleetChartHost()?.nativeElement;
     const eventsElement = this.eventsChartHost()?.nativeElement;
 
+    // =========================================
+    // FLEET SCORE HISTORY CHART
+    // =========================================
+
     if (fleetElement && history.length > 0) {
-      this.fleetChart = new ApexCharts(fleetElement, {
+
+      const chart = new ApexCharts(fleetElement, {
         chart: {
           type: 'area',
           height: 245,
@@ -196,11 +231,18 @@ export class AdminDashboard implements OnDestroy {
         tooltip: { theme: 'dark' }
       });
 
-      void this.fleetChart.render();
+      this.fleetChart = chart;
+
+      void chart.render();
     }
 
+    // =========================================
+    // EVENTS BY TYPE CHART
+    // =========================================
+
     if (eventsElement && this.hasEvents()) {
-      this.eventsChart = new ApexCharts(eventsElement, {
+
+      const chart = new ApexCharts(eventsElement, {
         chart: {
           type: 'bar',
           height: 245,
@@ -238,7 +280,9 @@ export class AdminDashboard implements OnDestroy {
         tooltip: { theme: 'dark' }
       });
 
-      void this.eventsChart.render();
+      this.eventsChart = chart;
+
+      void chart.render();
     }
   }
 

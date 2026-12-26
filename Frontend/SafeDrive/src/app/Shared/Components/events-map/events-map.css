@@ -1,0 +1,63 @@
+.sd-map-wrapper {
+  position: relative;
+}
+
+/* Leaflet needs a fixed height. Shorter on phones. */
+.sd-map {
+  height: 300px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0d1b2e;
+}
+
+@media (min-width: 768px) {
+  .sd-map {
+    height: 420px;
+  }
+}
+
+/* Message on top of the map (no events, or the map failed to load). */
+.sd-map-overlay {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500; /* above the Leaflet tiles */
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(18, 36, 61, 0.92);
+  color: #deebf9;
+  font-size: 13px;
+  text-align: center;
+}
+
+.sd-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 10px;
+  color: #97aec7;
+  font-size: 13px;
+}
+
+.sd-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 50%;
+  border: 1px solid #ffffff;
+  vertical-align: middle;
+}
+
+.sd-dot-low {
+  background: #4dabf7;
+}
+
+.sd-dot-medium {
+  background: #f59f00;
+}
+
+.sd-dot-high {
+  background: #e03131;
+}

@@ -1,0 +1,124 @@
+<a class="sd-back" [routerLink]="backUrl">← Back to trips</a>
+
+@if (loading()) {
+  <div class="card sd-card sd-state">Loading trip…</div>
+} @else if (errorMessage()) {
+  <!-- 403 shows the backend message, e.g. "You can only view your own trips." -->
+  <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+} @else if (trip(); as trip) {
+  <header class="sd-page-heading">
+    <h1>Trip #{{ trip.id }}</h1>
+    <span class="badge"
+          [class.sd-tone-info]="trip.status === InProgress"
+          [class.sd-tone-good]="trip.status !== InProgress">
+      {{ statusLabels[trip.status] }}
+    </span>
+  </header>
+
+  <!-- Trip information -->
+  <div class="sd-info-grid">
+    @if (!auth.isDriver()) {
+      <div class="card sd-card sd-info">
+        <span class="sd-label">Driver</span>
+        <span class="sd-value">{{ trip.driverName }}</span>
+      </div>
+    }
+
+    <div class="card sd-card sd-info">
+      <span class="sd-label">Vehicle</span>
+      <span class="sd-value">{{ trip.vehicleModel }}</span>
+      <span class="sd-muted">{{ trip.vehiclePlate }}</span>
+    </div>
+
+    <div class="card sd-card sd-info">
+      <span class="sd-label">Started</span>
+      <span class="sd-value">{{ trip.startedAt | date: 'MMM d, y · HH:mm' }}</span>
+    </div>
+
+    <div class="card sd-card sd-info">
+      <span class="sd-label">Ended</span>
+      <span class="sd-value">
+        {{ trip.endedAt ? (trip.endedAt | date: 'MMM d, y · HH:mm') : '-' }}
+      </span>
+    </div>
+
+    <div class="card sd-card sd-info">
+      <span class="sd-label">Duration</span>
+      <span class="sd-value">{{ duration(trip) }}</span>
+    </div>
+
+    <div class="card sd-card sd-info">
+      <span class="sd-label">Distance</span>
+      <span class="sd-value">
+        {{ trip.status === InProgress ? '-' : (trip.distanceKm | number: '1.0-1') + ' km' }}
+      </span>
+    </div>
+
+    <!-- The score comes from the backend. An unfinished trip has no final score. -->
+    <div class="card sd-card sd-info">
+      <span class="sd-label">Score</span>
+      @if (trip.status === InProgress) {
+        <span class="sd-value">-</span>
+      } @else {
+        <span class="sd-value">
+          <span class="badge sd-score" [class]="scoreClass(trip.score)">
+            {{ trip.score | number: '1.0-0' }}/100
+          </span>
+        </span>
+      }
+    </div>
+
+    <div class="card sd-card sd-info">
+      <span class="sd-label">Events</span>
+      <span class="sd-value">{{ trip.events.length }}</span>
+    </div>
+  </div>
+
+  <!-- Events map (Leaflet, loaded in the browser only) -->
+  <div class="card sd-card sd-section">
+    <div class="card-body">
+      <h2 class="card-title sd-title">Events map</h2>
+      <app-events-map [events]="mapPoints()"></app-events-map>
+    </div>
+  </div>
+
+  <!-- Events list -->
+  <div class="card sd-card sd-events">
+    <div class="card-header">
+      <h2 class="card-title">Driving events</h2>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-vcenter card-table sd-events-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Type</th>
+            <th>Severity</th>
+            <th>Speed</th>
+            <th>Review status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (event of trip.events; track event.id) {
+            <tr>
+              <td>{{ event.occurredAt | date: 'HH:mm:ss' }}</td>
+              <td>{{ typeLabels[event.type] }}</td>
+              <td>
+                <span class="badge" [class]="severityClass(event.severity)">
+                  {{ severityLabels[event.severity] }}
+                </span>
+              </td>
+              <td>{{ event.speedKmh | number: '1.0-0' }} km/h</td>
+              <td>{{ reviewLabels[event.reviewStatus] }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="sd-empty">No driving events were recorded on this trip.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

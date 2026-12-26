@@ -12,6 +12,7 @@
 }
 
 <app-trips-table
+  [detailsBaseUrl]="tripsRoutes.Driver"
   [trips]="trips()"
   [loading]="loading()"
   [showDriver]="false"

@@ -8,7 +8,8 @@ import {
   DEFAULT_TRIP_FILTER,
   TripFilterDto,
   TripFilterValues,
-  TripResponseDto
+  TripResponseDto,
+  TRIPS_ROUTE_BY_ROLE
 } from '../../../Models/trip.models';
 import { TripFilters } from '../../../Shared/Components/trip-filters/trip-filters';
 import { TripSortChange, TripsTable } from '../../../Shared/Components/trips-table/trips-table';
@@ -26,6 +27,8 @@ export class MyTrips implements OnInit, OnDestroy {
   private readonly toast = inject(ToastService);
 
   // The query sent to the server. Filtering, sorting and paging all happen there.
+  readonly tripsRoutes = TRIPS_ROUTE_BY_ROLE;
+
   readonly filter = signal<TripFilterDto>({ ...DEFAULT_TRIP_FILTER });
 
   readonly trips = signal<TripResponseDto[]>([]);

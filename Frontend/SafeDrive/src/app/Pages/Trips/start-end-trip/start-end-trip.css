@@ -1,0 +1,122 @@
+/* Mobile first: one column, full-width controls, large touch targets. */
+.sd-trip-page {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.sd-page-heading {
+  margin-bottom: 16px;
+}
+
+.sd-page-heading h1 {
+  color: #ffffff;
+  font-size: 22px;
+}
+
+.sd-page-heading p {
+  color: #97aec7;
+  margin-bottom: 0;
+}
+
+.sd-trip-card {
+  background: #12243d;
+  border: 1px solid #294665;
+  border-radius: 12px;
+  color: #deebf9;
+}
+
+.sd-card-title {
+  margin: 10px 0 14px;
+  color: #ffffff;
+  font-size: 18px;
+}
+
+.sd-center {
+  text-align: center;
+  padding: 32px 16px;
+}
+
+.sd-muted {
+  color: #8aa3bf;
+}
+
+/* 16px font stops iOS from zooming into the field. */
+.sd-input {
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.sd-btn {
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.sd-submit {
+  margin-top: 18px;
+}
+
+.sd-field-error {
+  display: block;
+  margin-top: 6px;
+  color: #ff8a8a;
+}
+
+.sd-details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin-bottom: 18px;
+}
+
+.sd-details dt {
+  color: #8aa3bf;
+  font-weight: 400;
+}
+
+.sd-details dd {
+  margin: 0;
+  color: #ffffff;
+  word-break: break-word;
+}
+
+.sd-score-box {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.sd-score-value {
+  color: #ffffff;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sd-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sd-badge-live {
+  background: rgba(50, 150, 229, 0.18);
+  color: #6cb8f5;
+}
+
+.sd-badge-done {
+  background: rgba(47, 179, 68, 0.18);
+  color: #6fd68a;
+}
+
+/* Wider screens: buttons side by side on the result card. */
+@media (min-width: 576px) {
+  .sd-page-heading h1 {
+    font-size: 24px;
+  }
+
+  .sd-actions {
+    flex-direction: row;
+  }
+}
