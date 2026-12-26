@@ -77,6 +77,7 @@ export class Sidebar {
     Driver: [
       { label: 'Driver Dashboard', route: '/driver/dashboard', icon: 'dashboard' },
       { label: 'My Trips', route: '/driver/trips', icon: 'trip' },
+      { label: 'Start / End Trip', route: '/driver/start-trip', icon: 'car' },
       { label: 'Driving Events', route: '/driver/events', icon: 'events' },
       { label: 'Disputes', route: '/driver/disputes', icon: 'dispute' },
       { label: 'Score & Performance', route: '/driver/score', icon: 'reports' },

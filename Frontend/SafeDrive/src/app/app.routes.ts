@@ -276,6 +276,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Trips/my-trips/my-trips')
             .then(m => m.MyTrips)
+      },
+      // FR-10 / FR-12 Start and End Trip (Driver)
+      {
+        path: 'start-trip',
+        loadComponent: () =>
+          import('./Pages/Trips/start-end-trip/start-end-trip')
+            .then(m => m.StartEndTrip)
       }
 
     ]
