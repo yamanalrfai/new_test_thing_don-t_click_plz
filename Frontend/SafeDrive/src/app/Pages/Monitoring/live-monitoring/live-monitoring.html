@@ -112,14 +112,19 @@
   }
 
   <!-- Live GPS Map -->
-  <div class="sd-live-main-content">
+<div class="sd-live-main-content">
 
-    <app-live-map
-      [events]="liveMonitoring.events()">
-    </app-live-map>
+  <!-- Live GPS Map -->
+  <app-live-map
+    [events]="liveMonitoring.events()">
+  </app-live-map>
 
-    <!-- Real-Time Event Feed will be added in Commit 3 -->
+  <!-- Real-Time Event Feed -->
+  <app-live-events-feed
+    [events]="liveMonitoring.events()"
+    (locateEvent)="showOnMap($event)">
+  </app-live-events-feed>
 
-  </div>
+</div>
 
 </section>

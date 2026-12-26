@@ -100,6 +100,40 @@ export class LiveMap {
     this.selectedType.set(value);
   }
 
+  focusOnEvent(event: DrivingEventResponseDto): void {
+
+  if (
+    !this.map ||
+    !this.hasValidCoordinates(event)
+  ) {
+    return;
+  }
+
+  // Prevent automatic focusing on another older event
+  // when the filters are reset.
+  const latestGpsEvent = this.events().find(item =>
+    this.hasValidCoordinates(item)
+  );
+
+  if (latestGpsEvent) {
+    this.lastFocusedEventId = latestGpsEvent.id;
+  }
+
+  // Make sure the selected marker is not hidden by filters.
+  this.selectedSeverity.set('all');
+  this.selectedType.set('all');
+
+  // Center the map on the selected incident.
+  this.map.flyTo(
+    [event.latitude, event.longitude],
+    Math.max(this.map.getZoom(), 14),
+    {
+      animate: true,
+      duration: 0.8
+    }
+  );
+}
+
   private async initializeMap(): Promise<void> {
 
     try {
