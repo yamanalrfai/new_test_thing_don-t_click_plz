@@ -1,0 +1,9 @@
+.notification-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.unread-item {
+  background-color: rgba(32, 107, 196, 0.12);
+  border-left: 3px solid var(--tblr-primary, #206bc4);
+}
