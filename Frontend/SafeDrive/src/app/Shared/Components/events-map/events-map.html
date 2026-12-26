@@ -1,0 +1,16 @@
+<div class="sd-map-wrapper">
+  <!-- Leaflet draws the map inside this div. -->
+  <div #mapContainer class="sd-map"></div>
+
+  @if (mapError()) {
+    <div class="sd-map-overlay">{{ mapError() }}</div>
+  } @else if (events.length === 0) {
+    <div class="sd-map-overlay">No events recorded on this trip.</div>
+  }
+</div>
+
+<div class="sd-legend">
+  <span><i class="sd-dot sd-dot-low"></i> Low</span>
+  <span><i class="sd-dot sd-dot-medium"></i> Medium</span>
+  <span><i class="sd-dot sd-dot-high"></i> High</span>
+</div>
