@@ -1,0 +1,49 @@
+<div class="container-xl py-4">
+  <h2 class="page-title mb-3">Leaderboard</h2>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (isDriver) {
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="subheader">Your ranking</div>
+        @if (mine(); as m) {
+          <div class="h1 mb-0">
+            #{{ m.rank }}
+            @if (m.totalDrivers) { <small class="text-secondary">of {{ m.totalDrivers }}</small> }
+          </div>
+          @if (m.score !== undefined) {
+            <div class="text-secondary">30-day score: {{ m.score }}</div>
+          }
+        } @else {
+          <div class="text-secondary">You have no ranking yet (no trips in the last 30 days).</div>
+        }
+      </div>
+    </div>
+  }
+
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Top 10 drivers (30-day score)</h3></div>
+    <div class="table-responsive">
+      <table class="table table-vcenter card-table">
+        <thead>
+          <tr><th class="w-1">Rank</th><th>Driver</th><th>Score</th><th>Risk</th></tr>
+        </thead>
+        <tbody>
+          @for (e of top10(); track e.driverId) {
+            <tr [class.table-active]="isDriver && mine()?.rank === e.rank">
+              <td><span class="badge {{ rankClass(e.rank) }}">{{ e.rank }}</span></td>
+              <td>{{ e.driverName }}</td>
+              <td class="fw-bold {{ scoreClass(e.score) }}">{{ e.score }}</td>
+              <td>{{ riskLabel(e.riskLevel) }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="text-center text-secondary">No ranking data yet.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

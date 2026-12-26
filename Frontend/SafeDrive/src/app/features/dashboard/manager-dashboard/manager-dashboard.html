@@ -1,0 +1,58 @@
+<div class="container-xl py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="page-title">Dashboard</h2>
+    <a routerLink="/live-monitoring" class="btn btn-primary">Live Monitoring</a>
+  </div>
+
+  @if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+  }
+
+  @if (kpis(); as k) {
+    <div class="row row-cards mb-3">
+      <div class="col-sm-6 col-lg-3">
+        <div class="card"><div class="card-body">
+          <div class="subheader">Active drivers</div>
+          <div class="h1 mb-0">{{ k.activeDrivers }}</div>
+        </div></div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card"><div class="card-body">
+          <div class="subheader">Fleet average score</div>
+          <div class="h1 mb-0">{{ k.fleetAverageScore }}</div>
+        </div></div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card"><div class="card-body">
+          <div class="subheader">High-risk drivers</div>
+          <div class="h1 mb-0 text-red">{{ k.highRiskDrivers }}</div>
+        </div></div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="card"><div class="card-body">
+          <div class="subheader">Events this week</div>
+          <div class="h1 mb-0">{{ k.eventsThisWeek }}</div>
+        </div></div>
+      </div>
+    </div>
+  }
+
+  <div class="row row-cards">
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Fleet score (last 8 weeks)</h3></div>
+        <div class="card-body">
+          <canvas baseChart [data]="lineData" [options]="lineOptions" type="line"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Events by type (last 30 days)</h3></div>
+        <div class="card-body">
+          <canvas baseChart [data]="barData" [options]="barOptions" type="bar"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
