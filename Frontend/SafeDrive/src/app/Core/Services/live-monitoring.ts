@@ -1,7 +1,8 @@
+
 import { isPlatformBrowser } from '@angular/common';
 import {
   inject,
-  Injectable,
+  Service,
   PLATFORM_ID,
   signal
 } from '@angular/core';
@@ -14,7 +15,12 @@ import {
 } from '@microsoft/signalr';
 
 import { environment } from '../../../environments/environment';
-import { DrivingEventResponseDto } from '../../Models/driving-event.models';
+
+import {
+  DrivingEventResponseDto,
+  TripLocationUpdate
+} from '../../Models/driving-event.models';
+
 import { AuthService } from './auth';
 
 export type LiveConnectionStatus =
@@ -24,30 +30,37 @@ export type LiveConnectionStatus =
   | 'reconnecting'
   | 'error';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class LiveMonitoringService {
+
   private readonly auth = inject(AuthService);
   private readonly platformId = inject(PLATFORM_ID);
 
   private connection: HubConnection | null = null;
   private startPromise: Promise<void> | null = null;
 
+  // Connection state
   private readonly statusState =
     signal<LiveConnectionStatus>('disconnected');
 
   private readonly errorState =
     signal<string | null>(null);
 
+  // Driving Events
   private readonly eventsState =
     signal<DrivingEventResponseDto[]>([]);
+
+  // GPS locations grouped by Trip ID
+  private readonly tripTracksState =
+    signal<Record<number, TripLocationUpdate[]>>({});
 
   readonly status = this.statusState.asReadonly();
   readonly error = this.errorState.asReadonly();
   readonly events = this.eventsState.asReadonly();
+  readonly tripTracks = this.tripTracksState.asReadonly();
 
   async connect(): Promise<void> {
+
     if (!isPlatformBrowser(this.platformId)) {
       return;
     }
@@ -91,6 +104,7 @@ export class LiveMonitoringService {
         this.statusState.set('connected');
       })
       .catch(error => {
+
         console.error('SignalR connection failed:', error);
 
         this.statusState.set('error');
@@ -106,6 +120,7 @@ export class LiveMonitoringService {
   }
 
   private createConnection(): HubConnection {
+
     const apiOrigin = environment.apiUrl.replace(
       /\/api\/?$/i,
       ''
@@ -126,15 +141,50 @@ export class LiveMonitoringService {
       .configureLogging(LogLevel.Warning)
       .build();
 
+    // ================================
+    // Live Driving Events
+    // ================================
+
     connection.on(
       'DrivingEventReceived',
       (event: DrivingEventResponseDto) => {
+
         this.eventsState.update(events => [
           event,
           ...events.filter(item => item.id !== event.id)
         ].slice(0, 100));
+
       }
     );
+
+    // ================================
+    // Live GPS Tracking
+    // ================================
+
+    connection.on(
+      'TripLocationReceived',
+      (location: TripLocationUpdate) => {
+
+        this.tripTracksState.update(tracks => {
+
+          const current = tracks[location.tripId] ?? [];
+
+          return {
+            ...tracks,
+            [location.tripId]: [
+              ...current,
+              location
+            ].slice(-1000)
+          };
+
+        });
+
+      }
+    );
+
+    // ================================
+    // Reconnection handlers
+    // ================================
 
     connection.onreconnecting(() => {
       this.statusState.set('reconnecting');
@@ -146,6 +196,7 @@ export class LiveMonitoringService {
     });
 
     connection.onclose(error => {
+
       this.statusState.set('disconnected');
 
       if (error) {
@@ -153,12 +204,14 @@ export class LiveMonitoringService {
           'The connection was lost. Please reconnect.'
         );
       }
+
     });
 
     return connection;
   }
 
   async disconnect(): Promise<void> {
+
     if (this.startPromise) {
       await this.startPromise;
     }
@@ -172,5 +225,9 @@ export class LiveMonitoringService {
 
   clearEvents(): void {
     this.eventsState.set([]);
+  }
+
+  clearTracks(): void {
+    this.tripTracksState.set({});
   }
 }

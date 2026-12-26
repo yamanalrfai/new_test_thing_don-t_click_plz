@@ -11,14 +11,15 @@ import {
   ViewEncapsulation,
   viewChild
 } from '@angular/core';
-
 import type {
   LayerGroup,
-  Map as LeafletMapInstance
+  Map as LeafletMapInstance,
+  Marker,
+  Polyline
 } from 'leaflet';
-
 import {
-  DrivingEventResponseDto
+  DrivingEventResponseDto,
+  TripLocationUpdate
 } from '../../../Models/driving-event.models';
 
 @Component({
@@ -33,6 +34,14 @@ export class LiveMap {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly events = input<readonly DrivingEventResponseDto[]>([]);
+  readonly tripTracks =
+  input<Readonly<Record<number, TripLocationUpdate[]>>>({});
+
+readonly trackedTripCount = computed(() =>
+  Object.values(this.tripTracks())
+    .filter(locations => locations.length > 0)
+    .length
+);
 
   readonly mapError = signal<string | null>(null);
   readonly mapReady = signal(false);
@@ -66,7 +75,9 @@ export class LiveMap {
   private leaflet: typeof import('leaflet') | null = null;
   private map: LeafletMapInstance | null = null;
   private markersLayer: LayerGroup | null = null;
-
+private readonly tripPaths = new Map<number, Polyline>();
+private readonly carMarkers = new Map<number, Marker>();
+private readonly focusedTrips = new Set<number>();
   private lastFocusedEventId: number | null = null;
 
   constructor() {
@@ -81,6 +92,10 @@ export class LiveMap {
       const events = this.filteredEvents();
       this.renderMarkers(events);
     });
+    effect(() => {
+  const tracks = this.tripTracks();
+  this.renderTripTracks(tracks);
+});
 
     // Release map resources when leaving the page.
     this.destroyRef.onDestroy(() => {
@@ -89,6 +104,9 @@ export class LiveMap {
       this.map = null;
       this.markersLayer = null;
       this.leaflet = null;
+      this.tripPaths.clear();
+this.carMarkers.clear();
+this.focusedTrips.clear();
     });
   }
 
@@ -160,12 +178,12 @@ export class LiveMap {
       // IMPORTANT:
       // MapLibre GL 6 requires a separately hosted worker.
       // Both worker and shared files are copied by angular.json.
-      const workerUrl = new URL(
-        'assets/maplibre/maplibre-gl-worker.mjs',
-        document.baseURI
-      ).toString();
+     const workerUrl = new URL(
+  '/assets/maplibre/maplibre-gl-worker.mjs',
+  window.location.origin
+).toString();
 
-      maplibre.setWorkerUrl(workerUrl);
+maplibre.setWorkerUrl(workerUrl);
 
       // Leaflet handles map interactions and markers.
       this.leaflet = L;
@@ -193,18 +211,21 @@ export class LiveMap {
       const vectorMap = vectorLayer.getMaplibreMap();
 
       // Report actual map rendering problems.
-      vectorMap.on('error', error => {
-        console.error('MapLibre rendering error:', error);
+    vectorMap.on('error', event => {
+  console.error(
+    'MapLibre actual error:',
+    event.error ?? event
+  );
 
-        if (
-          !this.destroyRef.destroyed &&
-          !this.mapReady()
-        ) {
-          this.mapError.set(
-            'The map could not load. Check the browser console and map requests.'
-          );
-        }
-      });
+  if (
+    !this.destroyRef.destroyed &&
+    !this.mapReady()
+  ) {
+    this.mapError.set(
+      'The map could not load. Check the browser console and map requests.'
+    );
+  }
+});
 
      vectorMap.on('load', () => {
   if (this.destroyRef.destroyed) {
@@ -270,6 +291,7 @@ export class LiveMap {
 
       // Render events that arrived before initialization.
       this.renderMarkers(this.filteredEvents());
+      this.renderTripTracks(this.tripTracks());
 
       requestAnimationFrame(() => {
         if (!this.destroyRef.destroyed) {
@@ -400,6 +422,115 @@ export class LiveMap {
       );
     }
   }
+
+private renderTripTracks(
+  tracks: Readonly<Record<number, TripLocationUpdate[]>>
+): void {
+  const L = this.leaflet;
+  const map = this.map;
+
+  if (!L || !map) return;
+
+  const visibleTripIds = new Set<number>();
+
+  for (const [key, locations] of Object.entries(tracks)) {
+    const tripId = Number(key);
+
+    if (!Number.isInteger(tripId)) continue;
+
+    const validLocations = locations.filter(location =>
+      Number.isFinite(location.latitude) &&
+      Number.isFinite(location.longitude) &&
+      location.latitude >= -90 &&
+      location.latitude <= 90 &&
+      location.longitude >= -180 &&
+      location.longitude <= 180 &&
+      !(location.latitude === 0 && location.longitude === 0)
+    );
+
+    if (validLocations.length === 0) continue;
+
+    visibleTripIds.add(tripId);
+
+    const points: [number, number][] =
+      validLocations.map(location => [
+        location.latitude,
+        location.longitude
+      ]);
+
+    // Draw or update the route without recreating
+    // the line on every GPS update.
+    const existingPath = this.tripPaths.get(tripId);
+
+    if (existingPath) {
+      existingPath.setLatLngs(points);
+    } else {
+      const path = L.polyline(points, {
+        color: '#75c6bd',
+        weight: 4,
+        opacity: 0.9,
+        lineCap: 'round',
+        lineJoin: 'round'
+      }).addTo(map);
+
+      this.tripPaths.set(tripId, path);
+    }
+
+    // Latest GPS position represents the car.
+    const latestPosition = points[points.length - 1];
+    const existingCar = this.carMarkers.get(tripId);
+
+    if (existingCar) {
+      existingCar.setLatLng(latestPosition);
+    } else {
+      const carIcon = L.divIcon({
+        html: '<span class="sd-moving-car-icon">🚗</span>',
+        className: 'sd-moving-car-marker',
+        iconSize: [38, 38],
+        iconAnchor: [19, 19]
+      });
+
+      const marker = L.marker(latestPosition, {
+        icon: carIcon,
+        zIndexOffset: 1000
+      }).addTo(map);
+
+      marker.bindTooltip(`Trip #${tripId}`, {
+        direction: 'top'
+      });
+
+      this.carMarkers.set(tripId, marker);
+    }
+
+    // Focus once when a new trip appears.
+    // Later updates move the marker without
+    // constantly interrupting map navigation.
+    if (!this.focusedTrips.has(tripId)) {
+      this.focusedTrips.add(tripId);
+
+      map.flyTo(latestPosition, 14, {
+        animate: true,
+        duration: 0.8
+      });
+    }
+  }
+
+  // Remove paths and cars for tracks that were cleared.
+  for (const [tripId, path] of this.tripPaths) {
+    if (!visibleTripIds.has(tripId)) {
+      map.removeLayer(path);
+      this.tripPaths.delete(tripId);
+      this.focusedTrips.delete(tripId);
+    }
+  }
+
+  for (const [tripId, marker] of this.carMarkers) {
+    if (!visibleTripIds.has(tripId)) {
+      map.removeLayer(marker);
+      this.carMarkers.delete(tripId);
+    }
+  }
+}
 
   private hasValidCoordinates(
     event: DrivingEventResponseDto

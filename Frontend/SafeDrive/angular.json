@@ -21,10 +21,15 @@
             "tsConfig": "tsconfig.app.json",
             "allowedCommonJsDependencies": ["leaflet"],
             "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              }
+               {
+    "glob": "**/*",
+    "input": "public"
+  },
+  {
+    "glob": "maplibre-gl*.mjs",
+    "input": "node_modules/maplibre-gl/dist",
+    "output": "/assets/maplibre/"
+  }
             ],
 
             "styles": [

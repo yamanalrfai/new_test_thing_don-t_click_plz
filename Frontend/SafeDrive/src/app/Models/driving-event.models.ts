@@ -23,6 +23,13 @@ export interface DrivingEventFilterDto {
   pageNumber: number;
   pageSize: number;
 }
+export interface TripLocationUpdate {
+  tripId: number;
+  driverId: number;
+  latitude: number;
+  longitude: number;
+  occurredAt: string;
+}
 
 export const EVENT_TYPES = [
   { value: 0, label: 'Speeding' },
