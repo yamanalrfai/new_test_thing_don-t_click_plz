@@ -1,3 +1,4 @@
+
 export interface DrivingEventResponseDto {
   id: number;
   tripId: number;
@@ -12,6 +13,7 @@ export interface DrivingEventResponseDto {
   occurredAt: string;
   reviewStatus: number;
 }
+
 export interface DrivingEventFilterDto {
   tripId?: number;
   driverId?: number;

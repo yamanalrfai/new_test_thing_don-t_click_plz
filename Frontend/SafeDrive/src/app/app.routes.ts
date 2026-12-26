@@ -94,8 +94,6 @@ export const routes: Routes = [
         redirectTo: 'dashboard',
         pathMatch: 'full'
       },
-
-      // Admin Dashboard - KPIs & Charts
       {
         path: 'dashboard',
         loadComponent: () =>
@@ -171,7 +169,7 @@ export const routes: Routes = [
             .then(m => m.MissionControl)
       },
 
-      // Live Monitoring
+      // Live Monitoring - Admin
       {
         path: 'live-monitoring',
         loadComponent: () =>
@@ -261,7 +259,14 @@ export const routes: Routes = [
             .then(m => m.EventReviewPlaceholder)
       },
 
-      // Trips Management
+      //Live Monitoring (Safety Manager)
+      {
+  path: 'live-monitoring',
+  loadComponent: () =>
+    import('./Pages/Monitoring/live-monitoring/live-monitoring')
+      .then(m => m.LiveMonitoring)
+},
+      // FR-13 Trips Management (Safety Manager)
       {
         path: 'trips',
         loadComponent: () =>
