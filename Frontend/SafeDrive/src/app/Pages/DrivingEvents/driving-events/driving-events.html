@@ -1,0 +1,204 @@
+<section class="events-page">
+  <div class="page-heading">
+    <div>
+      <h1>Driving Events</h1>
+      <p>Review, filter and monitor fleet driving events.</p>
+    </div>
+    <button type="button" class="sd-btn" (click)="load()">
+      Refresh Events
+    </button>
+  </div>
+
+  <form [formGroup]="filters"
+        (ngSubmit)="applyFilters()"
+        class="sd-panel filters">
+
+    <div class="filter-grid">
+      <label>
+        Event Type
+        <select formControlName="type">
+          <option value="">All Types</option>
+          @for (type of types; track type.value) {
+            <option [value]="type.value">{{ type.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Severity
+        <select formControlName="severity">
+          <option value="">All Severities</option>
+          @for (item of severities; track item.value) {
+            <option [value]="item.value">{{ item.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Review Status
+        <select formControlName="reviewStatus">
+          <option value="">All Statuses</option>
+          @for (item of statuses; track item.value) {
+            <option [value]="item.value">{{ item.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Driver ID
+        <input type="number" min="1" formControlName="driverId"
+               placeholder="Any driver">
+      </label>
+
+      <label>
+        Trip ID
+        <input type="number" min="1" formControlName="tripId"
+               placeholder="Any trip">
+      </label>
+
+      <label>
+        From
+        <input type="date" formControlName="from">
+      </label>
+
+      <label>
+        To
+        <input type="date" formControlName="to">
+      </label>
+    </div>
+
+    <div class="filter-actions">
+      <button type="submit" class="sd-btn primary">
+        Apply Filters
+      </button>
+      <button type="button" class="sd-btn"
+              (click)="resetFilters()">
+        Reset
+      </button>
+    </div>
+  </form>
+
+  <div class="sd-panel table-panel">
+    <div class="table-heading">
+      <div>
+        <h2>Event Records</h2>
+        <span>{{ totalCount() }} total events</span>
+      </div>
+
+      <label class="page-size">
+        Rows
+        <select [value]="pageSize()"
+                (change)="changePageSize($any($event.target).value)">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+      </label>
+    </div>
+
+    @if (error()) {
+      <div class="message error">{{ error() }}</div>
+    }
+
+    @if (loading()) {
+      <div class="message">Loading driving events...</div>
+    } @else if (events().length === 0) {
+      <div class="message">No driving events found.</div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Event Type</th>
+              <th>Driver</th>
+              <th>Severity</th>
+              <th>Occurred At</th>
+              <th>Speed</th>
+              <th>Location</th>
+              <th>Review Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (event of events(); track event.id) {
+              <tr>
+                <td>{{ typeLabel(event.type) }}</td>
+
+                <td>
+                  <strong>{{ event.driverName }}</strong>
+                  <small>ID: {{ event.driverId }}</small>
+                </td>
+
+                <td>
+                  <span class="sd-tag"
+                    [class.high]="event.severity === 3"
+                    [class.medium]="event.severity === 2">
+                    {{ severityLabel(event.severity) }}
+                  </span>
+                </td>
+
+                <td>{{ event.occurredAt | date:'medium' }}</td>
+
+                <td>{{ event.speedKmh | number:'1.0-1' }} km/h</td>
+
+                <td>
+                  <a [href]="locationUrl(event)"
+                     target="_blank"
+                     rel="noopener noreferrer">
+                    View Location
+                  </a>
+                  <small>
+                    {{ event.latitude | number:'1.4-4' }},
+                    {{ event.longitude | number:'1.4-4' }}
+                  </small>
+                </td>
+
+                <td>
+                  <span class="sd-tag">
+                    {{ statusLabel(event.reviewStatus) }}
+                  </span>
+                </td>
+
+                <td>
+                  @if (event.reviewStatus === 0) {
+                    <button
+                      type="button"
+                      class="sd-btn small"
+                      [disabled]="reviewingId() !== null"
+                      (click)="markReviewed(event)">
+                      {{ reviewingId() === event.id
+                        ? 'Saving...' : 'Mark Reviewed' }}
+                    </button>
+                  } @else {
+                    <span class="muted">—</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <div class="pagination">
+      <span>
+        Page {{ page() }} of {{ totalPages() || 1 }}
+      </span>
+
+      <div>
+        <button class="sd-btn small"
+                [disabled]="loading() || page() <= 1"
+                (click)="changePage(page() - 1)">
+          Previous
+        </button>
+
+        <button class="sd-btn small"
+                [disabled]="loading() || page() >= totalPages()"
+                (click)="changePage(page() + 1)">
+          Next
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

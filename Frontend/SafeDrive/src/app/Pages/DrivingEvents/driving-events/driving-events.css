@@ -1,0 +1,128 @@
+:host {
+  display: block;
+  color: #dce7f2;
+}
+
+.events-page {
+  padding: 24px;
+  display: grid;
+  gap: 20px;
+}
+
+.page-heading,
+.table-heading,
+.filter-actions,
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+h1, h2 { margin: 0; color: #edf4fa; }
+h1 { font-size: 26px; }
+h2 { font-size: 18px; }
+
+.page-heading p,
+.table-heading span,
+.muted {
+  color: #95a9bd;
+}
+
+.sd-panel {
+  background: #17293c;
+  border: 1px solid #30445a;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 14px;
+}
+
+label {
+  color: #b7c9da;
+  font-size: 13px;
+  display: grid;
+  gap: 7px;
+}
+
+input, select {
+  width: 100%;
+  background: #102236;
+  border: 1px solid #3a5067;
+  border-radius: 7px;
+  color: #e4edf5;
+  padding: 10px;
+  min-height: 39px;
+}
+
+.filter-actions { justify-content: flex-end; margin-top: 18px; }
+
+.sd-btn {
+  border: 1px solid #47617b;
+  background: #213c55;
+  border-radius: 7px;
+  padding: 9px 14px;
+  color: #e4edf6;
+  cursor: pointer;
+}
+
+.sd-btn.primary { background: #315a77; }
+.sd-btn.small { font-size: 12px; padding: 7px 10px; }
+.sd-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+.table-wrap { overflow-x: auto; margin-top: 20px; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  text-align: left;
+  padding: 14px 11px;
+  border-bottom: 1px solid #30445a;
+  white-space: nowrap;
+}
+
+th { color: #a6bdd2; font-weight: 600; }
+td { color: #d9e5ef; }
+td small { display: block; color: #89a2ba; margin-top: 5px; }
+td a { color: #88c5db; }
+
+.sd-tag {
+  display: inline-block;
+  background: #31475e;
+  color: #d2e1ef;
+  padding: 5px 10px;
+  border-radius: 20px;
+}
+
+.sd-tag.medium { background: #304b68; }
+.sd-tag.high { background: #704757; color: #ffe1e7; }
+
+.message {
+  padding: 24px;
+  text-align: center;
+  color: #a8bdcf;
+}
+
+.message.error { color: #e7aeb9; }
+
+.pagination {
+  margin-top: 18px;
+  color: #a9bdd0;
+  font-size: 13px;
+}
+
+.pagination > div { display: flex; gap: 8px; }
+
+@media (max-width: 768px) {
+  .events-page { padding: 12px; }
+  .sd-panel { padding: 14px; }
+}
