@@ -158,3 +158,35 @@ td a { color: #88c5db; }
   background: rgba(74, 222, 128, 0.12);
   border-color: rgba(74, 222, 128, 0.3);
 }
+.pagination-info,
+.pagination-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.page-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #a9bdd0;
+  font-size: 13px;
+}
+
+.page-size select {
+  width: 75px;
+  min-height: 34px;
+  padding: 6px 8px;
+}
+
+@media (max-width: 600px) {
+  .pagination {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pagination-actions {
+    justify-content: flex-end;
+  }
+}

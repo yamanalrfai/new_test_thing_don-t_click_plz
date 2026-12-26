@@ -13,6 +13,8 @@ import { Subscription } from 'rxjs';
 
 import { DrivingEventsService } from
   '../../../Core/Services/driving-events';
+  import { TripService } from '../../../Core/Services/trip-service';
+import { DriverOption } from '../../../Models/trip.models';
 
 import {
   DrivingEventFilterDto,
@@ -33,7 +35,9 @@ export class DrivingEvents implements OnInit {
   private readonly service = inject(DrivingEventsService);
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
+private readonly tripService = inject(TripService);
 
+readonly drivers = signal<DriverOption[]>([]);
   private request?: Subscription;
 
   readonly types = EVENT_TYPES;
@@ -66,6 +70,7 @@ export class DrivingEvents implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    this.loadDrivers();
   }
 
   applyFilters(): void {
@@ -161,6 +166,16 @@ export class DrivingEvents implements OnInit {
         }
       });
   }
+  loadDrivers(): void {
+  this.tripService.getDriverOptions().subscribe({
+    next: drivers => {
+      this.drivers.set(drivers);
+    },
+    error: error => {
+      console.error('Unable to load drivers:', error);
+    }
+  });
+}
 
   markReviewed(event: DrivingEventResponseDto): void {
     if (this.reviewingId() !== null) return;

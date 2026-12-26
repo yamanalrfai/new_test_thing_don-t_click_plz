@@ -163,14 +163,6 @@ export const routes: Routes = [
           import('./Pages/Trips/trips-management/trips-management')
             .then(m => m.TripsManagement)
       },
-      // Mission Control - Admin Only
-      {
-        path: 'mission-control',
-        loadComponent: () =>
-          import('./Pages/MissionControl/mission-control/mission-control')
-            .then(m => m.MissionControl)
-      },
-
       // Live Monitoring
       {
         path: 'live-monitoring',
@@ -290,8 +282,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Drivers/driver-details/driver-details')
             .then(m => m.DriverDetails)
-      }
-
+      },
+      {
+  path: 'live-monitoring',
+  loadComponent: () =>
+    import('./Pages/Monitoring/live-monitoring/live-monitoring')
+      .then(m => m.LiveMonitoring)
+}     
     ]
   },
 
