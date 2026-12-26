@@ -119,6 +119,42 @@
             <small class="sd-muted d-block mt-2">No vehicles are available right now.</small>
           }
 
+<!-- Demo Simulation Scenario -->
+@if (scenariosLoading()) {
+  <p class="text-secondary small mt-2">
+    Loading driving scenarios...
+  </p>
+} @else if (scenarios().length > 0) {
+
+  <div class="mb-3">
+    <label for="drivingScenario" class="form-label">
+      Driving Scenario
+    </label>
+
+    <select
+      id="drivingScenario"
+      class="form-select"
+      [value]="selectedScenario()"
+      [disabled]="submitting()"
+      (change)="selectedScenario.set($any($event.target).value)">
+
+      <option value="">No Simulation</option>
+
+      @for (scenario of scenarios(); track scenario) {
+        <option [value]="scenario">
+          {{ scenario }}
+        </option>
+      }
+    </select>
+
+    <div class="form-hint mt-2">
+      Select a demo scenario to generate driving events
+      during your trip.
+    </div>
+  </div>
+
+}
+
           <button type="submit" class="btn btn-primary sd-btn sd-submit" [disabled]="submitting()">
             {{ submitting() ? 'Starting trip…' : 'Start Trip' }}
           </button>
