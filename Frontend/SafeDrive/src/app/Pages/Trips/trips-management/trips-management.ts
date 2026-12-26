@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { finalize, Subscription } from 'rxjs';
 
 import { AuthService } from '../../../Core/Services/auth';
@@ -11,7 +12,8 @@ import {
   TripFilterDto,
   TripFilterValues,
   TripResponseDto,
-  VehicleOption
+  VehicleOption,
+  TRIPS_ROUTE_BY_ROLE
 } from '../../../Models/trip.models';
 import { TripFilters } from '../../../Shared/Components/trip-filters/trip-filters';
 import { TripSortChange, TripsTable } from '../../../Shared/Components/trips-table/trips-table';
@@ -27,7 +29,13 @@ import { TripSortChange, TripsTable } from '../../../Shared/Components/trips-tab
 export class TripsManagement implements OnInit, OnDestroy {
   private readonly tripService = inject(TripService);
   private readonly toast = inject(ToastService);
+  private readonly route = inject(ActivatedRoute);
   readonly auth = inject(AuthService);
+
+  // Set when the page is opened from Driver Details (/admin/trips?driverId=5).
+  readonly initialDriverId = Number(this.route.snapshot.queryParamMap.get('driverId')) || undefined;
+
+  readonly tripsRoutes = TRIPS_ROUTE_BY_ROLE;
 
   // The query sent to the server. Filtering, sorting and paging all happen there.
   readonly filter = signal<TripFilterDto>({ ...DEFAULT_TRIP_FILTER });
@@ -44,6 +52,10 @@ export class TripsManagement implements OnInit, OnDestroy {
   private request?: Subscription;
 
   ngOnInit(): void {
+    if (this.initialDriverId) {
+      this.filter.update(f => ({ ...f, driverId: this.initialDriverId }));
+    }
+
     this.loadDropdowns();
     this.loadTrips();
   }

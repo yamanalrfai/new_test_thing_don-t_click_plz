@@ -24,6 +24,11 @@ export class TripFilters {
   @Input() drivers: DriverOption[] = [];
   @Input() vehicles: VehicleOption[] = [];
 
+  // Pre-selects a driver, e.g. when opened from Driver Details (?driverId=5).
+  @Input() set initialDriverId(driverId: number | undefined) {
+    if (driverId) this.form.patchValue({ driverId });
+  }
+
   @Output() apply = new EventEmitter<TripFilterValues>();
 
   readonly formError = signal('');

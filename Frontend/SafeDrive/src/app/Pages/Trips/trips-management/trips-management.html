@@ -6,6 +6,7 @@
 <app-trip-filters
   [showDriver]="true"
   [showVehicle]="auth.isAdmin()"
+  [initialDriverId]="initialDriverId"
   [drivers]="drivers()"
   [vehicles]="vehicles()"
   (apply)="onFiltersApplied($event)">
@@ -18,6 +19,7 @@
 }
 
 <app-trips-table
+  [detailsBaseUrl]="auth.isAdmin() ? tripsRoutes.Admin : tripsRoutes.SafetyManager"
   [trips]="trips()"
   [loading]="loading()"
   [showDriver]="true"
