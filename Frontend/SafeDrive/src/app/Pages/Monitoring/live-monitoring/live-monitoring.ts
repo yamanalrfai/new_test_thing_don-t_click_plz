@@ -8,10 +8,11 @@ import {
 import {
   LiveMonitoringService
 } from '../../../Core/Services/live-monitoring';
-
+import { LiveMap } from '../live-map/live-map';
 @Component({
   selector: 'app-live-monitoring',
   standalone: true,
+   imports: [LiveMap],
   templateUrl: './live-monitoring.html',
   styleUrl: './live-monitoring.css'
 })

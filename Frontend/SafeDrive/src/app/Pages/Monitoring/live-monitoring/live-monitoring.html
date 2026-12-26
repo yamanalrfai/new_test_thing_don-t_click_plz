@@ -1,83 +1,125 @@
-<div class="live-monitoring-page">
+<section class="sd-live-page">
 
-  <div class="mb-4">
-    <h2>Live Monitoring</h2>
-    <p class="text-secondary">
-      Monitor driving events in real time.
-    </p>
-  </div>
+  <header class="sd-live-page-header">
 
-  <div class="card mb-3">
-    <div class="card-body">
+    <div>
+      <span class="sd-live-page-eyebrow">
+        OPERATIONS / LIVE INCIDENT CENTER
+      </span>
 
-      <div class="d-flex justify-content-between align-items-center">
-        <div>
-          <h3 class="card-title">SignalR Connection</h3>
+      <h1>Live Monitoring</h1>
 
-          <div class="connection-status">
-            <span
-              class="status-dot"
-              [class.connected]="liveMonitoring.status() === 'connected'"
-              [class.connecting]="
-                liveMonitoring.status() === 'connecting' ||
-                liveMonitoring.status() === 'reconnecting'
-              ">
-            </span>
+      <p>
+        Real-time fleet activity and driving safety intelligence.
+      </p>
+    </div>
 
-            @switch (liveMonitoring.status()) {
-              @case ('connected') {
-                Connected — receiving live updates
-              }
-              @case ('connecting') {
-                Connecting...
-              }
-              @case ('reconnecting') {
-                Reconnecting...
-              }
-              @case ('error') {
-                Connection failed
-              }
-              @default {
-                Disconnected
-              }
-            }
-          </div>
-        </div>
+  </header>
+
+  <!-- Two cards side by side -->
+  <div class="sd-live-stats">
+
+    <!-- SignalR Connection -->
+    <div class="sd-live-stat-card">
+
+      <div class="sd-live-stat-heading">
+        <span>SignalR Connection</span>
+        <span class="sd-live-stat-icon">●</span>
+      </div>
+
+      <div class="sd-live-connection-status">
+
+        <span
+          class="sd-live-status-dot"
+          [class.connected]="liveMonitoring.status() === 'connected'"
+          [class.connecting]="
+            liveMonitoring.status() === 'connecting' ||
+            liveMonitoring.status() === 'reconnecting'
+          ">
+        </span>
+
+        @switch (liveMonitoring.status()) {
+
+          @case ('connected') {
+            <strong>Connected</strong>
+          }
+
+          @case ('connecting') {
+            <strong>Connecting...</strong>
+          }
+
+          @case ('reconnecting') {
+            <strong>Reconnecting...</strong>
+          }
+
+          @case ('error') {
+            <strong>Connection Failed</strong>
+          }
+
+          @default {
+            <strong>Disconnected</strong>
+          }
+
+        }
+
+      </div>
+
+      <div class="sd-live-stat-bottom">
+
+        <span>Real-time SignalR connection</span>
 
         <button
           type="button"
-          class="btn btn-outline-primary btn-sm"
+          class="sd-live-reconnect-btn"
           [disabled]="
             liveMonitoring.status() === 'connected' ||
             liveMonitoring.status() === 'connecting' ||
             liveMonitoring.status() === 'reconnecting'
           "
           (click)="reconnect()">
+
           Reconnect
         </button>
+
       </div>
 
     </div>
+
+    <!-- Events Count -->
+    <div class="sd-live-stat-card">
+
+      <div class="sd-live-stat-heading">
+        <span>Live Events Received</span>
+        <span class="sd-live-stat-icon">◎</span>
+      </div>
+
+      <div class="sd-live-events-total">
+        {{ liveMonitoring.events().length }}
+      </div>
+
+      <div class="sd-live-stat-bottom">
+        <span>Events received in this session</span>
+      </div>
+
+    </div>
+
   </div>
 
   @if (liveMonitoring.error()) {
-    <div class="alert alert-danger">
+    <div class="sd-live-error" role="alert">
       {{ liveMonitoring.error() }}
     </div>
   }
 
-  <div class="card">
-    <div class="card-body">
-      <div class="text-secondary mb-2">
-        Live Events Received
-      </div>
+  <!-- Live GPS Map -->
+  <div class="sd-live-main-content">
 
-      <h2>{{ liveMonitoring.events().length }}</h2>
+    <app-live-map
+      [events]="liveMonitoring.events()">
+    </app-live-map>
 
-      <p class="text-secondary mb-0">
-        Events received during this monitoring session.
-      </p>
-    </div>
+    <!-- Real-Time Event Feed will be added in Commit 3 -->
+
   </div>
 
-</div>
+</section>
