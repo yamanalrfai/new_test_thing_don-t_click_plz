@@ -1,0 +1,91 @@
+<div class="container-xl py-4">
+  <div class="card">
+    <div class="card-header"><h3 class="card-title">Audit log</h3></div>
+
+    <div class="card-body border-bottom">
+      <form class="row g-2 align-items-end" [formGroup]="filterForm" (ngSubmit)="search()">
+        <div class="col-md-2">
+          <label class="form-label">User ID</label>
+          <input type="number" class="form-control" formControlName="userId" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Action</label>
+          <input type="text" class="form-control" formControlName="action" placeholder="e.g. RoleChanged" />
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">From</label>
+          <input type="date" class="form-control" formControlName="fromDate" />
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">To</label>
+          <input type="date" class="form-control" formControlName="toDate" />
+        </div>
+        <div class="col-md-3 btn-list">
+          <button type="submit" class="btn btn-primary">Search</button>
+          <button type="button" class="btn" (click)="reset()">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    @if (error()) {
+      <div class="alert alert-danger m-3">{{ error() }}</div>
+    }
+
+    <div class="table-responsive">
+      <table class="table table-vcenter card-table">
+        <thead>
+          <tr><th>Time</th><th>User</th><th>Action</th><th>Entity</th><th class="w-1"></th></tr>
+        </thead>
+        <tbody>
+@for (e of (result()?.items ?? []); track e.id) {
+                <tr>
+              <td>{{ e.timestamp | date: 'medium' }}</td>
+              <td>{{ e.userName ?? ('#' + e.userId) }}</td>
+              <td><span class="badge bg-azure-lt">{{ e.action }}</span></td>
+              <td>{{ e.entityName }} @if (e.entityId) { <span class="text-secondary">#{{ e.entityId }}</span> }</td>
+              <td><button class="btn btn-sm" (click)="view(e)">Details</button></td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" class="text-center text-secondary">No records.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (result(); as r) {
+      <div class="card-footer d-flex align-items-center">
+        <p class="m-0 text-secondary">Page {{ r.pageNumber }} of {{ r.totalPages || 1 }} · {{ r.totalCount }} records</p>
+        <div class="btn-list ms-auto">
+          <button class="btn btn-sm" [disabled]="page() <= 1" (click)="goTo(page() - 1)">Previous</button>
+          <button class="btn btn-sm" [disabled]="page() >= (r.totalPages ?? 1)" (click)="goTo(page() + 1)">Next</button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+@if (selected(); as s) {
+  <div class="modal modal-blur show d-block" tabindex="-1" style="background: rgba(0,0,0,.5);">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Audit details #{{ s.id }}</h5>
+          <button type="button" class="btn-close" (click)="close()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="datagrid">
+            <div class="datagrid-item"><div class="datagrid-title">Time</div><div class="datagrid-content">{{ s.timestamp | date: 'medium' }}</div></div>
+            <div class="datagrid-item"><div class="datagrid-title">User</div><div class="datagrid-content">{{ s.userName ?? ('#' + s.userId) }}</div></div>
+            <div class="datagrid-item"><div class="datagrid-title">Action</div><div class="datagrid-content">{{ s.action }}</div></div>
+            <div class="datagrid-item"><div class="datagrid-title">Entity</div><div class="datagrid-content">{{ s.entityName }} {{ s.entityId }}</div></div>
+          </div>
+          <div class="mt-3">
+            <div class="datagrid-title">Details</div>
+            <pre class="mb-0" style="white-space: pre-wrap;">{{ s.details }}</pre>
+          </div>
+        </div>
+        <div class="modal-footer"><button class="btn" (click)="close()">Close</button></div>
+      </div>
+    </div>
+  </div>
+}

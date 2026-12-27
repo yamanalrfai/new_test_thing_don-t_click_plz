@@ -1,0 +1,36 @@
+.bell-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.notification-badge {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  font-size: 0.65rem;
+  min-width: 18px;
+  height: 18px;
+  line-height: 18px;
+  padding: 0 4px;
+}
+
+.notification-menu {
+  width: 340px;
+  max-width: 92vw;
+  z-index: 1050;
+}
+
+.notification-scroll {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.notification-item {
+  cursor: pointer;
+}
+
+.unread-item {
+  background-color: rgba(32, 107, 196, 0.12);
+  border-left: 3px solid var(--tblr-primary, #206bc4);
+}
