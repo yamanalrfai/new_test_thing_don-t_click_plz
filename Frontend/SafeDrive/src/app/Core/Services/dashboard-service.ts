@@ -25,6 +25,17 @@ export class DashboardService {
       `${this.baseUrl}/admin/kpis`
     );
   }
+  getSafetyManagerKpis(): Observable<DashboardKpisDto> {
+    return this.http.get<DashboardKpisDto>(
+      `${this.baseUrl}/safety-manager/kpis`
+    );
+  }
+
+  getKpis(role: 'Admin' | 'SafetyManager'): Observable<DashboardKpisDto> {
+    return role === 'Admin'
+      ? this.getAdminKpis()
+      : this.getSafetyManagerKpis();
+  }
 
   getDriverDashboard(): Observable<DriverScorecardDto> {
     return this.http.get<DriverScorecardDto>(
