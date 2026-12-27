@@ -82,7 +82,7 @@ export class Sidebar {
       { label: 'Disputes', route: '/driver/disputes', icon: 'dispute' },
       { label: 'Score & Performance', route: '/driver/score', icon: 'reports' },
       { label: 'Coaching', route: '/driver/coaching', icon: 'coaching' },
-      { label: 'Badges', route: '/driver/badges', icon: 'badge' },
+      { label: 'My Badges', route: '/driver/my-badges', icon: 'badge' },
       { label: 'Leaderboard', route: '/driver/leaderboard', icon: 'trophy' },
     ]
   };
