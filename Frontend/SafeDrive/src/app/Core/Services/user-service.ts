@@ -78,6 +78,15 @@ export class UserService {
     return this.http.put<void>(`${this.authUrl}/profile`, body);
   }
 
+  uploadOwnPhoto(file: File): Observable<{ imageUrl: string }> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.post<{ imageUrl: string }>(
+      `${this.authUrl}/profile/upload-image`,
+      body
+    );
+  }
+
   resolveImageUrl(imageUrl?: string | null): string | null {
     if (!imageUrl?.trim()) {
       return null;

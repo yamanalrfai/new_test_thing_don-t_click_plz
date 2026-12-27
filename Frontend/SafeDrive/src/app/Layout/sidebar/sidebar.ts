@@ -59,7 +59,8 @@ export class Sidebar {
       { label: 'Score Rules', route: '/admin/score-rules', icon: 'rules' },
       { label: 'Live Monitoring', route: '/admin/live-monitoring', icon: 'live' },
       { label: 'Reports', route: '/admin/reports', icon: 'reports' },
-      { label: 'Audit Log', route: '/admin/audit-log', icon: 'audit' }
+      { label: 'Audit Log', route: '/admin/audit-log', icon: 'audit' },
+      { label: 'My Settings', route: '/profile', icon: 'settings' }
     ],
 
     SafetyManager: [
@@ -71,7 +72,8 @@ export class Sidebar {
       { label: 'Trips', route: '/safety/trips', icon: 'trip' },
       { label: 'Coaching', route: '/safety/coaching', icon: 'coaching' },
       { label: 'Reports', route: '/safety/reports', icon: 'reports' },
-      { label: 'Leaderboard', route: '/safety/leaderboard', icon: 'trophy' }
+      { label: 'Leaderboard', route: '/safety/leaderboard', icon: 'trophy' },
+      { label: 'My Settings', route: '/profile', icon: 'settings' }
     ],
 
     Driver: [
@@ -84,6 +86,7 @@ export class Sidebar {
       { label: 'Coaching', route: '/driver/coaching', icon: 'coaching' },
       { label: 'My Badges', route: '/driver/my-badges', icon: 'badge' },
       { label: 'Leaderboard', route: '/driver/leaderboard', icon: 'trophy' },
+      { label: 'My Settings', route: '/profile', icon: 'settings' }
     ]
   };
 
