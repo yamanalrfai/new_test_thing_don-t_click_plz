@@ -50,8 +50,9 @@ public class AppDbContext : DbContext
         var demoPassword = Environment.GetEnvironmentVariable("SAFEDRIVE_DEMO_PASSWORD");
         if (string.IsNullOrWhiteSpace(demoPassword) || demoPassword.Length < 12)
             throw new InvalidOperationException(
-                "Set SAFEDRIVE_DEMO_PASSWORD (12+ characters) in the PMC session before Update-Database.");
-
+                "Demo seeding needs a password. In Package Manager Console, run " +
+                "$env:SAFEDRIVE_DEMO_PASSWORD = '<your-local-password>' " +
+                "with at least 12 characters, then retry Update-Database.");
         var roles = new Dictionary<string, RoleEntity>();
         foreach (var name in new[] { "Admin", "SafetyManager", "Driver" })
         {

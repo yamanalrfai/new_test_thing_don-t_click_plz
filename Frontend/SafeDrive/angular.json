@@ -19,22 +19,29 @@
           "options": {
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              }
-            ],
+            "allowedCommonJsDependencies": ["leaflet"],
+           "assets": [
+  {
+    "glob": "**/*",
+    "input": "public"
+  },
+  {
+    "glob": "maplibre-gl*.mjs",
+    "input": "node_modules/maplibre-gl/dist",
+    "output": "/assets/maplibre/"
+  }
+],
 
-            "styles": [
-              "public/assets/tabler/css/tabler.min.css",
-              "public/assets/tabler/css/tabler-vendors.min.css",
-              "public/assets/tabler/css/tabler-themes.min.css",
-              "src/styles.css"
-            ],
+           "styles": [
+  "public/assets/tabler/css/tabler.min.css",
+  "public/assets/tabler/css/tabler-vendors.min.css",
+  "public/assets/tabler/css/tabler-themes.min.css",
+  "node_modules/leaflet/dist/leaflet.css",
+  "node_modules/maplibre-gl/dist/maplibre-gl.css",
+  "src/styles.css"
+],
            "scripts": [
-  "public/assets/tabler/js/tabler.min.js",
-  "public/assets/tabler/libs/apexcharts/dist/apexcharts.min.js"
+  "public/assets/tabler/js/tabler.min.js"
 ],
 
             "server": "src/main.server.ts",

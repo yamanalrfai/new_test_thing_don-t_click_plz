@@ -1,0 +1,155 @@
+.sd-back {
+  display: inline-block;
+  margin-bottom: 14px;
+  color: #6cb8f5;
+  text-decoration: none;
+}
+
+.sd-page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.sd-page-heading h1 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 24px;
+}
+
+.sd-card {
+  background: #12243d;
+  border: 1px solid #294665;
+  border-radius: 12px;
+}
+
+.sd-state {
+  padding: 32px;
+  text-align: center;
+  color: #8aa3bf;
+}
+
+/* One column on phones, more columns as the screen grows. */
+.sd-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.sd-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  margin: 0;
+}
+
+.sd-label {
+  color: #8aa3bf;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sd-value {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sd-history {
+  margin-top: 18px;
+  overflow: hidden;
+}
+
+.sd-history .card-header {
+  background: transparent;
+  border-bottom: 1px solid #294665;
+}
+
+.sd-history .card-title {
+  color: #ffffff;
+}
+
+.sd-table th {
+  color: #97aec7;
+  white-space: nowrap;
+}
+
+.sd-table td {
+  color: #deebf9;
+  white-space: nowrap;
+}
+
+.sd-empty {
+  padding: 24px;
+  text-align: center;
+  color: #8aa3bf;
+}
+
+/* Score number with a small horizontal bar next to it. */
+.sd-bar-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.sd-bar-value {
+  width: 28px;
+  font-weight: 600;
+}
+
+.sd-bar {
+  flex: 1;
+  min-width: 80px;
+  max-width: 240px;
+  height: 8px;
+  border-radius: 4px;
+  background: #1d3554;
+  overflow: hidden;
+}
+
+.sd-bar-fill {
+  height: 100%;
+}
+
+/* Risk level badges (same tinted style as the trip badges). */
+.sd-risk-low {
+  background: rgba(47, 179, 68, 0.18);
+  color: #6fd68a;
+}
+
+.sd-risk-medium {
+  background: rgba(245, 159, 0, 0.18);
+  color: #f5b14c;
+}
+
+.sd-risk-high {
+  background: rgba(214, 57, 57, 0.18);
+  color: #ff7b7b;
+}
+
+.sd-risk-none {
+  background: rgba(138, 163, 191, 0.18);
+  color: #b4c5d8;
+}
+
+/* Solid colors for the bars. */
+.sd-bar-fill.sd-risk-low {
+  background: #2fb344;
+}
+
+.sd-bar-fill.sd-risk-medium {
+  background: #f59f00;
+}
+
+.sd-bar-fill.sd-risk-high {
+  background: #d63939;
+}
+
+.sd-bar-fill.sd-risk-none {
+  background: #8aa3bf;
+}

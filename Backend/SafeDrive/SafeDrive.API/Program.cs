@@ -365,15 +365,9 @@ builder.Services.AddProblemDetails();
 // Mission Control
 builder.Services.Configure<MissionControlOptions>(
     builder.Configuration.GetSection("MissionControl"));
+builder.Services.AddSingleton<DriverSimulationQueue>();
 
-builder.Services.AddHttpClient("MissionSimulator", client =>
-{
-    client.Timeout = TimeSpan.FromSeconds(30);
-});
-
-builder.Services.AddSingleton<MissionControlStore>();
-
-builder.Services.AddHostedService<MissionControlWorker>();
+builder.Services.AddHostedService<DriverSimulationWorker>();
 
 var app = builder.Build();
 

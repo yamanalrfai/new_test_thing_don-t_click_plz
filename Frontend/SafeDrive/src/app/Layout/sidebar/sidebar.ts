@@ -50,6 +50,7 @@ export class Sidebar {
     Admin: [
       { label: 'Admin Dashboard', route: '/admin/dashboard', icon: 'dashboard' },
       { label: 'Users', route: '/admin/users', icon: 'users' },
+      { label: 'Drivers Monitoring', route: '/admin/drivers', icon: 'users' },
       { label: 'Vehicles', route: '/admin/vehicles', icon: 'car' },
       { label: 'Trips', route: '/admin/trips', icon: 'trip' },
       { label: 'Events', route: '/admin/events', icon: 'events' },
@@ -58,8 +59,7 @@ export class Sidebar {
       { label: 'Score Rules', route: '/admin/score-rules', icon: 'rules' },
       { label: 'Live Monitoring', route: '/admin/live-monitoring', icon: 'live' },
       { label: 'Reports', route: '/admin/reports', icon: 'reports' },
-      { label: 'Audit Log', route: '/admin/audit-log', icon: 'audit' },
-      { label: 'Mission Control', route: '/admin/mission-control', icon: 'mission' }
+      { label: 'Audit Log', route: '/admin/audit-log', icon: 'audit' }
     ],
 
     SafetyManager: [
@@ -77,11 +77,12 @@ export class Sidebar {
     Driver: [
       { label: 'Driver Dashboard', route: '/driver/dashboard', icon: 'dashboard' },
       { label: 'My Trips', route: '/driver/trips', icon: 'trip' },
+      { label: 'Start / End Trip', route: '/driver/start-trip', icon: 'car' },
       { label: 'Driving Events', route: '/driver/events', icon: 'events' },
       { label: 'Disputes', route: '/driver/disputes', icon: 'dispute' },
       { label: 'Score & Performance', route: '/driver/score', icon: 'reports' },
       { label: 'Coaching', route: '/driver/coaching', icon: 'coaching' },
-      { label: 'Badges', route: '/driver/badges', icon: 'badge' },
+      { label: 'My Badges', route: '/driver/my-badges', icon: 'badge' },
       { label: 'Leaderboard', route: '/driver/leaderboard', icon: 'trophy' },
     ]
   };

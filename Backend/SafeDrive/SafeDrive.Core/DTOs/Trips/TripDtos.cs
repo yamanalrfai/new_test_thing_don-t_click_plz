@@ -2,8 +2,10 @@ using SafeDrive.Core.Enums;
 
 namespace SafeDrive.Core.DTOs.Trips;
 
-public record StartTripDto(int VehicleId);
-
+public record StartTripDto(
+    int VehicleId,
+    string? Scenario = null
+);
 public record EndTripDto(decimal DistanceKm);
 
 public record TripFilterDto(

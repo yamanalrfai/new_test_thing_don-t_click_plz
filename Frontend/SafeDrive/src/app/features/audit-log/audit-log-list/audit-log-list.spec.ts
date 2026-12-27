@@ -1,16 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ChangePassword } from './change-password';
+import { AuditLogList } from './audit-log-list';
 
-describe('ChangePassword', () => {
-  let component: ChangePassword;
-  let fixture: ComponentFixture<ChangePassword>;
+describe('AuditLogList', () => {
+  let component: AuditLogList;
+  let fixture: ComponentFixture<AuditLogList>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ChangePassword],
-    }).compileComponents();
+      imports: [AuditLogList]
+    })
+      .compileComponents();
 
-    fixture = TestBed.createComponent(ChangePassword);
+    fixture = TestBed.createComponent(AuditLogList);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

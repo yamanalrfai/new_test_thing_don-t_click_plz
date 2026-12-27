@@ -26,6 +26,7 @@
             </button>
           </th>
           <th>Status</th>
+          <th><span class="visually-hidden">Actions</span></th>
         </tr>
       </thead>
 
@@ -70,10 +71,16 @@
                 {{ statusLabels[trip.status] }}
               </span>
             </td>
+
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" [routerLink]="detailsLink(trip)">
+                View details
+              </a>
+            </td>
           </tr>
         } @empty {
           <tr>
-            <td [attr.colspan]="showDriver ? 8 : 7" class="sd-empty">
+            <td [attr.colspan]="showDriver ? 9 : 8" class="sd-empty">
               {{ loading ? 'Loading trips…' : 'No trips match the current filters.' }}
             </td>
           </tr>

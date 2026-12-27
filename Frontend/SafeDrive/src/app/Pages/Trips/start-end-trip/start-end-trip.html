@@ -1,0 +1,166 @@
+<section class="sd-trip-page">
+
+  <header class="sd-page-heading">
+    <h1>Start / End Trip</h1>
+    <p>Pick a vehicle to start driving, and end the trip when you arrive.</p>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="card sd-trip-card">
+      <div class="card-body sd-center sd-muted">Checking your current trip…</div>
+    </div>
+  }
+
+  @else if (finishedTrip(); as trip) {
+    <!-- 3. Trip finished: result returned by the API -->
+    <div class="card sd-trip-card">
+      <div class="card-body">
+        <span class="badge sd-badge-done">Completed</span>
+        <h2 class="sd-card-title">Trip #{{ trip.id }} finished</h2>
+
+        <div class="sd-score-box">
+          <span class="sd-score-value">{{ trip.score | number: '1.0-0' }}</span>
+          <span class="sd-muted">/ 100 trip score</span>
+        </div>
+
+        <dl class="sd-details">
+          <dt>Vehicle</dt>
+          <dd>{{ trip.vehicleModel }} · {{ trip.vehiclePlate }}</dd>
+          <dt>Distance</dt>
+          <dd>{{ trip.distanceKm | number: '1.0-1' }} km</dd>
+          <dt>Started</dt>
+          <dd>{{ trip.startedAt | date: 'MMM d, y · HH:mm' }}</dd>
+          <dt>Ended</dt>
+          <dd>{{ trip.endedAt | date: 'MMM d, y · HH:mm' }}</dd>
+        </dl>
+
+        <div class="sd-actions">
+          <button type="button" class="btn btn-primary sd-btn" (click)="startAnotherTrip()">
+            Start another trip
+          </button>
+          <a routerLink="/driver/trips" class="btn btn-outline-secondary sd-btn">
+            View my trips
+          </a>
+        </div>
+      </div>
+    </div>
+  }
+
+  @else if (activeTrip(); as trip) {
+    <!-- 2. Active trip: end it with the distance driven -->
+    <div class="card sd-trip-card">
+      <div class="card-body">
+        <span class="badge sd-badge-live">In Progress</span>
+        <h2 class="sd-card-title">Trip #{{ trip.id }}</h2>
+
+        <dl class="sd-details">
+          <dt>Vehicle</dt>
+          <dd>{{ trip.vehicleModel }} · {{ trip.vehiclePlate }}</dd>
+          <dt>Started</dt>
+          <dd>{{ trip.startedAt | date: 'MMM d, y · HH:mm' }}</dd>
+        </dl>
+
+        <form [formGroup]="endForm" (ngSubmit)="endTrip()" novalidate>
+          <label class="form-label" for="distanceKm">Distance driven (km)</label>
+          <input
+            id="distanceKm"
+            type="number"
+            inputmode="decimal"
+            step="0.1"
+            min="0"
+            [max]="maxDistance"
+            class="form-control sd-input"
+            placeholder="e.g. 42.5"
+            formControlName="distanceKm"
+            [class.is-invalid]="distance.invalid && distance.touched">
+
+          @if (distance.invalid && distance.touched) {
+            <small class="sd-field-error">
+              Enter a distance greater than 0 and at most {{ maxDistance }} km.
+            </small>
+          }
+
+          <button type="submit" class="btn btn-danger sd-btn sd-submit" [disabled]="submitting()">
+            {{ submitting() ? 'Ending trip…' : 'End Trip' }}
+          </button>
+        </form>
+      </div>
+    </div>
+  }
+
+  @else {
+    <!-- 1. No active trip: choose a vehicle and start -->
+    <div class="card sd-trip-card">
+      <div class="card-body">
+        <h2 class="sd-card-title">Start a new trip</h2>
+
+        <form [formGroup]="startForm" (ngSubmit)="startTrip()" novalidate>
+          <label class="form-label" for="vehicleId">Vehicle</label>
+          <select
+            id="vehicleId"
+            class="form-select sd-input"
+            formControlName="vehicleId"
+            [class.is-invalid]="startForm.controls.vehicleId.invalid && startForm.controls.vehicleId.touched">
+            <option [ngValue]="null" disabled>Select a vehicle</option>
+            @for (vehicle of vehicles(); track vehicle.id) {
+              <option [ngValue]="vehicle.id">{{ vehicle.plateNumber }} · {{ vehicle.model }}</option>
+            }
+          </select>
+
+          @if (startForm.controls.vehicleId.invalid && startForm.controls.vehicleId.touched) {
+            <small class="sd-field-error">Please select a vehicle.</small>
+          }
+
+          @if (vehicles().length === 0) {
+            <small class="sd-muted d-block mt-2">No vehicles are available right now.</small>
+          }
+
+<!-- Demo Simulation Scenario -->
+@if (scenariosLoading()) {
+  <p class="text-secondary small mt-2">
+    Loading driving scenarios...
+  </p>
+} @else if (scenarios().length > 0) {
+
+  <div class="mb-3">
+    <label for="drivingScenario" class="form-label">
+      Driving Scenario
+    </label>
+
+    <select
+      id="drivingScenario"
+      class="form-select"
+      [value]="selectedScenario()"
+      [disabled]="submitting()"
+      (change)="selectedScenario.set($any($event.target).value)">
+
+      <option value="">No Simulation</option>
+
+      @for (scenario of scenarios(); track scenario) {
+        <option [value]="scenario">
+          {{ scenario }}
+        </option>
+      }
+    </select>
+
+    <div class="form-hint mt-2">
+      Select a demo scenario to generate driving events
+      during your trip.
+    </div>
+  </div>
+
+}
+
+          <button type="submit" class="btn btn-primary sd-btn sd-submit" [disabled]="submitting()">
+            {{ submitting() ? 'Starting trip…' : 'Start Trip' }}
+          </button>
+        </form>
+      </div>
+    </div>
+  }
+
+</section>

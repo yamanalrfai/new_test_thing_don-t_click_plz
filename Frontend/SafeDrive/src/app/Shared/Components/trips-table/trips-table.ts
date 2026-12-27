@@ -1,5 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import {
   PAGE_SIZE_OPTIONS,
@@ -9,7 +10,8 @@ import {
   TRIP_STATUS_LABELS,
   TripResponseDto,
   TripSortField,
-  TripStatus
+  TripStatus,
+  tripDuration
 } from '../../../Models/trip.models';
 
 export interface TripSortChange {
@@ -22,7 +24,7 @@ export interface TripSortChange {
 @Component({
   selector: 'app-trips-table',
   standalone: true,
-  imports: [DatePipe, DecimalPipe],
+  imports: [DatePipe, DecimalPipe, RouterLink],
   templateUrl: './trips-table.html',
   styleUrl: './trips-table.css'
 })
@@ -30,6 +32,7 @@ export class TripsTable {
   @Input() trips: TripResponseDto[] = [];
   @Input() loading = false;
   @Input() showDriver = true;
+  @Input() detailsBaseUrl = '';
 
   @Input() sortBy: TripSortField = 'startedAt';
   @Input() sortDirection: SortDirection = 'desc';
@@ -98,14 +101,12 @@ export class TripsTable {
     return 'sd-score-bad';
   }
 
-  // Time between start and end, e.g. "1h 25m". Not a score calculation.
   duration(trip: TripResponseDto): string {
-    if (!trip.endedAt) return '-';
+    return tripDuration(trip.startedAt, trip.endedAt);
+  }
 
-    const minutes = Math.round(
-      (Date.parse(trip.endedAt) - Date.parse(trip.startedAt)) / 60000
-    );
-
-    return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+  // Link to /admin/trips/5, /safety/trips/5 or /driver/trips/5.
+  detailsLink(trip: TripResponseDto): string[] {
+    return [this.detailsBaseUrl, String(trip.id)];
   }
 }
