@@ -1,0 +1,321 @@
+
+<section class="honors-page">
+  <div class="container-xl">
+
+    <!-- PREMIUM HERO -->
+    <header class="honors-hero">
+      <div class="honors-hero-copy">
+
+        <div class="honors-brand">
+          <span class="honors-brand-mark">P</span>
+          <span>PILOT / DRIVER RECOGNITION</span>
+        </div>
+
+        <span class="honors-eyebrow">
+          THE ART OF SAFE DRIVING
+        </span>
+
+        <h1>
+          Every safe mile
+          <span>means something.</span>
+        </h1>
+
+        <p>
+          Excellence isn't a destination. It's the way you drive.
+          Discover the recognition you've earned along the road.
+        </p>
+
+        <div class="honors-hero-signature">
+          <span class="honors-line"></span>
+          RECOGNITION THROUGH PERFORMANCE
+        </div>
+      </div>
+
+      <div class="honors-hero-aside">
+        <div class="honors-collection-stat">
+          <span class="honors-stat-label">
+            YOUR COLLECTION
+          </span>
+
+          @if (!loading() && !errorMessage()) {
+            <div class="honors-stat-number">
+              {{ earnedCount() }}
+              <small>/ {{ badges().length }}</small>
+            </div>
+
+            <div class="honors-progress">
+              @for (badge of badges(); track badge.id) {
+                <span
+                  [class.is-active]="latestAwards().has(badge.id)">
+                </span>
+              }
+            </div>
+
+            <span class="honors-stat-caption">
+              {{ totalAwards() }} total awards received
+            </span>
+          } @else {
+            <div class="honors-stat-placeholder">
+              PILOT HONORS
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION HEADING -->
+    <div class="honors-section-heading">
+      <div>
+        <span class="honors-section-index">
+          01 / THE COLLECTION
+        </span>
+        <h2>Emblems of excellence.</h2>
+        <p>
+          Each distinction represents a milestone in your journey.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="honors-refresh"
+        [disabled]="loading()"
+        (click)="loadBadges()">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.7"
+             aria-hidden="true">
+          <path d="M20 7v5h-5"/>
+          <path d="M4 17v-5h5"/>
+          <path d="M5.5 9A7 7 0 0 1 18 7l2 5"/>
+          <path d="M18.5 15A7 7 0 0 1 6 17l-2-5"/>
+        </svg>
+
+        Refresh collection
+      </button>
+    </div>
+
+    @if (loading()) {
+
+      <div class="honors-state" role="status">
+        <span class="honors-loader"></span>
+        <h3>Preparing your collection</h3>
+        <p>Retrieving your achievements...</p>
+      </div>
+
+    } @else if (errorMessage()) {
+
+      <div class="honors-state honors-state-error" role="alert">
+        <h3>Collection unavailable</h3>
+        <p>{{ errorMessage() }}</p>
+        <button
+          type="button"
+          class="honors-refresh"
+          (click)="loadBadges()">
+          Try again
+        </button>
+      </div>
+
+    } @else {
+
+      <!-- AWARDS COLLECTION -->
+      <div class="honors-grid">
+
+        @for (badge of badges(); track badge.id; let i = $index) {
+
+          <article
+            class="honors-award"
+            [class.honors-award-smooth]="badge.icon === 'shield-check'"
+            [class.honors-award-clean]="badge.icon === 'award'"
+            [class.honors-award-improved]="badge.icon === 'trending-up'"
+            [class.is-earned]="latestAwards().has(badge.id)">
+
+            <div class="honors-award-top">
+
+              <span class="honors-award-number">
+                PILOT / 0{{ i + 1 }}
+              </span>
+
+              @if (latestAwards().has(badge.id)) {
+                <span class="honors-status honors-status-earned">
+                  <span class="honors-status-dot"></span>
+                  ACHIEVED
+                </span>
+              } @else {
+                <span class="honors-status honors-status-locked">
+                  NOT YET EARNED
+                </span>
+              }
+            </div>
+
+            <!-- LUXURY MEDALLION -->
+            <div class="honors-art" aria-hidden="true">
+
+              <span class="honors-orbit honors-orbit-outer"></span>
+              <span class="honors-orbit honors-orbit-inner"></span>
+
+              <div class="honors-medallion">
+                <div class="honors-medallion-core">
+
+                  @switch (badge.icon) {
+
+                    @case ('shield-check') {
+                      <svg viewBox="0 0 64 64"
+                           fill="none"
+                           stroke="currentColor"
+                           stroke-width="2.2"
+                           stroke-linecap="round"
+                           stroke-linejoin="round">
+                        <path
+                          d="M32 7 50 14v16c0 12-7.5 21-18 27-10.5-6-18-15-18-27V14L32 7Z"/>
+                        <path d="m23 32 6 6 13-14"/>
+                      </svg>
+                    }
+
+                    @case ('award') {
+                      <svg viewBox="0 0 64 64"
+                           fill="none"
+                           stroke="currentColor"
+                           stroke-width="2.2"
+                           stroke-linecap="round"
+                           stroke-linejoin="round">
+                        <path d="M21 9h22v15c0 9-5 15-11 15s-11-6-11-15V9Z"/>
+                        <path d="M21 15H12v7c0 8 5 12 11 12"/>
+                        <path d="M43 15h9v7c0 8-5 12-11 12"/>
+                        <path d="M32 39v10 M23 55h18 M27 49h10"/>
+                        <path d="m32 17 2.3 4.8 5.2.8-3.7 3.7.9 5.2-4.7-2.5-4.7 2.5.9-5.2-3.7-3.7 5.2-.8Z"/>
+                      </svg>
+                    }
+
+                    @case ('trending-up') {
+                      <svg viewBox="0 0 64 64"
+                           fill="none"
+                           stroke="currentColor"
+                           stroke-width="2.4"
+                           stroke-linecap="round"
+                           stroke-linejoin="round">
+                        <path d="m11 45 15-15 10 9 18-22"/>
+                        <path d="M41 17h13v13"/>
+                        <path d="M11 55h43"/>
+                      </svg>
+                    }
+
+                    @default {
+                      <svg viewBox="0 0 64 64"
+                           fill="none"
+                           stroke="currentColor"
+                           stroke-width="2">
+                        <circle cx="32" cy="32" r="23"/>
+                        <path d="m23 32 6 6 13-14"/>
+                      </svg>
+                    }
+                  }
+
+                </div>
+              </div>
+
+              <span class="honors-art-point point-one"></span>
+              <span class="honors-art-point point-two"></span>
+            </div>
+
+            <!-- BADGE DETAILS -->
+            <div class="honors-award-content">
+
+              <span class="honors-award-category">
+                @switch (badge.icon) {
+                  @case ('shield-check') {
+                    ROAD DISCIPLINE
+                  }
+                  @case ('award') {
+                    CONSISTENT EXCELLENCE
+                  }
+                  @case ('trending-up') {
+                    PERFORMANCE EVOLUTION
+                  }
+                  @default {
+                    DRIVER ACHIEVEMENT
+                  }
+                }
+              </span>
+
+              <h3>{{ badge.name }}</h3>
+
+              <p>{{ badge.description }}</p>
+            </div>
+
+            <!-- AWARD DETAILS -->
+            <div class="honors-award-footer">
+
+              @if (latestAwards().get(badge.id); as award) {
+
+                <div class="honors-earned-symbol">
+                  <svg viewBox="0 0 24 24"
+                       fill="none"
+                       stroke="currentColor"
+                       stroke-width="2"
+                       aria-hidden="true">
+                    <path d="m5 12 5 5L20 7"/>
+                  </svg>
+                </div>
+
+                <div class="honors-footer-details">
+                  <span>RECOGNITION AWARDED</span>
+                  <strong>
+                    {{ award.earnedAt | date:'mediumDate' }}
+                  </strong>
+                  <small>
+                    Award period: {{ award.awardPeriod }}
+                  </small>
+                </div>
+
+              } @else {
+
+                <div class="honors-locked-symbol">
+                  <svg viewBox="0 0 24 24"
+                       fill="none"
+                       stroke="currentColor"
+                       stroke-width="1.8"
+                       aria-hidden="true">
+                    <rect x="5" y="10" width="14" height="11" rx="2"/>
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                  </svg>
+                </div>
+
+                <div class="honors-footer-details">
+                  <span>AWAITING YOUR MILESTONE</span>
+                  <strong>Keep moving forward</strong>
+                  <small>Every safe journey counts.</small>
+                </div>
+
+              }
+
+            </div>
+
+          </article>
+
+        } @empty {
+
+          <div class="honors-state">
+            <h3>No awards available</h3>
+            <p>
+              No badge definitions were returned by the API.
+            </p>
+          </div>
+
+        }
+
+      </div>
+
+      <footer class="honors-page-footer">
+        <span class="honors-footer-line"></span>
+        <span>
+          EARNED THROUGH DISCIPLINE. RECOGNIZED BY PILOT.
+        </span>
+        <span class="honors-footer-line"></span>
+      </footer>
+
+    }
+
+  </div>
+</section>

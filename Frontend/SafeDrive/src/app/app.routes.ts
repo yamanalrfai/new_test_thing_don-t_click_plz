@@ -179,12 +179,6 @@ export const routes: Routes = [
           import('./Pages/Monitoring/live-monitoring/live-monitoring')
             .then(m => m.LiveMonitoring)
       },
-      {
-        path: 'live-monitoring',
-        loadComponent: () =>
-          import('./Pages/Monitoring/live-monitoring/live-monitoring')
-            .then(m => m.LiveMonitoring)
-      },
       // FR-14 Trip Details
       {
         path: 'trips/:id',
@@ -371,7 +365,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Trips/start-end-trip/start-end-trip')
             .then(m => m.StartEndTrip)
-      }
+      },
+      {
+  path: 'my-badges',
+  loadComponent: () =>
+    import('./Pages/Driver/my-badges/my-badges')
+      .then(m => m.MyBadges)
+}
 
     ]
   },
@@ -379,7 +379,11 @@ export const routes: Routes = [
   // =========================================
   // FALLBACK ROUTE
   // =========================================
-
+{
+  path: 'badges',
+  redirectTo: 'driver/my-badges',
+  pathMatch: 'full'
+},
   {
     path: '**',
     redirectTo: 'login'
