@@ -8,9 +8,7 @@
     </div>
   </header>
 
-  <div class="score-rules-note" role="note">
-    These settings are stored by the backend. Score and risk calculations remain backend-owned.
-  </div>
+ 
 
   @if (hasUnexpectedRuleCount) {
     <div class="score-rules-warning" role="status">
@@ -64,9 +62,7 @@
           </tbody>
         </table>
       </div>
-      <footer class="sd-table-footer">
-        <span>{{ sortedRules.length }} rule{{ sortedRules.length === 1 ? '' : 's' }} loaded from the backend</span>
-      </footer>
+      
     }
   </div>
 </section>
