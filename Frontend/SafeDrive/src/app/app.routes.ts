@@ -141,6 +141,13 @@ export const routes: Routes = [
             .then(m => m.UserEdit)
       },
 
+      {
+        path: 'vehicles',
+        loadComponent: () =>
+          import('./Pages/Admin/Vehicles/vehicles-list/vehicles-list')
+            .then(m => m.VehiclesList)
+      },
+
       // Coaching Management
       {
         path: 'coaching',

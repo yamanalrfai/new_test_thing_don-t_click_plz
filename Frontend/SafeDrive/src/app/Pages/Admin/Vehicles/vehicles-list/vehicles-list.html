@@ -1,0 +1,213 @@
+<section class="sd-page-wrap">
+  <header class="sd-page-topbar">
+    <div>
+      <h1 class="sd-page-title">Vehicles Management</h1>
+      <p class="sd-page-subtitle">Search, maintain, and manage fleet vehicles.</p>
+    </div>
+    <button type="button" class="sd-btn-primary" (click)="openCreate()">
+      <span aria-hidden="true">+</span> Add Vehicle
+    </button>
+  </header>
+
+  <div class="sd-surface-card">
+    <div class="sd-filter-bar">
+      <div class="sd-filter-controls">
+        <div class="sd-search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path>
+          </svg>
+          <input class="sd-input" type="search" placeholder="Search plate or model..."
+            aria-label="Search vehicles" [ngModel]="searchTerm"
+            (ngModelChange)="onSearchInput($event)" />
+        </div>
+        <select class="sd-select" aria-label="Filter by vehicle type" [(ngModel)]="selectedType" (ngModelChange)="onFilterChange()">
+          <option value="">All Types</option>
+          @for (type of vehicleTypes; track type.value) {
+            <option [ngValue]="type.value">{{ type.label }}</option>
+          }
+        </select>
+        <select class="sd-select" aria-label="Filter by status" [(ngModel)]="selectedStatus" (ngModelChange)="onFilterChange()">
+          <option value="">All Statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+        <select class="sd-select" aria-label="Sort vehicles" [(ngModel)]="sortBy" (ngModelChange)="onFilterChange()">
+          <option value="PlateNumber">Sort: Plate</option>
+          <option value="Model">Sort: Model</option>
+          <option value="Year">Sort: Year</option>
+          <option value="Type">Sort: Type</option>
+        </select>
+        <select class="sd-select" aria-label="Sort direction" [(ngModel)]="sortDirection" (ngModelChange)="onFilterChange()">
+          <option value="asc">Ascending</option>
+          <option value="desc">Descending</option>
+        </select>
+        @if (searchTerm || selectedType || selectedStatus || sortBy !== 'PlateNumber' || sortDirection !== 'asc') {
+          <button type="button" class="sd-btn-outline" (click)="clearFilters()">Clear Filters</button>
+        }
+      </div>
+      <div class="vehicle-count">
+        @if (!loading) { {{ totalCount }} vehicle{{ totalCount === 1 ? '' : 's' }} }
+      </div>
+    </div>
+
+    @if (loadError) {
+      <div class="vehicles-error">
+        <span>{{ loadError }}</span>
+        <button type="button" class="sd-btn-outline" (click)="reload()">Retry</button>
+      </div>
+    }
+
+    @if (loading) {
+      <div class="sd-empty-state">
+        <div class="spinner-border text-primary mb-3" role="status" aria-hidden="true"></div>
+        <h3>Loading vehicles...</h3>
+      </div>
+    } @else if (vehicles.length === 0) {
+      <div class="sd-empty-state">
+        <h3>No vehicles found</h3>
+        <p>{{ totalCount === 0 && !searchTerm && !selectedType && !selectedStatus ? 'Add your first fleet vehicle to get started.' : 'Try changing or clearing the filters.' }}</p>
+        <button type="button" class="sd-btn-outline" (click)="clearFilters()">Clear Filters</button>
+      </div>
+    } @else {
+      <div class="sd-table-scroll">
+        <table class="sd-table">
+          <thead>
+            <tr>
+              <th>Vehicle</th>
+              <th>Plate</th>
+              <th>Type</th>
+              <th>Year</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (vehicle of vehicles; track vehicle.id) {
+              <tr>
+                <td>
+                  <div class="vehicle-identity">
+                    @if (photoUrl(vehicle); as image) {
+                      <img class="vehicle-photo" [src]="image" [alt]="vehicle.model" />
+                    } @else {
+                      <span class="vehicle-photo-placeholder" aria-hidden="true">CAR</span>
+                    }
+                    <span>{{ vehicle.model }}</span>
+                  </div>
+                </td>
+                <td>{{ vehicle.plateNumber }}</td>
+                <td>{{ typeLabel(vehicle.type) }}</td>
+                <td>{{ vehicle.year }}</td>
+                <td>
+                  <span class="vehicle-status" [class.is-active]="vehicle.isActive" [class.is-inactive]="!vehicle.isActive">
+                    {{ vehicle.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td class="text-end">
+                  <div class="vehicle-actions">
+                    <button type="button" class="sd-btn-outline" (click)="openEdit(vehicle)">Edit</button>
+                    @if (vehicle.isActive) {
+                      <button type="button" class="sd-btn-danger" (click)="requestDeactivate(vehicle)">Deactivate</button>
+                    } @else {
+                      <button type="button" class="sd-btn-success" [disabled]="saving" (click)="activate(vehicle)">Reactivate</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <footer class="sd-table-footer">
+      <span class="vehicle-pagination-label">
+        Showing {{ rangeStart }}–{{ rangeEnd }} of {{ totalCount }}
+      </span>
+      <div class="vehicle-pagination">
+        <label for="vehiclePageSize">Rows</label>
+        <select id="vehiclePageSize" class="sd-select page-size-select" [(ngModel)]="pageSize" (ngModelChange)="onFilterChange()">
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="20">20</option>
+          <option [ngValue]="50">50</option>
+        </select>
+        <button type="button" class="sd-page-btn" [disabled]="loading || page <= 1" (click)="previousPage()">Previous</button>
+        <span>Page {{ page }} of {{ totalPages }}</span>
+        <button type="button" class="sd-page-btn" [disabled]="loading || page >= totalPages" (click)="nextPage()">Next</button>
+      </div>
+    </footer>
+  </div>
+</section>
+
+@if (editorOpen) {
+  <div class="sd-modal-overlay" (click)="closeEditor()">
+    <section class="sd-modal-dialog vehicle-editor" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="vehicleEditorTitle">
+      <div class="sd-modal-header">
+        <h3 id="vehicleEditorTitle">{{ editingVehicle ? 'Edit Vehicle' : 'Add Vehicle' }}</h3>
+        <button type="button" class="sd-icon-btn" aria-label="Close" [disabled]="saving" (click)="closeEditor()">&#10005;</button>
+      </div>
+      <form [formGroup]="form" (ngSubmit)="saveVehicle()">
+        <div class="sd-modal-body">
+          <div class="vehicle-form-grid">
+            <label class="vehicle-field">
+              <span>Plate number</span>
+              <input class="sd-input" formControlName="plateNumber" maxlength="20" required />
+            </label>
+            <label class="vehicle-field">
+              <span>Model</span>
+              <input class="sd-input" formControlName="model" maxlength="100" required />
+            </label>
+            <label class="vehicle-field">
+              <span>Type</span>
+              <select class="sd-select" formControlName="type">
+                @for (type of vehicleTypes; track type.value) {
+                  <option [ngValue]="type.value">{{ type.label }}</option>
+                }
+              </select>
+            </label>
+            <label class="vehicle-field">
+              <span>Year</span>
+              <input class="sd-input" type="number" formControlName="year" min="1990" [max]="maxYear" required />
+            </label>
+          </div>
+          <label class="vehicle-field vehicle-photo-field">
+            <span>Vehicle photo (JPEG, PNG, or WebP; up to 3 MB)</span>
+            <input class="sd-input" type="file" accept="image/jpeg,image/png,image/webp" (change)="onImageSelected($event)" />
+          </label>
+          @if (imagePreview || existingImageUrl; as image) {
+            <img class="vehicle-preview" [src]="image" alt="Vehicle photo preview" />
+          }
+          @if (formError) {
+            <div class="sd-error-banner mt-3">{{ formError }}</div>
+          }
+        </div>
+        <div class="sd-modal-footer">
+          <button type="button" class="sd-btn-outline" [disabled]="saving" (click)="closeEditor()">Cancel</button>
+          <button type="submit" class="sd-btn-primary" [disabled]="saving">
+            {{ saving ? 'Saving...' : (editingVehicle ? 'Save Changes' : 'Create Vehicle') }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
+
+@if (deactivateTarget; as target) {
+  <div class="sd-modal-overlay" (click)="deactivateTarget = null">
+    <section class="sd-modal-dialog" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="deactivateTitle">
+      <div class="sd-modal-header">
+        <h3 id="deactivateTitle">Deactivate vehicle</h3>
+        <button type="button" class="sd-icon-btn" aria-label="Close" [disabled]="saving" (click)="deactivateTarget = null">&#10005;</button>
+      </div>
+      <div class="sd-modal-body">
+        <p class="modal-lead">Deactivate <strong>{{ target.plateNumber }} — {{ target.model }}</strong>? It will no longer be available for new trips. Existing trip history is preserved.</p>
+        @if (formError) { <div class="sd-error-banner">{{ formError }}</div> }
+      </div>
+      <div class="sd-modal-footer">
+        <button type="button" class="sd-btn-outline" [disabled]="saving" (click)="deactivateTarget = null">Cancel</button>
+        <button type="button" class="sd-btn-danger" [disabled]="saving" (click)="confirmDeactivate()">
+          {{ saving ? 'Deactivating...' : 'Deactivate Vehicle' }}
+        </button>
+      </div>
+    </section>
+  </div>
+}
