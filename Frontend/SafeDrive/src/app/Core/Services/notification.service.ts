@@ -2,12 +2,12 @@ import { HttpClient, HttpParams } from "@angular/common/http";
 import { inject, Injectable, signal } from "@angular/core";
 import { Observable, tap } from "rxjs";
 import { NotificationItem } from "../../Models/notification.model";
-import { API_URL } from "../api.config";
+import { environment } from '../../../environments/environment';
 
 @Injectable({providedIn : 'root'})
 export class NotificationService{
   private http = inject(HttpClient);
-  private baseUrl = `${API_URL}/notifications`
+ private baseUrl = `${environment.apiUrl}/notifications`;
   unreadCount = signal(0);
   
   getMine(unreadOnly = false): Observable<NotificationItem[]> {

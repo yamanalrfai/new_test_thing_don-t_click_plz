@@ -1,26 +1,39 @@
+
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
- import { DrivingEvent } from '../../Models/event-review.model';
-import { API_URL } from '../api.config';
+import { environment } from '../../../environments/environment';
+import { DrivingEvent } from '../../Models/event-review.model';
 
 @Injectable({ providedIn: 'root' })
 export class EventReviewService {
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = environment.apiUrl;
 
   getDisputes(): Observable<DrivingEvent[]> {
-    return this.http.get<DrivingEvent[]>(`${API_URL}/driving-events/disputes`);
+    return this.http.get<DrivingEvent[]>(
+      `${this.baseUrl}/driving-events/disputes`
+    );
   }
 
   markReviewed(id: number): Observable<DrivingEvent> {
-    return this.http.post<DrivingEvent>(`${API_URL}/DrivingEventReview/${id}/mark-reviewed`, {});
+    return this.http.post<DrivingEvent>(
+      `${this.baseUrl}/DrivingEventReview/${id}/mark-reviewed`,
+      {}
+    );
   }
 
   accept(id: number): Observable<DrivingEvent> {
-    return this.http.post<DrivingEvent>(`${API_URL}/DrivingEventReview/${id}/accept`, {});
+    return this.http.post<DrivingEvent>(
+      `${this.baseUrl}/DrivingEventReview/${id}/accept`,
+      {}
+    );
   }
 
   dismiss(id: number, note: string): Observable<DrivingEvent> {
-    return this.http.post<DrivingEvent>(`${API_URL}/DrivingEventReview/${id}/dismiss`, { note });
+    return this.http.post<DrivingEvent>(
+      `${this.baseUrl}/DrivingEventReview/${id}/dismiss`,
+      { note }
+    );
   }
 }
