@@ -148,6 +148,13 @@ export const routes: Routes = [
             .then(m => m.VehiclesList)
       },
 
+      {
+        path: 'score-rules',
+        loadComponent: () =>
+          import('./Pages/Admin/ScoreRules/score-rules-management/score-rules-management')
+            .then(m => m.ScoreRulesManagement)
+      },
+
       // Coaching Management
       {
         path: 'coaching',
