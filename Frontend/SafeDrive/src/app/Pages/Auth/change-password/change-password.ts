@@ -29,13 +29,19 @@ export class ChangePassword {
   message = '';
 
   form = this.fb.nonNullable.group({
-    currentPassword: ['', Validators.required],
-    newPassword: [
-      '',
-      [Validators.required, Validators.minLength(8)]
-    ],
-    confirmPassword: ['', Validators.required]
-  });
+  currentPassword: ['', Validators.required],
+
+  newPassword: [
+    '',
+    [
+      Validators.required,
+      Validators.minLength(8),
+      Validators.maxLength(100)
+    ]
+  ],
+
+  confirmPassword: ['', Validators.required]
+});
 
   submit(): void {
     if (this.loading) return;

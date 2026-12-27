@@ -23,7 +23,18 @@ export const routes: Routes = [
       import('./Pages/Auth/login/login')
         .then(m => m.Login)
   },
-
+  {
+  path: 'forgot-password',
+  loadComponent: () =>
+    import('./Pages/Auth/forgot-password/forgot-password')
+      .then(m => m.ForgotPassword)
+},
+{
+  path: 'reset-password',
+  loadComponent: () =>
+    import('./Pages/Auth/reset-password/reset-password')
+      .then(m => m.ResetPassword)
+},
   {
     path: 'change-password',
     canActivate: [signedInGuard],
