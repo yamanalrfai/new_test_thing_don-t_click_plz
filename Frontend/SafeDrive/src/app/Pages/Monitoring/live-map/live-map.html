@@ -94,15 +94,16 @@
       </div>
     }
 
-    @if (
-      mapReady() &&
-      validGpsCount() === 0 &&
-      !mapError()
-    ) {
-      <div class="sd-map-empty">
-        Waiting for events with GPS coordinates...
-      </div>
-    }
+   @if (
+  mapReady() &&
+  validGpsCount() === 0 &&
+  trackedTripCount() === 0 &&
+  !mapError()
+) {
+  <div class="sd-map-empty">
+    Waiting for live trip locations or driving events...
+  </div>
+}
 
   </div>
 

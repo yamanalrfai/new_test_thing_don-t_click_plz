@@ -116,8 +116,9 @@
 
   <!-- Live GPS Map -->
   <app-live-map
-    [events]="liveMonitoring.events()">
-  </app-live-map>
+  [events]="liveMonitoring.events()"
+  [tripTracks]="liveMonitoring.tripTracks()">
+</app-live-map>
 
   <!-- Real-Time Event Feed -->
   <app-live-events-feed

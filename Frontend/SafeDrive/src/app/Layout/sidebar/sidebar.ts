@@ -59,8 +59,7 @@ export class Sidebar {
       { label: 'Score Rules', route: '/admin/score-rules', icon: 'rules' },
       { label: 'Live Monitoring', route: '/admin/live-monitoring', icon: 'live' },
       { label: 'Reports', route: '/admin/reports', icon: 'reports' },
-      { label: 'Audit Log', route: '/admin/audit-log', icon: 'audit' },
-      { label: 'Mission Control', route: '/admin/mission-control', icon: 'mission' }
+      { label: 'Audit Log', route: '/admin/audit-log', icon: 'audit' }
     ],
 
     SafetyManager: [

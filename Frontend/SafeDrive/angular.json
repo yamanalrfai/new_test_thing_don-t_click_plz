@@ -20,17 +20,17 @@
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
             "allowedCommonJsDependencies": ["leaflet"],
-            "assets": [
-              {
-                "glob": "**/*",
-                "input": "public"
-              },
-              {
-  "glob": "maplibre-gl-*.mjs",
-  "input": "node_modules/maplibre-gl/dist",
-  "output": "/assets/maplibre/"
-}
-            ],
+           "assets": [
+  {
+    "glob": "**/*",
+    "input": "public"
+  },
+  {
+    "glob": "maplibre-gl*.mjs",
+    "input": "node_modules/maplibre-gl/dist",
+    "output": "/assets/maplibre/"
+  }
+],
 
            "styles": [
   "public/assets/tabler/css/tabler.min.css",

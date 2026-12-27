@@ -18,6 +18,8 @@ import {
   TripResponseDto,
   VehicleOption
 } from '../../../Models/trip.models';
+import { DriverSimulationService } from
+  '../../../Core/Services/driver-simulation';
 
 // Backend rule: DistanceKm must be greater than 0 (Validators.min allows 0).
 function greaterThanZero(control: AbstractControl): ValidationErrors | null {
@@ -37,6 +39,12 @@ function greaterThanZero(control: AbstractControl): ValidationErrors | null {
   styleUrl: './start-end-trip.css'
 })
 export class StartEndTrip implements OnInit {
+  private readonly driverSimulation =
+  inject(DriverSimulationService);
+
+readonly scenarios = signal<string[]>([]);
+readonly selectedScenario = signal('');
+readonly scenariosLoading = signal(false);
   private readonly fb = inject(FormBuilder);
   private readonly tripService = inject(TripService);
   private readonly toast = inject(ToastService);
@@ -62,6 +70,21 @@ export class StartEndTrip implements OnInit {
       Validators.max(MAX_TRIP_DISTANCE_KM)
     ]]
   });
+  loadScenarios(): void {
+  this.scenariosLoading.set(true);
+
+  this.driverSimulation.getScenarios().subscribe({
+    next: scenarios => {
+      this.scenarios.set(scenarios);
+      this.scenariosLoading.set(false);
+    },
+    error: (error: HttpErrorResponse) => {
+      this.scenariosLoading.set(false);
+      this.scenarios.set([]);
+      console.error('Unable to load driving scenarios:', error);
+    }
+  });
+}
 
   get distance() {
     return this.endForm.controls.distanceKm;
@@ -69,6 +92,7 @@ export class StartEndTrip implements OnInit {
 
   ngOnInit(): void {
     this.checkActiveTrip();
+    this.loadScenarios();
   }
 
   // Shows the active trip if there is one, otherwise loads the vehicles.
@@ -87,33 +111,46 @@ export class StartEndTrip implements OnInit {
       });
   }
 
-  startTrip(): void {
-    if (this.submitting()) return; // prevents double submit
+  
+startTrip(): void {
+  if (this.submitting()) return;
 
-    if (this.startForm.invalid) {
-      this.startForm.markAllAsTouched();
-      return;
-    }
-
-    this.submitting.set(true);
-    this.errorMessage.set('');
-
-    this.tripService.startTrip(this.startForm.getRawValue().vehicleId!)
-      .pipe(finalize(() => this.submitting.set(false)))
-      .subscribe({
-        next: trip => {
-          this.activeTrip.set(trip);
-          this.startForm.reset();
-          this.toast.success('Your trip has started. Drive safely!');
-        },
-        error: (error: HttpErrorResponse) => {
-          this.showError(error, 'Unable to start the trip.');
-
-          // 409: a trip is already in progress (e.g. started on another device).
-          if (error.status === 409) this.checkActiveTrip();
-        }
-      });
+  if (this.startForm.invalid) {
+    this.startForm.markAllAsTouched();
+    return;
   }
+
+  const vehicleId = this.startForm.getRawValue().vehicleId!;
+  const scenario = this.selectedScenario() || undefined;
+
+  this.submitting.set(true);
+  this.errorMessage.set('');
+
+  this.tripService.startTrip(vehicleId, scenario)
+    .pipe(finalize(() => this.submitting.set(false)))
+    .subscribe({
+      next: trip => {
+        this.activeTrip.set(trip);
+
+        this.startForm.reset();
+        this.selectedScenario.set('');
+
+        this.toast.success(
+          scenario
+            ? 'Trip started! Driving simulation is running.'
+            : 'Your trip has started. Drive safely!'
+        );
+      },
+      error: (error: HttpErrorResponse) => {
+        this.showError(error, 'Unable to start the trip.');
+
+        if (error.status === 409) {
+          this.checkActiveTrip();
+        }
+      }
+    });
+}
+
 
   endTrip(): void {
     const trip = this.activeTrip();

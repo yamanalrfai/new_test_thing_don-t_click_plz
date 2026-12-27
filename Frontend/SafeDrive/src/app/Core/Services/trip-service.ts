@@ -1,7 +1,6 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { map, Observable } from 'rxjs';
-
 import { environment } from '../../../environments/environment';
 import {
   DEFAULT_TRIP_FILTER,
@@ -83,10 +82,20 @@ export class TripService {
   }
 
   // Driver: starts a trip. Returns 409 if the driver already has an active trip.
-  startTrip(vehicleId: number): Observable<TripResponseDto> {
-    const body: StartTripDto = { vehicleId };
-    return this.http.post<TripResponseDto>(`${this.baseUrl}/start`, body);
-  }
+ startTrip(
+  vehicleId: number,
+  scenario?: string
+): Observable<TripResponseDto> {
+  const body: StartTripDto = {
+    vehicleId,
+    ...(scenario ? { scenario } : {})
+  };
+
+  return this.http.post<TripResponseDto>(
+    `${this.baseUrl}/start`,
+    body
+  );
+}
 
   // Driver: ends the trip. The response contains the score calculated by the backend.
   endTrip(tripId: number, distanceKm: number): Observable<TripResponseDto> {

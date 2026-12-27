@@ -1,0 +1,305 @@
+
+<section class="mission-page">
+
+  <!-- Page Header -->
+  <div class="page-heading">
+    <div>
+      <h1>Mission Control</h1>
+      <p>
+        Run driving simulations and monitor their progress.
+      </p>
+    </div>
+
+    <span class="admin-tag">Admin Only</span>
+  </div>
+
+
+  <!-- Simulation Configuration -->
+  <div class="mission-panel">
+    <h2>Simulation Configuration</h2>
+    <p>Configure and start a simulation.</p>
+
+    <form
+      [formGroup]="form"
+      (ngSubmit)="start()">
+
+      <div class="form-grid">
+
+        <label>
+          Selected Scenario
+
+          <select
+            formControlName="scenario"
+            [disabled]="isActive() || starting()">
+
+            @for (scenario of scenarios(); track scenario) {
+              <option [value]="scenario">
+                {{ scenarioLabel(scenario) }}
+              </option>
+            }
+          </select>
+        </label>
+
+        <label>
+          Vehicle ID
+
+          <input
+            type="number"
+            min="1"
+            formControlName="vehicleId"
+            placeholder="Enter vehicle ID">
+        </label>
+
+      </div>
+
+      <div class="actions">
+
+        <button
+          type="submit"
+          class="mission-btn primary"
+          [disabled]="
+            form.invalid ||
+            starting() ||
+            isActive() ||
+            loadingScenarios() ||
+            scenarios().length === 0
+          ">
+
+          @if (starting()) {
+            Starting...
+          } @else {
+            Start Simulation
+          }
+        </button>
+
+        @if (isActive()) {
+          <button
+            type="button"
+            class="mission-btn danger"
+            [disabled]="
+              cancelling() ||
+              simulation()?.status === 'Cancelling'
+            "
+            (click)="cancel()">
+
+            @if (cancelling()) {
+              Cancelling...
+            } @else {
+              Cancel Simulation
+            }
+          </button>
+        }
+
+      </div>
+    </form>
+  </div>
+
+  <!-- Error Message -->
+  @if (error()) {
+    <div class="mission-panel error">
+      {{ error() }}
+    </div>
+  }
+
+  <!-- Simulation Progress & Results -->
+  @if (simulation(); as run) {
+
+    <div class="mission-panel">
+
+      <!-- Status -->
+      <div class="status-heading">
+        <h2>Simulation Progress</h2>
+
+        <span
+          class="status-pill"
+          [class.completed]="run.status === 'Completed'"
+          [class.failed]="run.status === 'Failed'">
+
+          {{ run.status }}
+        </span>
+      </div>
+
+      <!-- Progress Percentage -->
+      <div class="progress-meta">
+        <strong>
+          {{ run.progressPercent }}%
+        </strong>
+
+        <span>
+          {{ scenarioLabel(run.scenario) }}
+        </span>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-track">
+        <div
+          class="progress-fill"
+          [style.width.%]="run.progressPercent">
+        </div>
+      </div>
+
+<!-- Simulation Information -->
+<section class="mc-information">
+  <h3>Simulation Information</h3>
+
+  <div class="mc-info-list">
+    <div class="mc-info-item">
+      <span>Simulation ID</span>
+      <strong>{{ run.id }}</strong>
+    </div>
+
+    <div class="mc-info-item">
+      <span>Scenario</span>
+      <strong>{{ scenarioLabel(run.scenario) }}</strong>
+    </div>
+
+    <div class="mc-info-item">
+      <span>Vehicle ID</span>
+      <strong>#{{ run.vehicleId }}</strong>
+    </div>
+
+    <div class="mc-info-item">
+      <span>Status</span>
+      <strong class="mc-info-status">{{ run.status }}</strong>
+    </div>
+  </div>
+
+  <div class="mc-timeline">
+    <div class="mc-timeline-item">
+      <span class="mc-timeline-dot"></span>
+      <div>
+        <small>QUEUED</small>
+        <strong>{{ run.queuedAtUtc | date:'medium' }}</strong>
+      </div>
+    </div>
+
+    <div class="mc-timeline-item">
+      <span class="mc-timeline-dot"></span>
+      <div>
+        <small>STARTED</small>
+        <strong>
+          {{ run.startedAtUtc
+            ? (run.startedAtUtc | date:'medium')
+            : '—' }}
+        </strong>
+      </div>
+    </div>
+
+    <div class="mc-timeline-item">
+      <span class="mc-timeline-dot"></span>
+      <div>
+        <small>FINISHED</small>
+        <strong>
+          {{ run.finishedAtUtc
+            ? (run.finishedAtUtc | date:'medium')
+            : '—' }}
+        </strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+     <!-- Live Progress Details -->
+@if (run.progress) {
+  <section class="mc-activity-section">
+    <div class="mc-section-header">
+      <div>
+        <span class="mc-eyebrow">LIVE ACTIVITY</span>
+        <h3>Live Progress Details</h3>
+      </div>
+
+      <span class="mc-live-indicator">
+        <span></span>
+        Live Tracking
+      </span>
+    </div>
+
+    <div class="mc-activity-list">
+      @for (
+        item of detailRows(run.progress);
+        track $index;
+        let i = $index
+      ) {
+        <div class="mc-activity-item">
+          <div class="mc-activity-marker">
+            <span class="mc-activity-dot"></span>
+          </div>
+
+          <div class="mc-activity-content">
+            <div class="mc-activity-title">
+              <span>{{ item.label }}</span>
+              <small>{{ i + 1 }}</small>
+            </div>
+
+            <strong>{{ item.value }}</strong>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+}
+
+
+<!-- Simulation Results -->
+@if (run.result) {
+  <section class="mc-results-section">
+
+    <div class="mc-section-header">
+      <div>
+        <span class="mc-eyebrow">FINAL REPORT</span>
+        <h3>Simulation Results</h3>
+      </div>
+    </div>
+
+    <div class="mc-report-wrapper">
+      <table class="mc-report-table">
+        <thead>
+          <tr>
+            <th>NO.</th>
+            <th>METRIC</th>
+            <th>RESULT</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (
+            item of detailRows(run.result);
+            track $index
+          ) {
+            <tr>
+              <td class="mc-report-index">
+                {{ ($index + 1).toString().padStart(2, '0') }}
+              </td>
+
+              <td class="mc-report-label">
+                {{ item.label }}
+              </td>
+
+              <td class="mc-report-value">
+                {{ item.value }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+}
+
+
+
+      <!-- Simulation Error -->
+      @if (run.error) {
+
+        <div class="error">
+          {{ run.error }}
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</section>

@@ -81,11 +81,6 @@ export function tripDuration(startedAt: string, endedAt: string | null): string 
   return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 }
 
-// Bodies for POST /api/Trips/start and POST /api/Trips/{id}/end.
-export interface StartTripDto {
-  vehicleId: number;
-}
-
 export interface EndTripDto {
   distanceKm: number;
 }
@@ -173,4 +168,9 @@ export interface VehicleOption {
   id: number;
   plateNumber: string;
   model: string;
+}
+
+export interface StartTripDto {
+  vehicleId: number;
+  scenario?: string;
 }

@@ -51,7 +51,7 @@ export class LiveMonitoring implements OnInit, OnDestroy {
 
       const events = this.liveMonitoring.events();
 
-      // Ignore events already present when this page opens.
+      // Ignore events already present when the page opens.
       if (!this.notificationsInitialized) {
 
         for (const event of events) {
@@ -62,7 +62,7 @@ export class LiveMonitoring implements OnInit, OnDestroy {
         return;
       }
 
-      // Detect only newly received events.
+      // Detect newly received events.
       const newEvents = events.filter(
         event => !this.notifiedEventIds.has(event.id)
       );
@@ -88,13 +88,13 @@ export class LiveMonitoring implements OnInit, OnDestroy {
     void this.liveMonitoring.disconnect();
   }
 
- showOnMap(event: DrivingEventResponseDto): void {
-  this.liveMap()?.focusOnEvent(event);
-}
+  showOnMap(event: DrivingEventResponseDto): void {
+    this.liveMap()?.focusOnEvent(event);
+  }
 
-reconnect(): void {
-  void this.liveMonitoring.connect();
-}
+  reconnect(): void {
+    void this.liveMonitoring.connect();
+  }
 
   private notifyNewEvent(
     event: DrivingEventResponseDto
@@ -111,7 +111,6 @@ reconnect(): void {
 
     const message = `${driver} - ${eventType}${speed}`;
 
-    // High-severity events need stronger attention.
     if (event.isHighSeverity) {
 
       this.toastService.warning(
@@ -122,7 +121,6 @@ reconnect(): void {
       return;
     }
 
-    // Normal and medium events.
     this.toastService.info(
       message,
       'New Driving Event'

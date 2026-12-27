@@ -23,7 +23,18 @@ export const routes: Routes = [
       import('./Pages/Auth/login/login')
         .then(m => m.Login)
   },
-
+  {
+  path: 'forgot-password',
+  loadComponent: () =>
+    import('./Pages/Auth/forgot-password/forgot-password')
+      .then(m => m.ForgotPassword)
+},
+{
+  path: 'reset-password',
+  loadComponent: () =>
+    import('./Pages/Auth/reset-password/reset-password')
+      .then(m => m.ResetPassword)
+},
   {
     path: 'change-password',
     canActivate: [signedInGuard],
@@ -147,12 +158,12 @@ export const routes: Routes = [
       },
 
       // Driving Events - Placeholder
-      {
-        path: 'events',
-        loadComponent: () =>
-          import('./Pages/Disputes/event-review-placeholder/event-review-placeholder')
-            .then(m => m.EventReviewPlaceholder)
-      },
+     {
+  path: 'events',
+  loadComponent: () =>
+    import('./Pages/DrivingEvents/driving-events/driving-events')
+      .then(m => m.DrivingEvents)
+},
 
       // Trips Management
       {
@@ -161,12 +172,19 @@ export const routes: Routes = [
           import('./Pages/Trips/trips-management/trips-management')
             .then(m => m.TripsManagement)
       },
+      // Live Monitoring - Admin
       {
-  path: 'live-monitoring',
-  loadComponent: () =>
-    import('./Pages/Monitoring/live-monitoring/live-monitoring')
-      .then(m => m.LiveMonitoring)
-},
+        path: 'live-monitoring',
+        loadComponent: () =>
+          import('./Pages/Monitoring/live-monitoring/live-monitoring')
+            .then(m => m.LiveMonitoring)
+      },
+      {
+        path: 'live-monitoring',
+        loadComponent: () =>
+          import('./Pages/Monitoring/live-monitoring/live-monitoring')
+            .then(m => m.LiveMonitoring)
+      },
       // FR-14 Trip Details
       {
         path: 'trips/:id',
@@ -235,6 +253,12 @@ export const routes: Routes = [
           import('./Pages/Disputes/dispute-list/dispute-list')
             .then(m => m.DisputeList)
       },
+      {
+  path: 'events',
+  loadComponent: () =>
+    import('./Pages/DrivingEvents/driving-events/driving-events')
+      .then(m => m.DrivingEvents)
+},
 
       // Event Review - Placeholder
       {
@@ -280,8 +304,7 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Drivers/driver-details/driver-details')
             .then(m => m.DriverDetails)
-      }
-
+      },
     ]
   },
 
