@@ -2,12 +2,12 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { DashboardKpis, EventsByTypePoint, FleetScorePoint } from '../../Models/dashboard.model';
-import { API_URL } from '../api.config';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
   private http = inject(HttpClient);
-  private base = `${API_URL}/dashboard`;
+  private base = `${environment.apiUrl}/dashboard`;
 
   getKpis(role: 'Admin' | 'SafetyManager'): Observable<DashboardKpis> {
     const path = role === 'Admin' ? 'admin' : 'safety-manager';
