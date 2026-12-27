@@ -7,7 +7,8 @@ import { environment } from '../../../environments/environment';
 
 import {
   ForgotPasswordRequest,
-  ForgotPasswordResponse
+  ForgotPasswordResponse,
+  ResetPasswordRequest
 } from '../../Models/password-recovery.models';
 
 @Service()
@@ -24,4 +25,12 @@ export class PasswordRecoveryService {
       request
     );
   }
+  resetPassword(
+  request: ResetPasswordRequest
+): Observable<void> {
+  return this.http.post<void>(
+    `${this.baseUrl}/reset-password`,
+    request
+  );
+}
 }
