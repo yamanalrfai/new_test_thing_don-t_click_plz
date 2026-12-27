@@ -6,6 +6,7 @@ import { environment } from '../../../environments/environment';
 
 import {
   DashboardKpisDto,
+  DriverScorecardDto,
   FleetScoreHistoryDto,
   EventsByTypeDto
 } from '../../Models/dashboard.models';
@@ -22,6 +23,12 @@ export class DashboardService {
   getAdminKpis(): Observable<DashboardKpisDto> {
     return this.http.get<DashboardKpisDto>(
       `${this.baseUrl}/admin/kpis`
+    );
+  }
+
+  getDriverDashboard(): Observable<DriverScorecardDto> {
+    return this.http.get<DriverScorecardDto>(
+      `${this.baseUrl}/driver`
     );
   }
 

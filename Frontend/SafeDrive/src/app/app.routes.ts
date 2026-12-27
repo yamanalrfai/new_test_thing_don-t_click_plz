@@ -346,8 +346,8 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         loadComponent: () =>
-          import('./Pages/Dashboard/dashboard-home/dashboard-home')
-            .then(m => m.DashboardHome)
+          import('./Pages/Dashboard/driver-dashboard/driver-dashboard')
+            .then(m => m.DriverDashboard)
       },
 
       {
