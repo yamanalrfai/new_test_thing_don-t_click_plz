@@ -1,0 +1,108 @@
+<section class="score-performance">
+  <header class="performance-heading">
+    <div>
+      <span class="performance-eyebrow">YOUR DRIVING RECORD</span>
+      <h1>Score &amp; Performance</h1>
+      <p>Review your driving score, performance history, and recent driving statistics.</p>
+    </div>
+    <button
+      type="button"
+      class="btn btn-outline-primary"
+      [disabled]="scoreLoading() || historyLoading()"
+      (click)="loadPerformance()">
+      {{ scoreLoading() || historyLoading() ? 'Loading...' : 'Refresh Data' }}
+    </button>
+  </header>
+
+  @if (scoreError()) {
+    <div class="alert alert-danger" role="alert">
+      <span>{{ scoreError() }}</span>
+      <button type="button" class="btn btn-outline-danger ms-3" (click)="loadPerformance()">Retry</button>
+    </div>
+  }
+
+  @if (scoreLoading()) {
+    <div class="performance-state" role="status">Loading your score and statistics...</div>
+  } @else if (score(); as current) {
+    <div class="performance-stat-grid">
+      <article class="performance-stat-card">
+        <span class="performance-stat-label">Current score</span>
+        @if (current.score === null) {
+          <strong class="performance-stat-value">No score yet</strong>
+        } @else {
+          <strong class="performance-stat-value">{{ current.score | number: '1.0-1' }}<small> / 100</small></strong>
+        }
+        <span class="performance-stat-caption">Current score from SafeDrive</span>
+      </article>
+
+      <article class="performance-stat-card">
+        <span class="performance-stat-label">Risk level</span>
+        <strong class="performance-risk" [class]="riskClasses[current.riskLevel]">
+          {{ riskLabels[current.riskLevel] }}
+        </strong>
+        <span class="performance-stat-caption">Risk level from SafeDrive</span>
+      </article>
+
+      <article class="performance-stat-card">
+        <span class="performance-stat-label">Completed trips</span>
+        <strong class="performance-stat-value">{{ current.tripsCount }}</strong>
+        <span class="performance-stat-caption">Last 30 days</span>
+      </article>
+
+      <article class="performance-stat-card">
+        <span class="performance-stat-label">Distance driven</span>
+        <strong class="performance-stat-value">{{ current.totalDistanceKm | number: '1.0-1' }}<small> km</small></strong>
+        <span class="performance-stat-caption">Last 30 days</span>
+      </article>
+    </div>
+  }
+
+  @if (chartError()) {
+    <div class="alert alert-warning" role="status">{{ chartError() }}</div>
+  }
+
+  <article class="performance-history-card">
+    <header class="performance-card-header">
+      <div>
+        <h2>Performance history</h2>
+        <p>Daily driving scores recorded by SafeDrive</p>
+      </div>
+      <span class="performance-period">Last 30 days</span>
+    </header>
+
+    @if (historyLoading()) {
+      <div class="performance-state" role="status">Loading score history...</div>
+    } @else if (historyError()) {
+      <div class="alert alert-danger m-3" role="alert">
+        <span>{{ historyError() }}</span>
+        <button type="button" class="btn btn-outline-danger ms-3" (click)="loadPerformance()">Retry</button>
+      </div>
+    } @else if (history().length === 0) {
+      <div class="performance-state">No score history is available for the last 30 days.</div>
+    } @else {
+      <div class="performance-chart-wrap">
+        <div #historyChart class="performance-chart" role="img" aria-label="Daily driving score history chart"></div>
+      </div>
+      <div class="performance-table-wrap">
+        <table class="performance-history-table">
+          <thead>
+            <tr><th>Date</th><th>Score</th><th>Risk level</th></tr>
+          </thead>
+          <tbody>
+            @for (entry of history(); track entry.date) {
+              <tr>
+                <td>{{ entry.date | date: 'MMM d, y' }}</td>
+                <td>{{ entry.score | number: '1.0-1' }}</td>
+                <td>
+                  <span class="performance-risk" [class]="riskClasses[entry.riskLevel]">
+                    {{ riskLabels[entry.riskLevel] }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </article>
+</section>

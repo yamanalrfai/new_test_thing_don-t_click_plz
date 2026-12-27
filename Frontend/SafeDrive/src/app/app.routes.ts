@@ -385,6 +385,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./Pages/Trips/start-end-trip/start-end-trip')
             .then(m => m.StartEndTrip)
+      },
+      {
+        path: 'score',
+        loadComponent: () =>
+          import('./Pages/Drivers/score-performance/score-performance')
+            .then(m => m.ScorePerformance)
       }
 
     ]
