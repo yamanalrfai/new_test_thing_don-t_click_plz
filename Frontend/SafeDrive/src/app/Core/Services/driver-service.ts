@@ -36,6 +36,16 @@ export class DriverService {
     return this.http.get<DriverScoreHistoryDto[]>(`${this.apiUrl}/scores/drivers/${driverId}/history`);
   }
 
+  // Driver: current score, risk level, trip count, and distance for the last 30 days.
+  getMyScore(): Observable<DriverScoreResponseDto> {
+    return this.http.get<DriverScoreResponseDto>(`${this.apiUrl}/scores/my-score`);
+  }
+
+  // Driver: own daily score and risk history for the last 30 days.
+  getMyHistory(): Observable<DriverScoreHistoryDto[]> {
+    return this.http.get<DriverScoreHistoryDto[]>(`${this.apiUrl}/scores/my-history`);
+  }
+
   // Sends only the values that are set, so empty filters are not applied.
   private toParams(filter: DriverFilterDto): HttpParams {
     let params = new HttpParams();

@@ -4,7 +4,14 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EventReviewService } from '../../../Core/Services/event-review.service';
 import { DrivingEvent } from '../../../Models/event-review.model';
-import { EVENT_TYPE_LABEL, EventReviewStatus, SEVERITY_LABEL, STATUS_LABEL } from '../../../Core/enums';
+import {
+  EVENT_TYPE_LABELS,
+  EventReviewStatus,
+  EventType,
+  REVIEW_STATUS_LABELS,
+  SEVERITY_LABELS,
+  SeverityLevel
+} from '../../../Models/trip.models';
 
 @Component({
   selector: 'app-event-review-list',
@@ -36,9 +43,9 @@ export class EventReviewList implements OnInit {
     });
   }
 
-  typeLabel(t: number): string { return EVENT_TYPE_LABEL[t] ?? String(t); }
-  severityLabel(s: number): string { return SEVERITY_LABEL[s] ?? String(s); }
-  statusLabel(s: number): string { return STATUS_LABEL[s] ?? String(s); }
+  typeLabel(t: number): string { return EVENT_TYPE_LABELS[t as EventType] ?? String(t); }
+  severityLabel(s: number): string { return SEVERITY_LABELS[s as SeverityLevel] ?? String(s); }
+  statusLabel(s: number): string { return REVIEW_STATUS_LABELS[s as EventReviewStatus] ?? String(s); }
 
   severityClass(s: number): string {
     switch (s) {

@@ -1,0 +1,100 @@
+:host {
+  display: block;
+}
+
+.score-rules-note,
+.score-rules-warning,
+.score-rules-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px 15px;
+  border: 1px solid #294666;
+  border-radius: 8px;
+  background: #102138;
+  color: #b8cce2;
+  font-size: 13px;
+}
+
+.score-rules-warning {
+  border-color: rgba(224, 169, 60, 0.4);
+  background: rgba(155, 110, 22, 0.12);
+  color: #edca7d;
+}
+
+.score-rules-error {
+  margin: 14px 20px;
+  border-color: rgba(235, 87, 87, 0.35);
+  background: rgba(214, 57, 57, 0.12);
+  color: #ffaaaa;
+}
+
+.score-rule-event {
+  color: #ecf4ff;
+  font-weight: 600;
+}
+
+.score-rule-status {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.score-rule-status.is-active {
+  background: rgba(36, 185, 112, 0.15);
+  color: #72e6aa;
+}
+
+.score-rule-status.is-inactive {
+  background: rgba(145, 164, 185, 0.14);
+  color: #a7b6c8;
+}
+
+.score-rule-editor {
+  width: min(100% - 28px, 480px);
+}
+
+.score-rule-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #a9bfd8;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.score-rule-field .sd-input {
+  width: 100%;
+}
+
+.score-rule-field small {
+  color: #8ca5c0;
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+.score-rule-field-error {
+  margin-top: 6px;
+  color: #ff9b9b;
+  font-size: 12px;
+}
+
+.score-rule-active-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+  color: #d7e5f5;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.score-rule-active-field input {
+  width: 16px;
+  height: 16px;
+  accent-color: #3296e5;
+}

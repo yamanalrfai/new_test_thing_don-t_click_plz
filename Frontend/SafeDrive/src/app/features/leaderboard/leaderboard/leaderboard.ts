@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { LeaderboardService } from '../../../Core/Services/leaderboard.service';
 import { getRole } from '../../../Core/role';
 import { LeaderboardEntry, MyRanking } from '../../../Models/leaderboard.model';
-import { RISK_LABEL } from '../../../Core/enums';
+import { RISK_LEVEL_LABELS, RiskLevel } from '../../../Models/driver.models';
 
 @Component({
   selector: 'app-leaderboard',
@@ -33,7 +33,7 @@ export class Leaderboard implements OnInit {
   }
 
   riskLabel(r?: number): string {
-    return r === undefined ? '' : (RISK_LABEL[r] ?? '');
+    return r === undefined ? '' : (RISK_LEVEL_LABELS[r as RiskLevel] ?? '');
   }
 
   rankClass(rank: number): string {

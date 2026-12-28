@@ -161,6 +161,20 @@ export const routes: Routes = [
             .then(m => m.UserEdit)
       },
 
+      {
+        path: 'vehicles',
+        loadComponent: () =>
+          import('./Pages/Admin/Vehicles/vehicles-list/vehicles-list')
+            .then(m => m.VehiclesList)
+      },
+
+      {
+        path: 'score-rules',
+        loadComponent: () =>
+          import('./Pages/Admin/ScoreRules/score-rules-management/score-rules-management')
+            .then(m => m.ScoreRulesManagement)
+      },
+
       // Coaching Management
       {
         path: 'coaching',
@@ -352,8 +366,8 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         loadComponent: () =>
-          import('./Pages/Dashboard/dashboard-home/dashboard-home')
-            .then(m => m.DashboardHome)
+          import('./Pages/Dashboard/driver-dashboard/driver-dashboard')
+            .then(m => m.DriverDashboard)
       },
 
       {
@@ -393,17 +407,23 @@ export const routes: Routes = [
             .then(m => m.StartEndTrip)
       },
       {
-  path: 'my-badges',
-  loadComponent: () =>
-    import('./Pages/Driver/my-badges/my-badges')
-      .then(m => m.MyBadges)
-},
-{
-  path: 'leaderboard',
-  loadComponent: () =>
-    import('./features/leaderboard/leaderboard/leaderboard')
-      .then(m => m.Leaderboard)
-}
+        path: 'score',
+        loadComponent: () =>
+          import('./Pages/Drivers/score-performance/score-performance')
+            .then(m => m.ScorePerformance)
+      },
+      {
+        path: 'my-badges',
+        loadComponent: () =>
+          import('./Pages/Driver/my-badges/my-badges')
+            .then(m => m.MyBadges)
+      },
+      {
+        path: 'leaderboard',
+        loadComponent: () =>
+          import('./features/leaderboard/leaderboard/leaderboard')
+            .then(m => m.Leaderboard)
+      }
 
     ]
   },

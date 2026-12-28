@@ -1,0 +1,99 @@
+<section class="driver-dashboard">
+  <header class="driver-dashboard-heading">
+    <div>
+      <span class="driver-dashboard-eyebrow">YOUR SAFETY OVERVIEW</span>
+      <h1>Driver Dashboard</h1>
+      @if (scorecard(); as data) {
+        <p>Welcome back, {{ data.driverName }}. Here is your latest driving performance.</p>
+      } @else {
+        <p>Your current score, weekly history, and driving events.</p>
+      }
+    </div>
+    <button type="button" class="btn btn-outline-primary" [disabled]="loading()" (click)="loadDashboard()">
+      {{ loading() ? 'Loading...' : 'Refresh Data' }}
+    </button>
+  </header>
+
+  @if (loading()) {
+    <div class="driver-dashboard-state" role="status">Loading your dashboard...</div>
+  } @else if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="btn btn-outline-danger ms-3" (click)="loadDashboard()">Retry</button>
+    </div>
+  } @else if (scorecard(); as data) {
+    <div class="driver-score-overview">
+      <article class="driver-summary-card">
+        <span class="driver-summary-label">Current driving score</span>
+        @if (data.currentScore === null) {
+          <strong class="driver-summary-value">No score yet</strong>
+        } @else {
+          <strong class="driver-summary-value">{{ data.currentScore | number: '1.0-1' }}<small> / 100</small></strong>
+        }
+        <span class="driver-summary-hint">Provided by SafeDrive scoring</span>
+      </article>
+
+      <article class="driver-summary-card">
+        <span class="driver-summary-label">Current risk level</span>
+        <strong class="driver-summary-risk" [class]="riskClasses[data.riskLevel]">
+          {{ riskLabels[data.riskLevel] }}
+        </strong>
+        <span class="driver-summary-hint">Provided by SafeDrive API</span>
+      </article>
+    </div>
+
+    @if (chartError()) {
+      <div class="alert alert-warning" role="status">{{ chartError() }}</div>
+    }
+
+    <div class="driver-chart-grid">
+      <article class="driver-chart-card">
+        <header class="driver-chart-header">
+          <div>
+            <h2>Weekly score history</h2>
+            <p>Your score trend as recorded by SafeDrive</p>
+          </div>
+          <span class="driver-period">Last 8 weeks</span>
+        </header>
+        <div class="driver-chart-content">
+          <div #weeklyChart class="driver-chart-container" role="img" aria-label="Weekly driving score history chart"></div>
+          @if (data.weeklyScores.length === 0) {
+            <p class="driver-chart-message">No weekly score history is available yet.</p>
+          }
+        </div>
+        @if (data.weeklyScores.length > 0) {
+          <div class="driver-history-table-wrap">
+            <table class="driver-history-table">
+              <thead><tr><th>Week</th><th>Score</th><th>Risk level</th></tr></thead>
+              <tbody>
+                @for (entry of data.weeklyScores; track entry.date) {
+                  <tr>
+                    <td>{{ entry.date | date: 'MMM d, y' }}</td>
+                    <td>{{ entry.score | number: '1.0-1' }}</td>
+                    <td>{{ riskLabels[entry.riskLevel] }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </article>
+
+      <article class="driver-chart-card">
+        <header class="driver-chart-header">
+          <div>
+            <h2>Events by type</h2>
+            <p>Your driving events grouped by event type</p>
+          </div>
+          <span class="driver-period">Last 30 days</span>
+        </header>
+        <div class="driver-chart-content">
+          <div #eventsChart class="driver-chart-container" role="img" aria-label="Driving events grouped by event type chart"></div>
+          @if (!hasEvents()) {
+            <p class="driver-chart-message">No driving events in this period.</p>
+          }
+        </div>
+      </article>
+    </div>
+  }
+</section>
