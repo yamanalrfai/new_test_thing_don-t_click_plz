@@ -16,6 +16,7 @@ import { provideClientHydration } from '@angular/platform-browser';
 import { routes } from './app.routes';
 import { authInterceptor } from './Core/Interceptor/auth-interceptor';
 import { errorInterceptor } from './Core/Interceptor/error-interceptor';
+import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -30,7 +31,7 @@ export const appConfig: ApplicationConfig = {
         errorInterceptor
       ])
     ),
-
+provideCharts(withDefaultRegisterables()),
     provideClientHydration()
   ]
 };
