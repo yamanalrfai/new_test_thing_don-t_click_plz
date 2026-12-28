@@ -1,0 +1,149 @@
+<section class="sd-page-wrap">
+  <header class="sd-page-topbar">
+    <div>
+      <h1 class="sd-page-title">Reports &amp; Analytics</h1>
+      <p class="sd-page-subtitle">View a driver's scorecard for a date range and export it to PDF or Excel.</p>
+    </div>
+  </header>
+
+  <form class="sd-surface-card report-filters" [formGroup]="form" (ngSubmit)="generate()">
+    <div class="report-driver">
+      <label class="sd-field-label" for="reportDriver">Driver</label>
+      <select id="reportDriver" class="sd-select" formControlName="driverId">
+        <option [ngValue]="null">{{ driversLoading() ? 'Loading drivers...' : 'Choose a driver' }}</option>
+        @for (driver of drivers(); track driver.id) {
+          <option [ngValue]="driver.id">{{ driver.fullName }}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label class="sd-field-label" for="reportFrom">From</label>
+      <input id="reportFrom" type="date" class="sd-input" formControlName="fromDate" />
+    </div>
+    <div>
+      <label class="sd-field-label" for="reportTo">To</label>
+      <input id="reportTo" type="date" class="sd-input" formControlName="toDate" />
+    </div>
+    <button type="submit" class="sd-btn-primary" [disabled]="loading()">
+      {{ loading() ? 'Loading...' : 'Show Scorecard' }}
+    </button>
+  </form>
+
+  @if (driversError()) {
+    <div class="sd-error-banner report-banner" role="alert">
+      <span>{{ driversError() }}</span>
+      <button type="button" class="sd-btn-outline" (click)="loadDrivers()">Retry</button>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="sd-error-banner report-banner" role="alert">{{ errorMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="sd-surface-card report-state" role="status">Loading the scorecard...</div>
+  } @else if (report(); as data) {
+    <div class="report-heading">
+      <div>
+        <h2>{{ data.driverName }}</h2>
+        <p>{{ data.fromDate | date: 'MMM d, y' : 'UTC' }} to {{ data.toDate | date: 'MMM d, y' : 'UTC' }}. Dates and times are in UTC, as in the exported files.</p>
+      </div>
+      <div class="report-actions">
+        <button type="button" class="sd-btn-outline" [disabled]="exporting()" (click)="export('pdf')">
+          {{ exporting() === 'pdf' ? 'Exporting...' : 'Export PDF' }}
+        </button>
+        <button type="button" class="sd-btn-outline" [disabled]="exporting()" (click)="export('excel')">
+          {{ exporting() === 'excel' ? 'Exporting...' : 'Export Excel' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- The score and risk level come from the API and are the current ones, not for the date range. -->
+    <div class="report-stats">
+      <article class="sd-surface-card report-stat">
+        <span>Current score</span>
+        @if (data.score === null) {
+          <strong>No score yet</strong>
+        } @else {
+          <strong>{{ data.score | number: '1.0-1' }}<small> / 100</small></strong>
+        }
+      </article>
+      <article class="sd-surface-card report-stat">
+        <span>Current risk level</span>
+        <strong class="report-risk" [class]="riskClass(data.riskLevel)">{{ riskLabel(data.riskLevel) }}</strong>
+      </article>
+      <article class="sd-surface-card report-stat">
+        <span>Trips in this period</span>
+        <strong>{{ data.trips.length }}</strong>
+      </article>
+      <article class="sd-surface-card report-stat">
+        <span>Distance in this period</span>
+        <strong>{{ data.totalDistanceKm | number: '1.0-1' }}<small> km</small></strong>
+      </article>
+    </div>
+
+    <article class="sd-surface-card report-section">
+      <h3>Trips</h3>
+      <div class="sd-table-scroll">
+        <table class="sd-table">
+          <thead><tr><th>Trip</th><th>Started</th><th>Ended</th><th>Distance</th><th>Score</th></tr></thead>
+          <tbody>
+            @for (trip of data.trips; track trip.tripId) {
+              <tr>
+                <td>#{{ trip.tripId }}</td>
+                <td>{{ trip.startedAt | date: 'MMM d, y, HH:mm' : 'UTC' }}</td>
+                <td>{{ trip.endedAt ? (trip.endedAt | date: 'MMM d, y, HH:mm' : 'UTC') : 'In progress' }}</td>
+                <td>{{ trip.distanceKm | number: '1.0-1' }} km</td>
+                <!-- An unfinished trip has no final score. -->
+                <td>{{ trip.endedAt ? (trip.score | number: '1.0-1') : '-' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="5" class="report-empty">No trips in this period.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <div class="report-columns">
+      <article class="sd-surface-card report-section">
+        <h3>Driving events by type</h3>
+        <div class="sd-table-scroll">
+          <table class="sd-table">
+            <thead><tr><th>Event</th><th class="text-end">Count</th></tr></thead>
+            <tbody>
+              @for (event of data.eventsByType; track event.eventType) {
+                <tr><td>{{ eventLabel(event.eventType) }}</td><td class="text-end">{{ event.count }}</td></tr>
+              } @empty {
+                <tr><td colspan="2" class="report-empty">No driving events in this period.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="sd-surface-card report-section">
+        <h3>Coaching sessions</h3>
+        <div class="sd-table-scroll">
+          <table class="sd-table">
+            <thead><tr><th>Scheduled</th><th>Topic</th><th>Status</th><th>Notes</th></tr></thead>
+            <tbody>
+              @for (session of data.coachingSessions; track session.id) {
+                <tr>
+                  <td>{{ session.scheduledAt | date: 'MMM d, y, HH:mm' : 'UTC' }}</td>
+                  <td>{{ session.topic }}</td>
+                  <td><span [class]="coachingClass(session.status)">{{ coachingStatus(session.status) }}</span></td>
+                  <td>{{ session.notes || '-' }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="4" class="report-empty">No coaching sessions in this period.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  } @else if (!errorMessage()) {
+    <div class="sd-surface-card report-state">Choose a driver and dates to see the scorecard.</div>
+  }
+</section>

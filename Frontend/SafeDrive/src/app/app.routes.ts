@@ -175,6 +175,14 @@ export const routes: Routes = [
             .then(m => m.ScoreRulesManagement)
       },
 
+      // Reports & Analytics
+      {
+        path: 'reports',
+        loadComponent: () =>
+          import('./Pages/Reports/driver-reports/driver-reports')
+            .then(m => m.DriverReports)
+      },
+
       // Coaching Management
       {
         path: 'coaching',
@@ -287,6 +295,14 @@ export const routes: Routes = [
     import('./Pages/DrivingEvents/driving-events/driving-events')
       .then(m => m.DrivingEvents)
 },
+
+      // Reports & Analytics
+      {
+        path: 'reports',
+        loadComponent: () =>
+          import('./Pages/Reports/driver-reports/driver-reports')
+            .then(m => m.DriverReports)
+      },
 
       // Event Review - Placeholder
      {
