@@ -147,21 +147,6 @@
   background: #1f3652;
 }
 
-.footer-left-meta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  color: #8ca5c0;
-  font-size: 12.5px;
-}
-
-.page-size-select {
-  min-height: 31px;
-  padding: 4px 10px;
-  font-size: 12px;
-}
-
 /* Quick Drawer */
 .sd-drawer-overlay {
   position: fixed;

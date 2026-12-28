@@ -5,11 +5,12 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { AuditLogService } from '../../../Core/Services/audit-log.service';
 import { PagedResult } from '../../../Models/coaching.models';
 import { AuditLogEntry } from '../../../Models/audit-log.model';
+import { TableFooter } from '../../../Shared/Components/table-footer/table-footer';
 
 @Component({
   selector: 'app-audit-log-list',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule],
+  imports: [DatePipe, ReactiveFormsModule, TableFooter],
   templateUrl: './audit-log-list.html',
   styleUrl: './audit-log-list.css',
 })

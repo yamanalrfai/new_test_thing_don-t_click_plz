@@ -183,43 +183,13 @@
       </div>
     }
 
-    <div class="pagination">
-
-  <div class="pagination-info">
-    <span>
-      Page {{ page() }} of {{ totalPages() || 1 }}
-    </span>
-
-    <label class="page-size">
-      Rows per page
-      <select
-        [value]="pageSize()"
-        (change)="changePageSize($any($event.target).value)">
-        <option value="10">10</option>
-        <option value="25">25</option>
-        <option value="50">50</option>
-      </select>
-    </label>
-  </div>
-
-  <div class="pagination-actions">
-    <button
-      type="button"
-      class="sd-btn small"
-      [disabled]="loading() || page() <= 1"
-      (click)="changePage(page() - 1)">
-      Previous
-    </button>
-
-    <button
-      type="button"
-      class="sd-btn small"
-      [disabled]="loading() || page() >= totalPages()"
-      (click)="changePage(page() + 1)">
-      Next
-    </button>
-  </div>
-
-</div>
+    <app-table-footer
+      itemLabel="events"
+      [page]="page()"
+      [pageSize]="pageSize()"
+      [totalCount]="totalCount()"
+      [loading]="loading()"
+      (pageChange)="changePage($event)"
+      (pageSizeChange)="changePageSize($event)" />
   </div>
 </section>

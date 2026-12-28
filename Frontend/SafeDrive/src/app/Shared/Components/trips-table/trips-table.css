@@ -76,24 +76,3 @@
   text-align: center;
   color: #8aa3bf;
 }
-
-.sd-table-footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-  background: transparent;
-  border-top: 1px solid #294665;
-}
-
-.sd-footer-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-}
-
-.sd-page-size {
-  width: auto;
-}

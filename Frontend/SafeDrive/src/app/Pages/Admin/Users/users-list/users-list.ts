@@ -12,6 +12,7 @@ import { Subject, debounceTime, distinctUntilChanged, finalize, Subscription } f
 import { AuthService } from '../../../../Core/Services/auth';
 import { ToastService } from '../../../../Core/Services/toast-service';
 import { UserService } from '../../../../Core/Services/user-service';
+import { TableFooter } from '../../../../Shared/Components/table-footer/table-footer';
 import { SafeDriveRole } from '../../../../Models/auth.models';
 import {
   extractApiError,
@@ -29,7 +30,7 @@ type SortOption = 'id-asc' | 'id-desc' | 'name-asc' | 'name-desc' | 'email-asc' 
 @Component({
   selector: 'app-users-list',
   standalone: true,
-  imports: [RouterLink, FormsModule, ReactiveFormsModule, DatePipe],
+  imports: [RouterLink, FormsModule, ReactiveFormsModule, DatePipe, TableFooter],
   templateUrl: './users-list.html',
   styleUrl: './users-list.css'
 })
@@ -133,14 +134,14 @@ export class UsersList implements OnInit, OnDestroy {
     this.resetAndLoad();
   }
 
-  goToPreviousPage(): void {
-    if (this.loading || this.page <= 1) return;
-    this.fetchPage(this.page - 1);
+  goToPage(page: number): void {
+    if (this.loading || page < 1) return;
+    this.fetchPage(page, page > this.page);
   }
 
-  goToNextPage(): void {
-    if (this.loading || !this.hasNextPage) return;
-    this.fetchPage(this.page + 1, true);
+  changePageSize(pageSize: number): void {
+    this.pageSize = pageSize;
+    this.resetAndLoad();
   }
 
   reloadCurrentPage(): void {

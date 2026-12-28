@@ -296,70 +296,16 @@
       </div>
     }
 
-    <!-- Pagination Footer -->
-    <footer class="sd-table-footer">
-      <div class="footer-left-meta">
-        <span>
-          @if (users.length > 0) {
-            Showing {{ rangeStart }} to {{ rangeEnd }} entries (Page {{ page }})
-          } @else {
-            Page {{ page }}
-          }
-        </span>
-
-        <select
-          class="sd-select page-size-select"
-          aria-label="Rows per page"
-          [(ngModel)]="pageSize"
-          (ngModelChange)="onFilterChange()">
-          <option [ngValue]="10">10 / page</option>
-          <option [ngValue]="20">20 / page</option>
-          <option [ngValue]="50">50 / page</option>
-        </select>
-      </div>
-
-      <div class="sd-pagination">
-        <button
-          type="button"
-          class="sd-page-btn"
-          [disabled]="loading || page <= 1"
-          (click)="goToPreviousPage()">
-          Previous
-        </button>
-
-        @if (page > 1) {
-          <button
-            type="button"
-            class="sd-page-btn"
-            [disabled]="loading"
-            (click)="goToPreviousPage()">
-            {{ page - 1 }}
-          </button>
-        }
-
-        <button type="button" class="sd-page-btn is-current" aria-current="page">
-          {{ page }}
-        </button>
-
-        @if (hasNextPage) {
-          <button
-            type="button"
-            class="sd-page-btn"
-            [disabled]="loading"
-            (click)="goToNextPage()">
-            {{ page + 1 }}
-          </button>
-        }
-
-        <button
-          type="button"
-          class="sd-page-btn"
-          [disabled]="loading || !hasNextPage"
-          (click)="goToNextPage()">
-          Next
-        </button>
-      </div>
-    </footer>
+    <!-- The users API returns no total, so the footer uses hasNextPage. -->
+    <app-table-footer
+      itemLabel="users"
+      [page]="page"
+      [pageSize]="pageSize"
+      [shownCount]="users.length"
+      [hasNextPage]="hasNextPage"
+      [loading]="loading"
+      (pageChange)="goToPage($event)"
+      (pageSizeChange)="changePageSize($event)" />
 
   </div>
 </section>

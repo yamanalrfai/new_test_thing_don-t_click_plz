@@ -97,32 +97,12 @@
     </table>
   </div>
 
-  <div class="card-footer sd-table-footer">
-    <div class="sd-muted">
-      {{ totalCount() }} drivers · page {{ totalPages() === 0 ? 0 : filter().pageNumber }} of {{ totalPages() }}
-    </div>
-
-    <div class="sd-footer-controls">
-      <select class="form-select form-select-sm sd-page-size"
-              aria-label="Drivers per page"
-              (change)="onPageSize($any($event.target).value)">
-        @for (size of pageSizeOptions; track size) {
-          <option [value]="size" [selected]="size === filter().pageSize">{{ size }} / page</option>
-        }
-      </select>
-
-      <div class="btn-group">
-        <button type="button" class="btn btn-sm btn-outline-secondary"
-                [disabled]="filter().pageNumber <= 1"
-                (click)="goToPage(filter().pageNumber - 1)">
-          Previous
-        </button>
-        <button type="button" class="btn btn-sm btn-outline-secondary"
-                [disabled]="filter().pageNumber >= totalPages()"
-                (click)="goToPage(filter().pageNumber + 1)">
-          Next
-        </button>
-      </div>
-    </div>
-  </div>
+  <app-table-footer
+    itemLabel="drivers"
+    [page]="filter().pageNumber"
+    [pageSize]="filter().pageSize"
+    [totalCount]="totalCount()"
+    [loading]="loading()"
+    (pageChange)="goToPage($event)"
+    (pageSizeChange)="onPageSize($event)" />
 </div>

@@ -11,8 +11,7 @@
 
 .page-heading,
 .table-heading,
-.filter-actions,
-.pagination {
+.filter-actions {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -114,17 +113,13 @@ td a { color: #88c5db; }
 
 .message.error { color: #e7aeb9; }
 
-.pagination {
-  margin-top: 18px;
-  color: #a9bdd0;
-  font-size: 13px;
-}
-
-.pagination > div { display: flex; gap: 8px; }
+/* Stretch the shared footer to the edges of the panel. */
+app-table-footer { margin: 20px -20px -20px; }
 
 @media (max-width: 768px) {
   .events-page { padding: 12px; }
   .sd-panel { padding: 14px; }
+  app-table-footer { margin: 14px -14px -14px; }
 }
 
 /* Event Severity Badges */
@@ -157,36 +152,4 @@ td a { color: #88c5db; }
   color: #4ade80;
   background: rgba(74, 222, 128, 0.12);
   border-color: rgba(74, 222, 128, 0.3);
-}
-.pagination-info,
-.pagination-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.page-size {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #a9bdd0;
-  font-size: 13px;
-}
-
-.page-size select {
-  width: 75px;
-  min-height: 34px;
-  padding: 6px 8px;
-}
-
-@media (max-width: 600px) {
-  .pagination {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .pagination-actions {
-    justify-content: flex-end;
-  }
 }

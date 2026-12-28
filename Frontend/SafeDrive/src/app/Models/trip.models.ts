@@ -67,8 +67,6 @@ export const DEFAULT_TRIP_FILTER: TripFilterDto = {
   pageSize: 10
 };
 
-export const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
-
 // Display only. Mirrors the backend risk bands (FR-17); no scoring logic.
 export const SCORE_BAND_GOOD = 80;
 export const SCORE_BAND_WARN = 60;
