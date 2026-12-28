@@ -52,7 +52,11 @@ export class ManagerDashboard implements OnInit{
     });
      this.service.getEventsByType().subscribe(points => {
       this.barData = {
-        labels: points.map(p => (typeof p.type === 'number' ? EVENT_TYPE_LABEL[p.type] : p.type)),
+       labels: points.map(p =>
+  typeof p.eventType === 'number'
+    ? (EVENT_TYPE_LABEL[p.eventType] ?? String(p.eventType))
+    : String(p.eventType)
+),
         datasets: [{
           data: points.map(p => p.count),
           label: 'Events (last 30 days)',
