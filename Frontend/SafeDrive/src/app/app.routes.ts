@@ -85,6 +85,26 @@ export const routes: Routes = [
     ]
   },
 
+
+  {
+  path: 'notifications',
+  canActivate: [roleGuard],
+  data: {
+    roles: ['Admin', 'SafetyManager', 'Driver']
+  },
+  loadComponent: () =>
+    import('./Layout/dashboard-layout/dashboard-layout')
+      .then(m => m.DashboardLayout),
+  children: [
+    {
+      path: '',
+      loadComponent: () =>
+        import('./features/notifications/notification-list/notification-list')
+          .then(m => m.NotificationList)
+    }
+  ]
+},
+
   // =========================================
   // ADMIN ROUTES
   // =========================================
@@ -250,11 +270,11 @@ export const routes: Routes = [
       },
 
       {
-        path: 'dashboard',
-        loadComponent: () =>
-          import('./Pages/Dashboard/dashboard-home/dashboard-home')
-            .then(m => m.DashboardHome)
-      },
+  path: 'dashboard',
+  loadComponent: () =>
+    import('./features/dashboard/manager-dashboard/manager-dashboard')
+      .then(m => m.ManagerDashboard)
+},
 
       {
         path: 'coaching',
@@ -285,12 +305,12 @@ export const routes: Routes = [
       },
 
       // Event Review - Placeholder
-      {
-        path: 'event-review',
-        loadComponent: () =>
-          import('./Pages/Disputes/event-review-placeholder/event-review-placeholder')
-            .then(m => m.EventReviewPlaceholder)
-      },
+     {
+  path: 'event-review',
+  loadComponent: () =>
+    import('./features/event-review/event-review-list/event-review-list')
+      .then(m => m.EventReviewList)
+},
 
       //Live Monitoring (Safety Manager)
       {
@@ -329,6 +349,12 @@ export const routes: Routes = [
           import('./Pages/Drivers/driver-details/driver-details')
             .then(m => m.DriverDetails)
       },
+      {
+  path: 'leaderboard',
+  loadComponent: () =>
+    import('./features/leaderboard/leaderboard/leaderboard')
+      .then(m => m.Leaderboard)
+}
     ]
   },
 
@@ -408,6 +434,12 @@ export const routes: Routes = [
           import('./Pages/Driver/my-badges/my-badges')
             .then(m => m.MyBadges)
       },
+      {
+        path: 'leaderboard',
+        loadComponent: () =>
+          import('./features/leaderboard/leaderboard/leaderboard')
+            .then(m => m.Leaderboard)
+      }
 
     ]
   },

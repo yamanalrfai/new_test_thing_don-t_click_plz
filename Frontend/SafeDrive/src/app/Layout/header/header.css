@@ -473,3 +473,136 @@
     padding: 5px;
   }
 }
+
+/* Notification dropdown */
+
+.sd-notification-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sd-notification-dropdown {
+  position: absolute;
+  top: calc(100% + 15px);
+  right: 0;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  background: #102039;
+  border: 1px solid #29415d;
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  z-index: 1200;
+  overflow: hidden;
+}
+
+.sd-notification-dropdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid #29415d;
+}
+
+.sd-notification-dropdown-header strong {
+  display: block;
+  color: #fff;
+  font-size: 14px;
+}
+
+.sd-notification-dropdown-header small {
+  display: block;
+  color: #90a9c3;
+  font-size: 12px;
+  margin-top: 3px;
+}
+
+.sd-mark-all-btn {
+  background: transparent;
+  border: 0;
+  color: #59aeff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sd-mark-all-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.sd-notification-list {
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.sd-notification-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(120, 150, 180, 0.12);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sd-notification-item:hover {
+  background: #1b3453;
+}
+
+.sd-notification-item.is-unread {
+  background: rgba(69, 166, 245, 0.08);
+}
+
+.sd-notification-item-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.sd-notification-item-content strong {
+  color: #edf5ff;
+  font-size: 13px;
+}
+
+.sd-notification-item-content small {
+  color: #a4b9cf;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.sd-unread-dot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #45a6f5;
+  margin-top: 6px;
+}
+
+.sd-notification-empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: #a4b9cf;
+  font-size: 13px;
+}
+
+.sd-notification-error {
+  padding: 10px 16px;
+  color: #ff9b9b;
+  font-size: 12px;
+}
+
+.sd-notification-error button {
+  border: 0;
+  background: transparent;
+  color: #6db7ff;
+  cursor: pointer;
+  margin-left: 8px;
+}

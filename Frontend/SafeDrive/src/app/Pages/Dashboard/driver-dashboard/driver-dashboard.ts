@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { DashboardService } from '../../../Core/Services/dashboard-service';
+import { DashboardService } from '../../../Core/Services/dashboard.service';
 import { extractApiError } from '../../../Models/user.models';
 import {
   DriverScorecardDto,
