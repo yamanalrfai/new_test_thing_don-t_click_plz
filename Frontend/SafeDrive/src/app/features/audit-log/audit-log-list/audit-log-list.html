@@ -53,13 +53,13 @@
     </div>
 
     @if (result(); as r) {
-      <div class="card-footer d-flex align-items-center">
-        <p class="m-0 text-secondary">Page {{ r.pageNumber }} of {{ r.totalPages || 1 }} · {{ r.totalCount }} records</p>
-        <div class="btn-list ms-auto">
-          <button class="btn btn-sm" [disabled]="page() <= 1" (click)="goTo(page() - 1)">Previous</button>
-          <button class="btn btn-sm" [disabled]="page() >= (r.totalPages ?? 1)" (click)="goTo(page() + 1)">Next</button>
-        </div>
-      </div>
+      <app-table-footer
+        itemLabel="records"
+        [page]="page()"
+        [pageSize]="pageSize"
+        [totalCount]="r.totalCount"
+        [showPageSize]="false"
+        (pageChange)="goTo($event)" />
     }
   </div>
 </div>

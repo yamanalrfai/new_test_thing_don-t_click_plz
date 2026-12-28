@@ -1,0 +1,39 @@
+<footer class="sd-table-footer">
+  <span class="table-footer-summary">{{ summary() }}</span>
+
+  <div class="table-footer-controls">
+    @if (showPageSize()) {
+      <select
+        class="sd-select table-footer-size"
+        aria-label="Rows per page"
+        (change)="changePageSize($any($event.target).value)">
+        @for (size of pageSizeOptions; track size) {
+          <option [value]="size" [selected]="size === pageSize()">{{ size }} / page</option>
+        }
+      </select>
+    }
+
+    <nav class="sd-pagination" aria-label="Table pages">
+      <button type="button" class="sd-page-btn" [disabled]="loading() || page() <= 1" (click)="goTo(page() - 1)">
+        Previous
+      </button>
+
+      @for (number of pages(); track number) {
+        <button
+          type="button"
+          class="sd-page-btn"
+          [class.is-current]="number === page()"
+          [attr.aria-current]="number === page() ? 'page' : null"
+          [attr.aria-label]="'Page ' + number"
+          [disabled]="loading() && number !== page()"
+          (click)="goTo(number)">
+          {{ number }}
+        </button>
+      }
+
+      <button type="button" class="sd-page-btn" [disabled]="loading() || page() >= lastPage()" (click)="goTo(page() + 1)">
+        Next
+      </button>
+    </nav>
+  </div>
+</footer>

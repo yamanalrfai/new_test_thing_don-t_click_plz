@@ -4,6 +4,7 @@ import { Observable, Subject, Subscription, debounceTime, distinctUntilChanged, 
 
 import { ToastService } from '../../../../Core/Services/toast-service';
 import { VehicleService } from '../../../../Core/Services/vehicle-service';
+import { TableFooter } from '../../../../Shared/Components/table-footer/table-footer';
 import { extractApiError } from '../../../../Models/user.models';
 import {
   CreateVehicleRequest,
@@ -16,7 +17,7 @@ import {
 @Component({
   selector: 'app-vehicles-list',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule],
+  imports: [FormsModule, ReactiveFormsModule, TableFooter],
   templateUrl: './vehicles-list.html',
   styleUrl: './vehicles-list.css'
 })
@@ -89,14 +90,6 @@ export class VehiclesList implements OnInit, OnDestroy {
     return Math.max(1, Math.ceil(this.totalCount / this.pageSize));
   }
 
-  get rangeStart(): number {
-    return this.totalCount === 0 ? 0 : (this.page - 1) * this.pageSize + 1;
-  }
-
-  get rangeEnd(): number {
-    return Math.min(this.page * this.pageSize, this.totalCount);
-  }
-
   onSearchInput(value: string): void {
     this.searchInput$.next(value);
   }
@@ -114,16 +107,15 @@ export class VehiclesList implements OnInit, OnDestroy {
     this.resetAndLoad();
   }
 
-  previousPage(): void {
-    if (this.loading || this.page <= 1) return;
-    this.page--;
+  goToPage(page: number): void {
+    if (this.loading || page < 1 || page > this.totalPages) return;
+    this.page = page;
     this.loadVehicles();
   }
 
-  nextPage(): void {
-    if (this.loading || this.page >= this.totalPages) return;
-    this.page++;
-    this.loadVehicles();
+  changePageSize(pageSize: number): void {
+    this.pageSize = pageSize;
+    this.resetAndLoad();
   }
 
   reload(): void {

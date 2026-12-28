@@ -23,11 +23,12 @@ import {
   EVENT_SEVERITIES,
   EVENT_REVIEW_STATUSES
 } from '../../../Models/driving-event.models';
+import { TableFooter } from '../../../Shared/Components/table-footer/table-footer';
 
 @Component({
   selector: 'app-driving-events',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, TableFooter],
   templateUrl: './driving-events.html',
   styleUrl: './driving-events.css'
 })
@@ -127,14 +128,14 @@ readonly drivers = signal<DriverOption[]>([]);
     this.load();
   }
 
-  changePageSize(size: string): void {
-    this.pageSize.set(Number(size));
+  changePageSize(size: number): void {
+    this.pageSize.set(size);
     this.page.set(1);
 
     this.activeFilter = {
       ...this.activeFilter,
       pageNumber: 1,
-      pageSize: Number(size)
+      pageSize: size
     };
 
     this.load();

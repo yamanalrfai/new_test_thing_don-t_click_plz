@@ -1,0 +1,24 @@
+/* The footer bar and page buttons use the shared sd- styles in styles.css. */
+:host {
+  display: block;
+}
+
+.table-footer-summary {
+  color: #8ca5c0;
+  font-size: 12.5px;
+}
+
+.table-footer-controls,
+.sd-pagination {
+  flex-wrap: wrap;
+}
+
+.table-footer-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.table-footer-size {
+  width: auto;
+}

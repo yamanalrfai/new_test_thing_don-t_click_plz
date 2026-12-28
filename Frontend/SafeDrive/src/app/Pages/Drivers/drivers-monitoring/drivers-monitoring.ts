@@ -19,14 +19,14 @@ import {
   RISK_LEVEL_LABELS,
   RiskLevel
 } from '../../../Models/driver.models';
-import { PAGE_SIZE_OPTIONS } from '../../../Models/trip.models';
+import { TableFooter } from '../../../Shared/Components/table-footer/table-footer';
 
 // Admin and Safety Manager: drivers with their score and risk level
 // (GET /api/users/drivers). Score and risk level come from the API only.
 @Component({
   selector: 'app-drivers-monitoring',
   standalone: true,
-  imports: [DecimalPipe, ReactiveFormsModule, RouterLink],
+  imports: [DecimalPipe, ReactiveFormsModule, RouterLink, TableFooter],
   templateUrl: './drivers-monitoring.html',
   styleUrl: './drivers-monitoring.css'
 })
@@ -48,7 +48,6 @@ export class DriversMonitoring implements OnInit, OnDestroy {
   readonly riskLevels = [RiskLevel.Low, RiskLevel.Medium, RiskLevel.High, RiskLevel.NoData];
   readonly riskLabels = RISK_LEVEL_LABELS;
   readonly riskClasses = RISK_LEVEL_CLASSES;
-  readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
 
   readonly form = this.fb.group({
     searchTerm: [''],
@@ -115,8 +114,8 @@ export class DriversMonitoring implements OnInit, OnDestroy {
     this.loadDrivers();
   }
 
-  onPageSize(value: string): void {
-    this.filter.update(f => ({ ...f, pageSize: Number(value), pageNumber: 1 }));
+  onPageSize(pageSize: number): void {
+    this.filter.update(f => ({ ...f, pageSize, pageNumber: 1 }));
     this.loadDrivers();
   }
 

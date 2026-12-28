@@ -89,42 +89,12 @@
     </table>
   </div>
 
-  <div class="card-footer sd-table-footer">
-    <div class="sd-muted">
-      Showing {{ firstItem }} to {{ lastItem }} of {{ totalCount }} trips
-    </div>
-
-    <div class="sd-footer-controls">
-      <select class="form-select form-select-sm sd-page-size"
-              aria-label="Trips per page"
-              [value]="pageSize"
-              (change)="onPageSize($any($event.target).value)">
-        @for (size of pageSizeOptions; track size) {
-          <option [value]="size" [selected]="size === pageSize">{{ size }} / page</option>
-        }
-      </select>
-
-      <ul class="pagination m-0">
-        <li class="page-item" [class.disabled]="pageNumber <= 1">
-          <button type="button" class="page-link" (click)="goToPage(pageNumber - 1)">
-            Previous
-          </button>
-        </li>
-
-        @for (page of pages; track page) {
-          <li class="page-item" [class.active]="page === pageNumber">
-            <button type="button" class="page-link" (click)="goToPage(page)">
-              {{ page }}
-            </button>
-          </li>
-        }
-
-        <li class="page-item" [class.disabled]="pageNumber >= totalPages">
-          <button type="button" class="page-link" (click)="goToPage(pageNumber + 1)">
-            Next
-          </button>
-        </li>
-      </ul>
-    </div>
-  </div>
+  <app-table-footer
+    itemLabel="trips"
+    [page]="pageNumber"
+    [pageSize]="pageSize"
+    [totalCount]="totalCount"
+    [loading]="loading"
+    (pageChange)="pageChange.emit($event)"
+    (pageSizeChange)="pageSizeChange.emit($event)" />
 </div>

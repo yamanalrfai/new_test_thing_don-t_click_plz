@@ -42,7 +42,6 @@ export class TripsManagement implements OnInit, OnDestroy {
 
   readonly trips = signal<TripResponseDto[]>([]);
   readonly totalCount = signal(0);
-  readonly totalPages = signal(0);
   readonly loading = signal(false);
   readonly errorMessage = signal('');
 
@@ -98,12 +97,10 @@ export class TripsManagement implements OnInit, OnDestroy {
         next: result => {
           this.trips.set(result.items);
           this.totalCount.set(result.totalCount);
-          this.totalPages.set(result.totalPages);
         },
         error: (error: HttpErrorResponse) => {
           this.trips.set([]);
           this.totalCount.set(0);
-          this.totalPages.set(0);
 
           const message = apiErrorMessage(error, 'Unable to load trips.');
           this.errorMessage.set(message);

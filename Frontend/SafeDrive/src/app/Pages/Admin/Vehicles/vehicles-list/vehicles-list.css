@@ -2,16 +2,13 @@
   display: block;
 }
 
-.vehicle-count,
-.vehicle-pagination-label,
-.vehicle-pagination {
+.vehicle-count {
   color: #8ca5c0;
   font-size: 12.5px;
 }
 
 .vehicle-identity,
-.vehicle-actions,
-.vehicle-pagination {
+.vehicle-actions {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -63,14 +60,6 @@
   min-height: 31px;
   padding: 5px 10px;
   font-size: 11.5px;
-}
-
-.vehicle-pagination {
-  gap: 10px;
-}
-
-.vehicle-pagination .page-size-select {
-  min-height: 31px;
 }
 
 .vehicles-error {
@@ -128,10 +117,5 @@
 @media (max-width: 720px) {
   .vehicle-form-grid {
     grid-template-columns: 1fr;
-  }
-
-  .sd-table-footer,
-  .vehicle-pagination {
-    align-items: flex-start;
   }
 }
