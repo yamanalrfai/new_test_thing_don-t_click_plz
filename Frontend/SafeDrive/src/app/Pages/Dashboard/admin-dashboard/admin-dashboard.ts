@@ -14,7 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { forkJoin } from 'rxjs';
 
 import { DashboardService } from
-  '../../../Core/Services/dashboard-service';
+  '../../../Core/Services/dashboard.service';
 
 import {
   DashboardKpisDto,

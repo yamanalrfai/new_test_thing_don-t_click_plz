@@ -3,7 +3,7 @@ import { BaseChartDirective } from 'ng2-charts';
 import { DashboardService } from '../../../Core/Services/dashboard.service';
 import { DashboardKpis } from '../../../Models/dashboard.model';
 import { ChartConfiguration } from 'chart.js';
-import { EVENT_TYPE_LABELS, EventType } from '../../../Models/trip.models';
+import { EVENT_TYPE_LABEL } from '../../../Core/enums';
 import { RouterLink } from '@angular/router';
 function getRole(): 'Admin' | 'SafetyManager' {
   const token = localStorage.getItem('token');
@@ -52,7 +52,11 @@ export class ManagerDashboard implements OnInit{
     });
      this.service.getEventsByType().subscribe(points => {
       this.barData = {
-        labels: points.map(p => (typeof p.type === 'number' ? EVENT_TYPE_LABELS[p.type as EventType] : p.type)),
+       labels: points.map(p =>
+  typeof p.eventType === 'number'
+    ? (EVENT_TYPE_LABEL[p.eventType] ?? String(p.eventType))
+    : String(p.eventType)
+),
         datasets: [{
           data: points.map(p => p.count),
           label: 'Events (last 30 days)',

@@ -1,26 +1,56 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+
+import { HttpClient } from '@angular/common/http';
+import { Service, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { DashboardKpis, EventsByTypePoint, FleetScorePoint } from '../../Models/dashboard.model';
 import { environment } from '../../../environments/environment';
 
-@Injectable({ providedIn: 'root' })
+import {
+  DashboardKpisDto,
+  DriverScorecardDto,
+  FleetScoreHistoryDto,
+  EventsByTypeDto
+} from '../../Models/dashboard.models';
+
+@Service()
 export class DashboardService {
-  private http = inject(HttpClient);
-  private base = `${environment.apiUrl}/dashboard`;
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${environment.apiUrl}/dashboard`;
 
-  getKpis(role: 'Admin' | 'SafetyManager'): Observable<DashboardKpis> {
-    const path = role === 'Admin' ? 'admin' : 'safety-manager';
-    return this.http.get<DashboardKpis>(`${this.base}/${path}/kpis`);
+  getAdminKpis(): Observable<DashboardKpisDto> {
+    return this.http.get<DashboardKpisDto>(
+      `${this.baseUrl}/admin/kpis`
+    );
   }
 
-  getFleetScoreHistory(weeks = 8): Observable<FleetScorePoint[]> {
-    const params = new HttpParams().set('weeks', weeks);
-    return this.http.get<FleetScorePoint[]>(`${this.base}/fleet-score-history`, { params });
+  getSafetyManagerKpis(): Observable<DashboardKpisDto> {
+    return this.http.get<DashboardKpisDto>(
+      `${this.baseUrl}/safety-manager/kpis`
+    );
   }
 
-  getEventsByType(days = 30): Observable<EventsByTypePoint[]> {
-    const params = new HttpParams().set('days', days).set('includeDismissed', false);
-    return this.http.get<EventsByTypePoint[]>(`${this.base}/events-by-type`, { params });
+  getKpis(role: 'Admin' | 'SafetyManager'): Observable<DashboardKpisDto> {
+    return role === 'Admin'
+      ? this.getAdminKpis()
+      : this.getSafetyManagerKpis();
+  }
+
+  getDriverDashboard(): Observable<DriverScorecardDto> {
+    return this.http.get<DriverScorecardDto>(
+      `${this.baseUrl}/driver`
+    );
+  }
+
+  getFleetScoreHistory(weeks = 8): Observable<FleetScoreHistoryDto[]> {
+    return this.http.get<FleetScoreHistoryDto[]>(
+      `${this.baseUrl}/fleet-score-history`,
+      { params: { weeks } }
+    );
+  }
+
+  getEventsByType(days = 30): Observable<EventsByTypeDto[]> {
+    return this.http.get<EventsByTypeDto[]>(
+      `${this.baseUrl}/events-by-type`,
+      { params: { days, includeDismissed: false } }
+    );
   }
 }

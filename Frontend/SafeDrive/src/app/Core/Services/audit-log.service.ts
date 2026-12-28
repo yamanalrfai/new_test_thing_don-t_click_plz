@@ -1,12 +1,12 @@
 
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Service, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuditFilter, AuditLogEntry } from '../../Models/audit-log.model';
 import { PagedResult } from '../../Models/coaching.models';
 
-@Service()
+@Injectable({ providedIn: 'root' })
 export class AuditLogService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/audit-logs`;
