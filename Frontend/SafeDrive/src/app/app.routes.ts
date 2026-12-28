@@ -183,6 +183,13 @@ export const routes: Routes = [
             .then(m => m.DriverReports)
       },
 
+      {
+        path: 'audit-log',
+        loadComponent: () =>
+          import('./features/audit-log/audit-log-list/audit-log-list')
+            .then(m => m.AuditLogList)
+      },
+
       // Coaching Management
       {
         path: 'coaching',
