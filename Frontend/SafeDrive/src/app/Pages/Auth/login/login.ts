@@ -1,6 +1,6 @@
 
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {
   FormBuilder,
   ReactiveFormsModule,
@@ -27,7 +27,7 @@ export class Login {
 
   showPassword = false;
   loading = false;
-  message = '';
+  message = signal('');
 
   loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -54,7 +54,7 @@ export class Login {
       return;
     }
 
-    this.message = '';
+    this.message.set('');
     this.loading = true;
 
     const body = this.loginForm.getRawValue();
@@ -82,17 +82,17 @@ export class Login {
         error: (error: HttpErrorResponse | Error) => {
           if (error instanceof HttpErrorResponse) {
             if (error.status === 401) {
-              this.message = 'Invalid email or password.';
+              this.message.set('Invalid email or password.');
             }
             else if (error.status === 400) {
-              this.message = 'Please check your login details.';
+              this.message.set('Please check your login details.');
             }
 
             // Network/server errors are handled
             // globally by errorInterceptor.
           }
           else {
-            this.message = 'Sign in failed. Please try again.';
+            this.message.set('Sign in failed. Please try again.');
           }
         }
       });

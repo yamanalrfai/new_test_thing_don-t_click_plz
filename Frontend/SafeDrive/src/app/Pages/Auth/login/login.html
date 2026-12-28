@@ -177,9 +177,9 @@
                 </svg>
               </button>
 
-              @if (message) {
+              @if (message()) {
                 <p class="login-feedback" role="status">
-                  {{ message }}
+                  {{ message() }}
                 </p>
               }
 
