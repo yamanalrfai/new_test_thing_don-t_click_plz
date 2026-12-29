@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
 
@@ -34,7 +35,8 @@ interface EventBreakdownPoint {
   standalone: true,
   imports: [
     BaseChartDirective,
-    DatePipe
+    DatePipe,
+    RouterLink
   ],
   templateUrl: './manager-dashboard.html',
   styleUrl: './manager-dashboard.css'
