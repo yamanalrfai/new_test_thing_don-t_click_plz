@@ -1,9 +1,112 @@
-.notification-content {
-  min-width: 0;
-  flex: 1;
+
+/* PILOT — Notifications Page */
+
+:host {
+  display: block;
+  color: #eaf3ff;
 }
 
-.unread-item {
-  background-color: rgba(32, 107, 196, 0.12);
-  border-left: 3px solid var(--tblr-primary, #206bc4);
+.card {
+  background: #142641 !important;
+  color: #eaf3ff !important;
+  border: 1px solid #29415d !important;
+  border-radius: 13px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.card-header {
+  padding: 19px 22px;
+  background: #172c47 !important;
+  border-bottom: 1px solid #29415d !important;
+}
+
+.card-title {
+  color: #f3f8ff !important;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.card-actions .btn {
+  background: #1b3552 !important;
+  color: #c8def2 !important;
+  border: 1px solid #365676 !important;
+  border-radius: 8px;
+}
+
+.card-actions .btn:hover {
+  background: #294967 !important;
+  color: white !important;
+}
+
+.card-actions .btn-primary {
+  background: #287fc9 !important;
+  border-color: #3296e5 !important;
+  color: #ffffff !important;
+}
+
+.card-actions .btn-primary:hover {
+  background: #3699eb !important;
+}
+
+.list-group {
+  background: #142641 !important;
+}
+
+.list-group-item {
+  padding: 18px 22px;
+  background: #142641 !important;
+  color: #eaf3ff !important;
+  border-color: #29415d !important;
+  transition: background 0.2s;
+}
+
+.list-group-item:hover {
+  background: #1d3653 !important;
+}
+
+.list-group-item:has(.status-dot.bg-blue) {
+  background: #192f4b !important;
+  border-left: 3px solid #3296e5 !important;
+}
+
+.list-group-item .fw-bold {
+  color: #ffffff !important;
+}
+
+.list-group-item .text-secondary,
+.list-group-item small {
+  color: #95acc8 !important;
+}
+
+.list-group-item .btn {
+  background: #1b3552 !important;
+  border: 1px solid #365676 !important;
+  color: #86c8ff !important;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.list-group-item .btn:hover {
+  background: #294967 !important;
+  color: #ffffff !important;
+}
+
+.status-dot.bg-blue {
+  background: #3296e5 !important;
+}
+
+.status-dot.bg-secondary {
+  background: #617b98 !important;
+}
+
+@media (max-width: 767.98px) {
+  .card-header {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .list-group-item {
+    padding: 15px;
+  }
 }
