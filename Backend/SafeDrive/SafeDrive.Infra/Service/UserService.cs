@@ -45,7 +45,7 @@ namespace SafeDrive.Infra.Service
 
             if (await userRepo.IsEmailExist(email))
             {
-                throw new InvalidOperationException(
+                throw new ConflictException(
                     "This email is already registered.");
             }
 
