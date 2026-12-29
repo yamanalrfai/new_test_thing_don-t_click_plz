@@ -14,7 +14,7 @@ function getRole(): 'Admin' | 'SafetyManager' {
   return role === 'Admin' ? 'Admin' : 'SafetyManager';
 }
 @Component({
-  imports: [BaseChartDirective,RouterLink],
+  imports: [BaseChartDirective, RouterLink],
   selector: 'app-manager-dashboard',
   styleUrl: './manager-dashboard.css',
   templateUrl: './manager-dashboard.html',
