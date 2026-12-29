@@ -102,9 +102,17 @@ namespace SafeDrive.Infra.Service
                 return;
 
             var managers = await userRepo.GetUsersByRoleAsync(
-                UserRoles.SafetyManger);
+     UserRoles.SafetyManger);
 
-            foreach (var manager in managers.Where(m => m.IsActive))
+            var admins = await userRepo.GetUsersByRoleAsync(
+                UserRoles.Admin);
+
+            var recipients = managers
+                .Concat(admins)
+                .Where(user => user.IsActive)
+                .DistinctBy(user => user.Id);
+
+            foreach (var manager in recipients)
             {
                 var existing = await notificationRepo.GetByUserIdAsync(
                     manager.Id, false);
@@ -181,9 +189,18 @@ namespace SafeDrive.Infra.Service
         private async Task NotifyManagersDriverBecameHighRiskAsync(
             int driverId, string driverName, decimal? score)
         {
-            var managers = await userRepo.GetUsersByRoleAsync(UserRoles.SafetyManger);
+            var managers = await userRepo.GetUsersByRoleAsync(
+    UserRoles.SafetyManger);
 
-            foreach (var manager in managers.Where(m => m.IsActive))
+            var admins = await userRepo.GetUsersByRoleAsync(
+                UserRoles.Admin);
+
+            var recipients = managers
+                .Concat(admins)
+                .Where(user => user.IsActive)
+                .DistinctBy(user => user.Id);
+
+            foreach (var manager in recipients)
             {
                 await notificationRepo!.CreateAsync(
                     SafeDrive.Core.Mappings.NotificationMappings.ToEntity(
