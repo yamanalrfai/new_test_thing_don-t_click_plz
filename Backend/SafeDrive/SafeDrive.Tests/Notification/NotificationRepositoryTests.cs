@@ -144,7 +144,7 @@ public class NotificationServiceTests
         await CreateService().MarkAsReadAsync(10, 1);
 
         Assert.True(notification.IsRead);
-        _repo.Verify(r => r.UpdateAsync(notification), Times.Never);
+        _repo.Verify(r => r.UpdateAsync(notification), Times.Once);
     }
 
     [Fact]
@@ -163,7 +163,7 @@ public class NotificationServiceTests
         await CreateService().MarkAsReadAsync(10, 1);
 
         Assert.True(notification.IsRead);
-        _repo.Verify(r => r.UpdateAsync(notification), Times.Once);
+        _repo.Verify(r => r.UpdateAsync(notification), Times.Never);
     }
 
     [Fact]

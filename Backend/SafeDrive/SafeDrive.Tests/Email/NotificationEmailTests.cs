@@ -234,6 +234,8 @@ public sealed class NotificationEmailTests : IAsyncLifetime
             MakeUser(10, "m1@example.com"),
             MakeUser(11, "m2@example.com", active: false)
         ]);
+        users.Setup(u => u.GetUsersByRoleAsync(UserRoles.Admin))
+    .ReturnsAsync(new List<User>());
 
         var notifications = new Mock<INotificationRepository>();
         notifications.Setup(n => n.CreateAsync(It.IsAny<Notification>()))
@@ -313,6 +315,8 @@ public sealed class NotificationEmailTests : IAsyncLifetime
             MakeUser(11, "m2@example.com", active: false),
             MakeUser(12, "m3@example.com")
         ]);
+        users.Setup(u => u.GetUsersByRoleAsync(UserRoles.Admin))
+    .ReturnsAsync(new List<User>());
         var notifications = new Mock<INotificationService>();
         if (notificationsThrow)
             notifications.Setup(n => n.CreateAsync(

@@ -32,9 +32,16 @@ public class VehicleImageTests
     {
         var vehicle = new Vehicle { Id = 7, PhotoUrl = null };
         _repo.Setup(r => r.GetByIdAsync(7)).ReturnsAsync(vehicle);
-        _images.Setup(i => i.SaveVehicleImageAsync(
-            It.IsAny<Stream>(), "vehicle.jpg", 3))
-            .ReturnsAsync("/images/vehicles/new.jpg");
+        _images
+     .Setup(i => i.CreateVehicleImageUrl("vehicle.jpg"))
+     .Returns("/images/vehicles/new.jpg");
+
+        _images
+            .Setup(i => i.SaveVehicleImageAtUrlAsync(
+                It.IsAny<Stream>(),
+                "/images/vehicles/new.jpg",
+                3))
+            .Returns(Task.CompletedTask);
         _repo.Setup(r => r.UpdateAsync(vehicle)).Returns(Task.CompletedTask);
 
         var result = await CreateService().UploadVehicleImageAsync(7, MakeUpload());
@@ -50,9 +57,16 @@ public class VehicleImageTests
     {
         var vehicle = new Vehicle { Id = 7, PhotoUrl = "/images/vehicles/old.jpg" };
         _repo.Setup(r => r.GetByIdAsync(7)).ReturnsAsync(vehicle);
-        _images.Setup(i => i.SaveVehicleImageAsync(
-            It.IsAny<Stream>(), "vehicle.jpg", 3))
-            .ReturnsAsync("/images/vehicles/new.jpg");
+        _images
+     .Setup(i => i.CreateVehicleImageUrl("vehicle.jpg"))
+     .Returns("/images/vehicles/new.jpg");
+
+        _images
+            .Setup(i => i.SaveVehicleImageAtUrlAsync(
+                It.IsAny<Stream>(),
+                "/images/vehicles/new.jpg",
+                3))
+            .Returns(Task.CompletedTask);
         _repo.Setup(r => r.UpdateAsync(vehicle)).Returns(Task.CompletedTask);
 
         await CreateService().UploadVehicleImageAsync(7, MakeUpload());
@@ -68,8 +82,16 @@ public class VehicleImageTests
         await Assert.ThrowsAsync<NotFoundException>(
             () => CreateService().UploadVehicleImageAsync(7, MakeUpload()));
 
-        _images.Verify(i => i.SaveVehicleImageAsync(
-            It.IsAny<Stream>(), It.IsAny<string>(), It.IsAny<long>()), Times.Never);
+        _images.Verify(
+      i => i.CreateVehicleImageUrl(It.IsAny<string>()),
+      Times.Never);
+
+        _images.Verify(
+            i => i.SaveVehicleImageAtUrlAsync(
+                It.IsAny<Stream>(),
+                It.IsAny<string>(),
+                It.IsAny<long>()),
+            Times.Never);
     }
 
 

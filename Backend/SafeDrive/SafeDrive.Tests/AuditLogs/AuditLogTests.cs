@@ -151,6 +151,8 @@ public sealed class AuditLogRepositoryTests : IAsyncLifetime
             INSERT INTO "Users" VALUES
                 (1, 1, 'Alice Admin', 'a@test', '1', 'x', NULL, NULL, NULL, NULL, 'NoData', 1, 0, 1),
                 (2, 2, 'Mona Manager', 'm@test', '2', 'x', NULL, NULL, NULL, NULL, 'NoData', 1, 0, 1);
+                            ALTER TABLE "Users"
+            ADD COLUMN "TokenVersion" INTEGER NOT NULL DEFAULT 0;
             CREATE TABLE "AuditLogs" (
                 "Id" INTEGER PRIMARY KEY AUTOINCREMENT, "UserId" INTEGER NULL,
                 "Action" TEXT NOT NULL, "EntityType" TEXT NOT NULL,
@@ -302,7 +304,7 @@ public class AuditLogHookTests
         await service.DeleteAsync(3);
 
         VerifyLogged("ScoreRuleUpdated", "ScoreRule", 3);
-        VerifyLogged("ScoreRuleDeleted", "ScoreRule", 3);
+        VerifyLogged("ScoreRuleDeactivated", "ScoreRule", 3);
     }
 
     [Fact]

@@ -109,8 +109,10 @@ public class TripLifecycleServiceTests
             [EventType.Speeding] = 5m,
             [EventType.PhoneUse] = 10m
         });
-        _scoringService.Setup(s => s.CalculateTripScoreAsync(50))
-            .ReturnsAsync(85m);
+        _scoringService
+     .Setup(s => s.RecalculateTripAndDriverAsync(50))
+     .Callback(() => trip.Score = 85m)
+     .Returns(Task.CompletedTask);
 
         var result = await CreateService().EndTripAsync(50, 10, new EndTripDto(25.5m));
 

@@ -50,6 +50,11 @@ public class DrivingEventDisputeServiceTests
             new User { Id = 20, FullName = "Active Manager", IsActive = true },
             new User { Id = 21, FullName = "Inactive Manager", IsActive = false }
         ]);
+        _users.Setup(x => x.GetUsersByRoleAsync("Admin"))
+    .ReturnsAsync(new List<User>
+    {
+        new User { Id = 30, FullName = "Admin", IsActive = true }
+    });
         _notifications.Setup(x => x.CreateAsync(It.IsAny<Notification>()))
             .ReturnsAsync((Notification n) => n);
 
@@ -60,6 +65,7 @@ public class DrivingEventDisputeServiceTests
         _events.Verify(x => x.UpdateAsync(ev), Times.Once);
         _notifications.Verify(x => x.CreateAsync(It.Is<Notification>(n => n.UserId == 20)), Times.Once);
         _notifications.Verify(x => x.CreateAsync(It.Is<Notification>(n => n.UserId == 21)), Times.Never);
+        _notifications.Verify(x => x.CreateAsync(It.Is<Notification>(n => n.UserId == 30)), Times.Once);
     }
 
     [Fact]
@@ -76,7 +82,7 @@ public class DrivingEventDisputeServiceTests
     {
         _events.Setup(x => x.GetByIdAsync(1)).ReturnsAsync(MakeEvent(driverId: 10));
 
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+        await Assert.ThrowsAsync<ForbiddenException>(() =>
             CreateService().DisputeAsync(1, 99, new DisputeEventDto("Valid reason here")));
     }
 
