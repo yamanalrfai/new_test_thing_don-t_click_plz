@@ -34,7 +34,9 @@ function notFutureDateValidator(): ValidatorFn {
     return selected.getTime() > todayEnd.getTime() ? { futureDate: true } : null;
   };
 }
-
+function getUtcToday(): string {
+  return new Date().toISOString().slice(0, 10);
+}
 @Component({
   selector: 'app-user-create',
   standalone: true,
@@ -55,10 +57,8 @@ export class UserCreate implements OnInit, OnDestroy {
   apiError = '';
   serverFieldErrors: Record<string, string> = {};
 
-  private roleSub?: Subscription;
-
-  readonly todayIso = new Date().toISOString().slice(0, 10);
-
+  private subs = new Subscription();
+  readonly todayIso = getUtcToday();
   readonly form = this.fb.nonNullable.group({
     fullName: [
       '',
@@ -91,13 +91,32 @@ export class UserCreate implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.syncLicenceValidation(this.form.controls.role.value);
-    this.roleSub = this.form.controls.role.valueChanges.subscribe(role => {
-      this.syncLicenceValidation(role);
-    });
+    this.subs.add(
+      this.form.controls.role.valueChanges.subscribe(role => {
+        this.syncLicenceValidation(role);
+      })
+    );
+
+    const fieldNames = [
+      'fullName', 'email', 'phoneNumber', 'role',
+      'licenceNumber', 'temporaryPassword', 'joinedAt'
+    ] as const;
+
+    for (const fieldName of fieldNames) {
+      this.subs.add(
+        this.form.controls[fieldName].valueChanges.subscribe(() => {
+          if (this.serverFieldErrors[fieldName]) {
+            delete this.serverFieldErrors[fieldName];
+          }
+          this.apiError = '';
+          this.cdr.markForCheck();
+        })
+      );
+    }
   }
 
   ngOnDestroy(): void {
-    this.roleSub?.unsubscribe();
+    this.subs.unsubscribe();
   }
 
   get isDriverSelected(): boolean {
@@ -173,7 +192,7 @@ export class UserCreate implements OnInit, OnDestroy {
       password: raw.temporaryPassword,
       licenceNumber:
         raw.role === 'Driver' ? raw.licenceNumber.trim() : null,
-      joinedAt: joinedIso
+      joinedAt: raw.role === 'Driver' ? joinedIso : null
     };
 
     this.saving = true;
@@ -194,11 +213,7 @@ export class UserCreate implements OnInit, OnDestroy {
           void this.router.navigate(['/admin/users', created.id]);
         },
         error: (error: HttpErrorResponse) => {
-          this.captureBackendValidationErrors(error);
-          this.apiError = extractApiError(
-            error,
-            'Unable to create user account. Please verify the entered fields.'
-          );
+          this.handleApiError(error);
           this.cdr.markForCheck();
         }
       });
@@ -207,8 +222,7 @@ export class UserCreate implements OnInit, OnDestroy {
   private captureBackendValidationErrors(error: HttpErrorResponse): void {
     const errorsObj = error.error?.errors;
     if (!errorsObj || typeof errorsObj !== 'object') return;
-
-    const fieldMap: Record<string, string> = {
+    const fieldMap: Record<string, keyof typeof this.form.controls> = {
       fullname: 'fullName',
       email: 'email',
       phonenumber: 'phoneNumber',
@@ -218,13 +232,65 @@ export class UserCreate implements OnInit, OnDestroy {
       joinedat: 'joinedAt'
     };
 
+
     for (const [key, messages] of Object.entries(errorsObj as Record<string, string[] | string>)) {
-      const normalized = key.toLowerCase();
+      const normalized = key.replace(/[\[\]._]/g, '').toLowerCase();
       const targetField = fieldMap[normalized];
       const msg = Array.isArray(messages) ? messages.join(' ') : String(messages);
       if (targetField && msg) {
         this.serverFieldErrors[targetField] = msg;
       }
     }
+  }
+  private handleApiError(error: HttpErrorResponse): void {
+    this.captureBackendValidationErrors(error);
+
+    const backendMessage = this.getBackendMessage(error);
+    const normalized = backendMessage.toLowerCase();
+
+    if (error.status === 409) {
+      if (normalized.includes('email') || normalized.includes('e-mail')) {
+        this.serverFieldErrors['email'] =
+          'This email address is already registered. Please use another email.';
+        this.apiError = '';
+        return;
+      }
+      if (normalized.includes('licence') || normalized.includes('license')) {
+        this.serverFieldErrors['licenceNumber'] =
+          'This driver licence number is already registered. Please use another number.';
+        this.apiError = '';
+        return;
+      }
+      this.apiError =
+        backendMessage ||
+        'A conflict occurred. The email or driver licence may already exist.';
+      return;
+    }
+
+    if (error.status === 400) {
+      this.apiError = Object.keys(this.serverFieldErrors).length
+        ? 'Please correct the highlighted fields.'
+        : backendMessage || 'Invalid request. Please check the entered information.';
+      return;
+    }
+
+    if (error.status === 404) {
+      this.apiError =
+        backendMessage ||
+        'The requested resource was not found. Please try again or contact support.';
+      return;
+    }
+
+    this.apiError =
+      backendMessage ||
+      extractApiError(error, 'Unable to create user account. Please verify the entered fields.');
+  }
+
+  private getBackendMessage(error: HttpErrorResponse): string {
+    const body = error.error;
+    if (typeof body === 'string') return body;
+    if (!body || typeof body !== 'object') return '';
+    const msg = body.message ?? body.detail ?? body.title;
+    return typeof msg === 'string' ? msg : '';
   }
 }
