@@ -34,12 +34,20 @@ public class DrivingEventDisputeService(
         await eventRepository.UpdateAsync(drivingEvent);
 
         var managers = await userRepository.GetUsersByRoleAsync("SafetyManager");
+        var admins = await userRepository.GetUsersByRoleAsync("Admin");
+
+        var recipients = managers
+            .Concat(admins)
+            .Where(user => user.IsActive)
+            .DistinctBy(user => user.Id);
+
         var driverName = drivingEvent.Trip.Driver?.FullName ?? "A driver";
-        foreach (var manager in managers.Where(m => m.IsActive))
+
+        foreach (var user in recipients)
         {
             await notificationRepository.CreateAsync(new Notification
             {
-                UserId = manager.Id,
+                UserId = user.Id,
                 Title = "Driving event disputed",
                 Message = $"{driverName} disputed driving event #{drivingEvent.Id}.",
                 Link = $"/driving-events/{drivingEvent.Id}",

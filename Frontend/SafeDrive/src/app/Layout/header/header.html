@@ -46,33 +46,6 @@
     <!-- RIGHT: SEARCH + NOTIFICATIONS + USER -->
     <div class="sd-header-actions">
 
-      <!-- Search -->
-      <div class="input-icon sd-search-wrapper">
-
-        <span class="input-icon-addon sd-search-icon">
-          <svg
-            width="17"
-            height="17"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true">
-            <circle cx="11" cy="11" r="7"></circle>
-            <path d="m16 16 5 5"></path>
-          </svg>
-        </span>
-
-        <input
-          type="search"
-          class="form-control sd-search-input"
-          placeholder="Search"
-          aria-label="Search"
-          (input)="search.emit($any($event.target).value)"
-        />
-      </div>
       <!-- Contact Us -->
 <a
   routerLink="/contact"

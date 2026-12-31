@@ -46,7 +46,7 @@ public class VehiclesController(IVehicleService vehicleService) : ControllerBase
     /// </summary>
     [HttpPost("{id:int}/upload-image")]
     [Consumes("multipart/form-data")]
-    [RequestSizeLimit(3 * 1024 * 1024)]
+    [RequestSizeLimit(2 * 1024 * 1024)]
     public async Task<IActionResult> UploadVehicleImage(
         int id, IFormFile? file)
     {

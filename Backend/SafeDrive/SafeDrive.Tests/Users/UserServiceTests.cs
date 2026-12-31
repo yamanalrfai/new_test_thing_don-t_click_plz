@@ -131,9 +131,8 @@ public class UserServiceTests
 
         var service = CreateService();
 
-        await Assert.ThrowsAsync<
-            InvalidOperationException>(
-            () => service.AddUserAsync(dto));
+        await Assert.ThrowsAsync<ConflictException>(
+      () => service.AddUserAsync(dto));
 
         _users.Verify(
             x => x.AddUserAsync(It.IsAny<User>()),

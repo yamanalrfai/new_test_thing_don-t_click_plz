@@ -58,7 +58,7 @@ public class TripDetailsServiceTests
         _tripRepo.Setup(r => r.GetByIdWithDetailsAsync(42))
             .ReturnsAsync(CreateTrip());
 
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+        await Assert.ThrowsAsync<ForbiddenException>(() =>
             CreateService().GetTripDetailsAsync(42, 99, "Driver"));
     }
 
@@ -120,7 +120,7 @@ public class TripDetailsServiceTests
         _tripRepo.Setup(r => r.GetByIdWithDetailsAsync(42))
             .ReturnsAsync(CreateTrip());
 
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+        await Assert.ThrowsAsync<ForbiddenException>(() =>
             CreateService().GetTripEventsAsync(42, 99, "Driver"));
     }
 

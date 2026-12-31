@@ -256,11 +256,30 @@ return response;
         await notificationService.CreateAsync(ev.Trip.DriverId, title, message, $"/events/{ev.Id}");
     }
 
-    private async Task NotifySafetyManagersAsync(string title, string message, int eventId)
+    private async Task NotifySafetyManagersAsync(
+    string title,
+    string message,
+    int eventId)
     {
-        var managers = await userRepo.GetUsersByRoleAsync(UserRoles.SafetyManger);
-        foreach (var manager in managers.Where(manager => manager.IsActive))
-            await notificationService.CreateAsync(manager.Id, title, message, $"/events/{eventId}");
+        var managers = await userRepo.GetUsersByRoleAsync(
+            UserRoles.SafetyManger);
+
+        var admins = await userRepo.GetUsersByRoleAsync(
+            UserRoles.Admin);
+
+        var recipients = managers
+            .Concat(admins)
+            .Where(user => user.IsActive)
+            .DistinctBy(user => user.Id);
+
+        foreach (var user in recipients)
+        {
+            await notificationService.CreateAsync(
+                user.Id,
+                title,
+                message,
+                $"/events/{eventId}");
+        }
     }
 
     private static DateTime ToUtc(DateTime value) => value.Kind switch
